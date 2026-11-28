@@ -425,8 +425,8 @@
       asset_id: d.asset_id || 'zip_wire_main',
       maintenance_type: d.maintenance_type || 'inspection',
       performed_at: d.performed_at || new Date().toISOString(),
-      performed_by: d.performed_by || '?띿꽦??,
-      action_details: d.action_details || '?뺢린 ?덉쟾 ?먭? 諛??ㅽ솢???꾪룷',
+      performed_by: d.performed_by || '',
+      action_details: d.action_details || '',
       replaced_parts: d.replaced_parts || [],
       cost: Number(d.cost || 0),
       downtime_minutes: Number(d.downtime_minutes || 0)

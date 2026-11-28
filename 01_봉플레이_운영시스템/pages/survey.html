@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#020617">
   <title>리틀포레스트 봉플레이 - 방문 후기 설문</title>
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+  <script src="/assets/vendor/tailwind-3.4.17.js"></script>
+  <script src="/assets/vendor/lucide-0.468.0.js"></script>
+  
 
   <script>
     tailwind.config = {
@@ -31,9 +31,11 @@
     // 손님 화면: 인증 없이 열리고, 다른 손님 개인정보를 내려받지 않음
     window.BONGPLAY_GUEST_MODE = true;
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/vendor/supabase-2.49.1.js"></script>
   <script src="../assets/bongplay-site.js"></script>
-  <script src="../assets/config.js"></script>
+  <script src="/assets/bongplay-season-plan.js"></script>
+<script src="../assets/config.js"></script>
+<script src="/assets/bongplay-finance.js"></script>
   <script src="../assets/bongplay-sync.js"></script>
   <script src="../assets/bongplay-id.js"></script>
 </head>
@@ -96,15 +98,15 @@
         options: [
           { v: 'wait', label: '⏱ 대기 시간' }, { v: 'crowd', label: '👥 혼잡' },
           { v: 'facility', label: '🔧 시설 부족·고장' }, { v: 'toilet', label: '🚻 청결·화장실' },
-          { v: 'price', label: '💰 가격' }, { v: 'menu', label: '🍪 매점 메뉴' },
+          { v: 'menu', label: '🍪 매점 메뉴' },
           { v: 'parking', label: '🚗 주차·교통' }, { v: 'guide', label: '🪧 안내 부족' },
           { v: 'rest', label: '🪑 쉴 곳 부족' }, { v: 'weather', label: '🌧 날씨 대비' },
           { v: 'none', label: '👍 없었어요' }
         ] },
-      { key: 'price', type: 'single', title: '가격은 어떠셨나요?', required: true,
-        options: [
-          { v: 'expensive', label: '비싼 편이에요' }, { v: 'fair', label: '적당해요' }, { v: 'cheap', label: '저렴한 편이에요' }
-        ] },
+      { key:'visit_frequency',type:'single',title:'봉플레이 방문은 이번이 몇 번째인가요?',required:true,
+        options:[{v:'first',label:'처음 방문했어요'},{v:'second',label:'두 번째예요'},{v:'third_plus',label:'세 번 이상 방문했어요'}]},
+      { key:'preferred_time',type:'single',title:'다음에는 언제 방문하기 가장 편하신가요?',required:true,
+        options:[{v:'weekday_am',label:'평일 오전'},{v:'weekday_pm',label:'평일 오후'},{v:'weekend_am',label:'주말·공휴일 오전'},{v:'weekend_pm',label:'주말·공휴일 오후'},{v:'undecided',label:'아직 정하지 않았어요'}]},
       { key: 'source', type: 'single', title: '봉플레이를 어떻게 알게 되셨나요?', required: true,
         options: [
           { v: 'friend', label: '👫 지인 추천' }, { v: 'instagram', label: '📸 인스타그램' },
@@ -144,7 +146,8 @@
     const consentIdParam = (params.get('cid') || '').slice(0, 80) || null;
     // 게이트 태블릿 창 안에서 열린 경우 (퇴장 후 직원이 태블릿을 손님 쪽으로 돌려 진행)
     const isEmbed = params.get('embed') === '1' && window.parent !== window;
-    const surveyChannel = isEmbed ? 'tablet_survey' : 'mobile_survey';
+    const sharedTablet = params.get('mode') === 'tablet';
+    const surveyChannel = isEmbed || sharedTablet ? 'tablet_survey' : 'mobile_survey';
 
     function closeEmbed() {
       if (isEmbed) window.parent.postMessage({ type: 'bongplay-survey-close' }, window.location.origin);
@@ -195,7 +198,7 @@
         ${body}
       </section>`;
       updateNext();
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     function answered(q) {
@@ -209,7 +212,7 @@
       const q = QUESTIONS[step];
       const btn = document.getElementById('btnNext');
       const last = step === QUESTIONS.length - 1;
-      btn.textContent = last ? '제출하고 선물 받기 🎁' : (!q.required && !answered(q) ? '건너뛰기' : '다음');
+      btn.textContent = last ? '의견 보내기' : (!q.required && !answered(q) ? '건너뛰기' : '다음');
       btn.disabled = q.required && !answered(q);
     }
 
@@ -246,14 +249,21 @@
     // 중복 응답 방지 키: 이용권 번호 기준. 번호 없이 태블릿에서 여는 경우는 여러 가족이 쓰므로 막지 않는다.
     function doneKey() {
       if (passCode) return 'bongplay_survey_v2_done_' + passCode;
-      return isEmbed ? null : 'bongplay_survey_v2_done_anon_' + (window.BongplaySync ? BongplaySync.toLocalDateStr(new Date()) : '');
+      return isEmbed || sharedTablet ? null : 'bongplay_survey_v2_done_anon_' + (window.BongplaySync ? BongplaySync.toLocalDateStr(new Date()) : '');
     }
     function saveDone(info) { const k = doneKey(); if (k) try { localStorage.setItem(k, JSON.stringify(info)); } catch (e) {} }
     function loadDone() { const k = doneKey(); if (!k) return null; try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
 
-    function submit() {
+    let sendingSurvey = false, pendingSurvey = null;
+    async function submit() {
+      if(sendingSurvey)return;
+      sendingSurvey=true;
+      const btn=document.getElementById('btnNext');
+      btn.disabled=true;
+      try {
+      if(!pendingSurvey){
       const q = (k) => QUESTIONS.find(x => x.key === k);
-      const giftCode = String(Math.floor(1000 + Math.random() * 9000));
+      const giftCode = null;
       const labels = (k) => (answers[k] || []).map(v => labelOf(q(k), v));
       const survey = BongplayID.recordCustomerSurvey({
         satisfaction_score: answers.satisfaction,
@@ -266,24 +276,26 @@
         visit_id: visitIdParam,
         consent_id: consentIdParam,
         survey_channel: surveyChannel
-      });
+      }, {deferSync:true});
       // 정성 문항 전체(코드값 + 표시 라벨)를 함께 보존 — 문항이 바뀌어도 과거 응답을 해석할 수 있게
       const extra = {
         id: survey.id,
-        price_perception: answers.price || null,
+        price_perception: null,
         visit_source: answers.source || null,
         child_age_groups: null,
-        residence_region: answers.residence_detail || null,
+        // 지역 응답은 answers.codes.residence_detail 및 answers.labels.residence에 보존
         wish_list: (answers.wish || []).join(',') || null,
         gift_code: giftCode,
         answers: {
-          version: 'v2-2026-09-24',
+          version: 'v4-2026-11-27-retention-time',
+          visit_link_status: visitIdParam || consentIdParam ? 'client_reference_unverified' : 'anonymous',
           entry: channelHint || null,
           codes: answers,
           labels: {
             best: labels('best'), improve: labels('improve'), wish: labels('wish'),
             residence: answers.residence_detail ? labelOf(q('residence_detail'), answers.residence_detail) : null,
-            price: answers.price ? labelOf(q('price'), answers.price) : null,
+            visit_frequency: answers.visit_frequency ? labelOf(q('visit_frequency'), answers.visit_frequency) : null,
+            preferred_time: answers.preferred_time ? labelOf(q('preferred_time'), answers.preferred_time) : null,
             source: answers.source ? labelOf(q('source'), answers.source) : null,
             revisit: answers.revisit ? labelOf(q('revisit'), answers.revisit) : null
           }
@@ -297,9 +309,18 @@
         if (i >= 0) list[i] = survey; else list.unshift(survey);
         localStorage.setItem(key, JSON.stringify(list));
       } catch (e) {}
-      BongplaySync.upsert('customer_experience_surveys', extra);
+      pendingSurvey={survey,giftCode};
+      }
+      const {survey,giftCode}=pendingSurvey;
+      const result=await BongplaySync.upsert('customer_experience_surveys',survey);
+      if(!result?.ok || result.queued || result.offline || result.from_local_mock) {
+        btn.textContent='전송 확인 대기 · 다시 확인';return;
+      }
       saveDone({ id: survey.id, gift: giftCode, at: survey.submitted_at });
       renderDone({ id: survey.id, gift: giftCode, at: survey.submitted_at });
+      pendingSurvey=null;
+      } catch {btn.textContent='전송 실패 · 다시 시도';}
+      finally {sendingSurvey=false;btn.disabled=false;}
     }
 
     function renderDone(info) {
@@ -308,51 +329,13 @@
       document.getElementById('stepCounter').textContent = '완료';
       const at = info.at ? new Date(info.at) : new Date();
       const hm = `${at.getMonth() + 1}/${at.getDate()} ${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
-      document.getElementById('stage').innerHTML = `
-        <section class="slide-in text-center space-y-5 pt-4">
-          <div class="text-6xl">🎁</div>
-          <div>
-            <h2 class="text-2xl font-black text-white">소중한 의견 감사합니다!</h2>
-            <p class="text-sm text-slate-300 mt-2">이 화면을 <b class="text-white">직원에게 보여주시면</b> 작은 선물을 드려요.</p>
-          </div>
-          <div class="rounded-3xl border-2 border-dashed border-brand-500/70 bg-brand-950/50 p-6">
-            <div class="text-xs text-brand-300 font-bold">선물 교환 번호</div>
-            <div class="text-5xl font-black font-mono text-white tracking-[0.2em] mt-1">${escapeHtml(info.gift)}</div>
-            <div class="text-xs text-slate-400 mt-2 font-mono">${hm}${passCode ? ' · ' + escapeHtml(passCode) : ''}</div>
-          </div>
-          <div id="giftStatus"></div>
-          ${isEmbed ? `<button type="button" onclick="closeEmbed()" class="w-full py-4 rounded-2xl bg-brand-600 active:bg-brand-700 text-white font-black text-base">처음 화면으로</button>` : ''}
-          <p class="text-xs text-slate-500">안전한 귀갓길 되세요. 또 놀러 오세요 🌿</p>
+      document.getElementById('stage').innerHTML = `<section class="text-center space-y-6 pt-6">
+        <h2 class="text-2xl font-black">소중한 의견 감사합니다!</h2>
+        <p class="text-slate-300">보내주신 의견은 더 즐거운 봉플레이를 만드는 데 활용할게요.</p>
+        <a class="block rounded-2xl p-5 bg-green-600 font-black text-lg" target="_blank" rel="noopener" href="https://m.place.naver.com/place/3949373879/home">네이버 방문자 리뷰도 남기기 ↗</a>
+        <p class="text-sm text-slate-400">솔직한 이용 경험을 남겨 주세요. 행사 혜택을 받으셨다면 함께 밝혀 주세요.<br>공용 태블릿에서는 개인 네이버 계정에 로그인하지 말고, 안내 QR로 본인 휴대폰에서 작성해 주세요.</p>
+        <a class="block p-4 rounded-2xl bg-slate-800 font-bold" href="/pages/review.html?mode=tablet">다음 일행 안내 화면으로</a>
         </section>`;
-      renderGiftStatus(info);
-    }
-
-    // 직원 확인: 버튼을 2초간 길게 눌러야 지급 처리 (손님이 실수로 누르지 않도록)
-    function renderGiftStatus(info) {
-      const box = document.getElementById('giftStatus');
-      if (!box) return;
-      if (info.given) {
-        box.innerHTML = `<div class="rounded-2xl bg-slate-900 border border-slate-700 p-4 text-sm text-slate-300">✅ 선물 지급 완료 (${escapeHtml(info.given)})</div>`;
-        return;
-      }
-      box.innerHTML = `<button type="button" id="btnGiftGiven" class="w-full py-3 rounded-2xl bg-slate-800 text-slate-400 text-sm font-bold select-none">직원 확인: 2초간 길게 눌러 선물 지급 처리</button>`;
-      const btn = document.getElementById('btnGiftGiven');
-      let t = null;
-      const start = (e) => { e.preventDefault(); btn.classList.add('bg-brand-700', 'text-white'); t = setTimeout(() => markGiven(info), 2000); };
-      const stop = () => { clearTimeout(t); btn.classList.remove('bg-brand-700', 'text-white'); };
-      btn.addEventListener('pointerdown', start);
-      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
-      btn.addEventListener('contextmenu', e => e.preventDefault());
-    }
-
-    function markGiven(info) {
-      const nowIso = new Date().toISOString();
-      BongplaySync.upsert('customer_experience_surveys', { id: info.id, gift_given_at: nowIso });
-      const d = new Date(nowIso);
-      info.given = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-      saveDone(info);
-      if (navigator.vibrate) navigator.vibrate(80);
-      renderGiftStatus(info);
     }
 
     function escapeHtml(s) {
@@ -360,7 +343,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
       // 같은 이용권으로 이미 응답했으면 선물 화면을 다시 보여줌 (중복 응답·중복 선물 방지)
       if (isEmbed) document.getElementById('embedClose').classList.remove('hidden');
       const prev = loadDone();
@@ -370,3 +353,4 @@
   </script>
 </body>
 </html>
+

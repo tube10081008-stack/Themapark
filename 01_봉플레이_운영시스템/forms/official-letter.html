@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>기본 공문 | 리틀포레스트 봉플레이</title>
+<link rel="stylesheet" href="form-style.css">
+<style>
+@media print{.paper{padding:18mm 20mm}} .paper{max-width:100%;overflow-wrap:anywhere} header{display:flex;align-items:center;gap:1em}header img{width:16%;height:auto}header h1{flex:1;text-align:center;margin-right:16%;font-size:18pt}article{font-family:Batang,serif}footer{border-top:4px solid #aaa;padding-top:12px;margin-top:32px}#appendix{break-before:page}#appendix h2{color:#0b4a2b}td img{display:block;max-width:100%;max-height:95px}td input{max-width:100%}table{table-layout:fixed;width:100%}tr{break-inside:avoid}.f{white-space:pre-wrap}.meta{border-bottom:1px solid #aaa;padding-bottom:12px}@media print{.screen{display:none!important}.paper{min-height:0}footer{break-inside:avoid}}
+@media screen and (max-width: 820px){header h1{letter-spacing:normal;text-indent:0;word-break:keep-all;margin-right:0} header{padding-right:4%}}
+</style>
+<link rel="stylesheet" href="form-agent.css"><nav class="navlinks"><a href="index.html">서식 목록</a></nav>
+<section class="guide"><h2>기본 공문 작성</h2>빈칸을 눌러 입력하세요. 고정된 회색 예시는 빈칸에서 Tab을 누르면 적용됩니다. 시행번호는 접두어 적용 후 발송대장을 확인해 일련번호를 직접 입력하고, 직인은 출력하거나 PDF로 저장한 뒤 날인하세요. 작성 내용은 이 브라우저에 자동 저장되며, 상단에서 파일로 저장할 수 있습니다.<br>
+<label><input id="toggle" type="checkbox"> 붙임 상세표 포함</label>
+<button id="detail" type="button">세부 항목 추가</button> <button onclick="print()" class="btn">인쇄 / PDF 저장</button></section>
+<section class="paper"><header><img src="../assets/images/bongplay-logo.png" alt="봉플레이"><h1>리틀포레스트 봉플레이</h1></header>
+<div class="meta">수신자　<span class="f" data-ph="봉화군수" data-tab-value="봉화군수"></span><br>경유　<span class="f" data-ph="조은정 주무관" data-tab-value="조은정 주무관"></span><br><strong>제목　<span class="f" data-ph="공문 제목"></span></strong></div>
+<article><ol><li><span class="f" data-ph="인사말"></span></li><li><span class="f" data-ph="배경 및 요청 사항"></span></li><li><span class="f" data-ph="검토·승인 요청"></span></li></ol>
+<p style="text-align:center">- 다　음 -</p><p>□ <span class="f" data-ph="요청 건명"></span></p><p>1. 주요내용</p><ol id="items"><li><span class="f" data-ph="세부 내용"></span></li></ol>
+<p>붙임　<span class="f" data-ph="첨부 문서명과 부수"></span>　끝.</p></article>
+<footer>기안　<span class="f" data-ph="홍성현" data-tab-value="홍성현"></span>　전결　<span class="f" data-ph="홍성현" data-tab-value="홍성현"></span><br>
+시행　<span class="f" data-ph="봉플레이-2026-" data-tab-value="봉플레이-2026-"></span>　리틀포레스트 봉플레이<br>
+대표 홍성현 <span class="seal">직인</span><br>전화 010-5931-4144　 이메일 bongplay@outlook.kr　 공개 구분 <span class="f" data-ph="공개 여부"></span></footer></section>
+<section class="paper" id="appendix" hidden><h2>Ⅰ　<span class="f" data-ph="붙임 제목"></span></h2><button class="screen" id="add">행 추가</button><table><thead><tr><th style="width:10%">순서</th><th style="width:18%">항목</th><th style="width:27%">사진</th><th>내용</th></tr></thead><tbody></tbody></table></section>
+<script>
+const body=document.querySelector('tbody');
+function addRow(){const row=body.insertRow();row.insertCell().textContent=body.rows.length;
+row.insertCell().innerHTML='<span class="f" contenteditable="plaintext-only" data-ph="항목"></span>';
+const photo=row.insertCell(),input=document.createElement('input');input.type='file';input.accept='image/*';input.className='screen';input.ariaLabel='사진 선택';photo.append(input);
+input.onchange=()=>{const file=input.files[0];if(!file)return;const old=photo.querySelector('img');if(old){URL.revokeObjectURL(old.src);old.remove()}const img=new Image();img.alt='붙임 사진';img.src=URL.createObjectURL(file);photo.append(img)};
+row.insertCell().innerHTML='<span class="f" contenteditable="plaintext-only" data-ph="내용"></span>'}
+for(let i=0;i<4;i++)addRow();
+document.querySelector('#toggle').onchange=e=>document.querySelector('#appendix').hidden=!e.target.checked;
+document.querySelector('#add').onclick=addRow;
+document.querySelector('#detail').onclick=()=>{const list=document.querySelector('#items'),item=list.firstElementChild.cloneNode(true),field=item.querySelector('span');field.textContent='';field.contentEditable='plaintext-only';list.append(item);field.focus()};
+</script><script src="form-script.js"></script><script src="form-agent.js"></script></html>

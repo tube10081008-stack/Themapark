@@ -166,7 +166,7 @@ export default async (req, context) => {
           ok: false,
           warning: `환경변수(DISCORD_WEBHOOK_${channel.toUpperCase()})가 Netlify에 등록되지 않았습니다.`
         }),
-        { status: 200, headers: corsHeaders }
+        { status: 503, headers: corsHeaders }
       );
     }
 

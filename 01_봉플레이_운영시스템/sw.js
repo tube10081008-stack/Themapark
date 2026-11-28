@@ -3,14 +3,34 @@
    ------------------------------------------------------------
    오프라인 정적 파일 캐싱 & 네트워크 단절 시 안정적 화면 서빙
    ============================================================ */
-const CACHE_NAME = 'bongplay-static-v2026-09-29r1';
+const CACHE_NAME = 'bongplay-ops-r47-approved-retry-20261128';
 const STATIC_ASSETS = [
+  './forms/form-agent.js',
+  './forms/form-agent.css',
+  './forms/quotation.html',
+  './forms/quotation-assistant.js',
+  './assets/bongplay-backend-readiness.js',
+  './assets/bongplay-season-plan.js',
+  './assets/bongplay-safety-state.js',
+  './assets/bongplay-queue.js',
+  './assets/images/bongplay-icon.svg',
+  './assets/vendor/tailwind-3.4.17.js',
+  './assets/vendor/lucide-0.468.0.js',
+  './assets/vendor/supabase-2.49.1.js',
+  './assets/bongplay-consent-wizard.js',
+  './assets/bongplay-consent-wizard.css',
+  './assets/bongplay-touch-input.js',
+  './assets/bongplay-touch-input.css',
+  './assets/vendor/chart-4.4.8.js',
+  './assets/vendor/signature-pad-4.1.7.js',
+
   './index.html',
   './manifest.json',
   './pages/consent.html',
   './pages/survey.html',
   './pages/consent-desk.html',
-  './pages/gate.html',
+  './pages/queue-status.html',
+  './pages/queue-display.html',
   './pages/operations.html',
   './pages/safety-check.html',
   './pages/closing.html',
@@ -22,6 +42,9 @@ const STATIC_ASSETS = [
   './pages/metaverse.html',
   './pages/master.html',
   './assets/config.js',
+  './assets/bongplay-finance.js',
+  './pages/review.html',
+  './assets/review-qr.svg',
   './assets/bongplay-site.js',
   './assets/bongplay-id-core.js',
   './assets/bongplay-sync.js',
@@ -63,7 +86,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
 
   // 1) GET 이 아니거나 실시간 데이터·API 요청 → 서비스워커 개입 없음
-  if (req.method !== 'GET' ||
+  if (!['http:', 'https:'].includes(url.protocol) || req.method !== 'GET' ||
       LIVE_DATA_HOSTS.some((h) => url.hostname === h || url.hostname.endsWith('.' + h)) ||
       url.pathname.startsWith('/rest/v1/') || url.pathname.startsWith('/api/') ||
       url.pathname.startsWith('/.netlify/')) {
@@ -72,19 +95,24 @@ self.addEventListener('fetch', (event) => {
 
   // 2) 자체 파일(HTML·JS·CSS): Network First → 오프라인일 때만 캐시
   //    안전 인터록 로직이 바뀌어도 온라인 기기는 즉시 최신 코드를 받습니다.
+  //    구 게이트 경로(/pages/gate.html, /gate, /qr-gate)는 캐시에 저장하지 않으며 오프라인 시 매표·반납 데스크로 안내합니다.
   if (url.origin === self.location.origin) {
+    const isLegacyGatePath = url.pathname.endsWith('/pages/gate.html') || url.pathname === '/pages/gate' || url.pathname === '/gate' || url.pathname === '/qr-gate';
     event.respondWith(
       fetch(req).then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
+        if (networkResponse && networkResponse.status === 200 && !isLegacyGatePath) {
           const copy = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         }
         return networkResponse;
-      }).catch(() =>
-        caches.match(req).then((cached) =>
-          cached || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)
-        )
-      )
+      }).catch(() => {
+        if (isLegacyGatePath) {
+          return caches.match('./pages/consent-desk.html').then(r => r || caches.match('./index.html')).then(r => r || Response.error());
+        }
+        return caches.match(req).then((cached) =>
+          cached || Promise.resolve(req.mode === 'navigate' ? caches.match('./index.html') : null).then(r => r || Response.error())
+        );
+      })
     );
     return;
   }
@@ -110,11 +138,13 @@ self.addEventListener('fetch', (event) => {
         }
         return networkResponse;
       }).catch(() => {
-        // 완전 오프라인일 때 기본 페이지 응답
+        // Always resolve a Response; never pass undefined to respondWith.
         if (event.request.mode === 'navigate') {
-          return caches.match('./index.html');
+          return caches.match('./index.html').then(r => r || Response.error());
         }
+        return Response.error();
       });
     })
   );
 });
+

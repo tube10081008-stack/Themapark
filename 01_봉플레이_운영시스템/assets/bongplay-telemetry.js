@@ -1,4 +1,4 @@
-﻿(function (global) {
+(function (global) {
   'use strict';
 
   const BongplayID = global.BongplayID || (global.BongplayID = {});
@@ -535,7 +535,7 @@
     {
       shift_id: 'SHF-20260915-03',
       staff_id: 'stf_jiyeon',
-      staff_name: '김지연',
+      staff_name: '임주형',
       role: '매표 POS 및 고객 응대 매니저',
       assigned_zone: 'indoor_office',
       scheduled_start: '09:10',

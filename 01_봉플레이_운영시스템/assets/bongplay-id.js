@@ -32,7 +32,8 @@
   }
 
   function getLocalYmdCompact(dateStr) {
-    const d = dateStr ? new Date(dateStr) : new Date();
+    let d = dateStr ? new Date(dateStr) : new Date();
+    if (Number.isNaN(d.getTime())) d = new Date();
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
@@ -179,25 +180,48 @@
   */
   const PRODUCT_CATALOG = [
     // 1. 이용권 (입장권 계열 — 할인 대상)
-    { id: 'tkt_allday',        name: '종합이용권 (기본+짚코스터 1회)', short: '종합권',   category: 'ticket', list_price: 21000, customer: 'child',  discountable: true,  headcount: 1, coaster: true, sort: 10 },
-    { id: 'tkt_basic',         name: '기본이용권 (실내+네트챌린지 2시간)', short: '기본권', category: 'ticket', list_price: 15000, customer: 'child',  discountable: true,  headcount: 1, sort: 20 },
-    { id: 'tkt_morning',       name: '조조 오전권 (종합, 12시 이전 입장)', short: '조조권', category: 'ticket', list_price: 18000, customer: 'child',  discountable: true,  headcount: 1, coaster: true, time_window: 'morning', sort: 30 },
-    { id: 'tkt_guardian',      name: '보호자 입장권 (카페 음료 포함)',  short: '보호자',   category: 'ticket', list_price: 5000,  customer: 'adult',  discountable: true,  headcount: 1, sort: 40 },
+    { id: 'tkt_allday',        name: '종합이용권 (기본+짚코스터 1회)', short: '종합권',   category: 'ticket', list_price: 24000, customer: 'child',  discountable: true,  headcount: 1, coaster: true, sort: 10 },
+    { id: 'tkt_basic',         name: '기본이용권 (실내+네트챌린지 2시간)', short: '기본권', category: 'ticket', list_price: 18000, customer: 'child',  discountable: true,  headcount: 1, sort: 20 },
+    { id: 'tkt_guardian',      name: '보호자 입장권',  short: '보호자',   category: 'ticket', list_price: 5000,  customer: 'adult',  discountable: true,  headcount: 1, sort: 40 },
     { id: 'tkt_infant_free',   name: '영유아 무료 (36개월 미만)',      short: '영유아',   category: 'ticket', list_price: 0,     customer: 'infant', discountable: false, headcount: 1, sort: 50 },
     { id: 'tkt_teacher_free',  name: '단체 인솔교사 무료',             short: '인솔교사', category: 'ticket', list_price: 0,     customer: 'adult',  discountable: false, headcount: 1, sort: 60 },
     // 2. 놀이시설 단품 / 추가권 (정액 — 할인 비대상)
-    { id: 'ride_coaster_single', name: '짚코스터 1회 탑승권 (단품)',   short: '짚1회',   category: 'addon_attraction', list_price: 7000, discountable: false, coaster: true, sort: 70 },
-    { id: 'addon_coaster_extra', name: '짚코스터 추가 탑승권',         short: '짚추가',   category: 'addon_attraction', list_price: 5000, discountable: false, coaster: true, sort: 80 },
-    { id: 'addon_net_challenge', name: '네트 어드벤처 추가권',                            category: 'addon_attraction', list_price: 5000, discountable: false, sort: 90 },
+    { id: 'ride_coaster_single', name: '짚코스터 1회 탑승권 (단품)',   short: '짚1회',   category: 'addon_attraction', list_price: 9000, discountable: false, coaster: true, sort: 70 },
+    { id: 'addon_coaster_extra', name: '짚코스터 추가 탑승권',         short: '짚추가',   category: 'addon_attraction', list_price: 9000, discountable: false, coaster: true, sort: 80 },
+    { id: 'addon_net_challenge', name: '보호자 네트 추가권',                            category: 'addon_attraction', list_price: 3000, discountable: false, sort: 90 },
     { id: 'addon_sled_slope',    name: '사계절 썰매 5회권',                               category: 'addon_attraction', list_price: 3000, discountable: false, sort: 100 },
-    // 3. 식음료 (F&B)
-    { id: 'fnb_apple_juice',   name: '봉화 사과 착즙주스',    category: 'fnb', list_price: 4000, discountable: false, sort: 110 },
-    { id: 'fnb_americano',     name: '아메리카노 (핫/아이스)', category: 'fnb', list_price: 3500, discountable: false, sort: 120 },
-    { id: 'fnb_cafe_latte',    name: '카페 라떼',             category: 'fnb', list_price: 4000, discountable: false, sort: 130 },
-    { id: 'fnb_kids_cookie',   name: '유기농 동물쿠키',        category: 'fnb', list_price: 2500, discountable: false, sort: 140 },
-    { id: 'fnb_mineral_water', name: '생수 (500ml)',          category: 'fnb', list_price: 1000, discountable: false, sort: 150 },
-    // 4. 안전/굿즈 (Merchandise)
-    { id: 'md_safety_socks',   name: '트램펄린 논슬립 양말',   category: 'merchandise', list_price: 2500, discountable: false, sort: 160 },
+    // 2026-11-28 대표 제공 매점 가격표. 판매금액 그대로 수납, 매장 할인 제외.
+    {id:'fnb_mineral_water',name:'생수',category:'fnb',list_price:1500,discountable:false,sort:110},
+    {id:'fnb_pororo',name:'뽀로로 (밀크/딸기/보리차)',category:'fnb',list_price:3000,discountable:false,sort:111},
+    {id:'fnb_mogu',name:'모구모구 (망고/요거트)',category:'fnb',list_price:3000,discountable:false,sort:112},
+    {id:'fnb_ion',name:'이온음료 (토레타/게토레이/포카리)',category:'fnb',list_price:3000,discountable:false,sort:113},
+    {id:'fnb_delmonte',name:'델몬트 (토마토/알로에/망고)',category:'fnb',list_price:3000,discountable:false,sort:114},
+    {id:'fnb_soda',name:'탄산음료 (사이다/콜라)',category:'fnb',list_price:3000,discountable:false,sort:115},
+    {"id": "fnb_chocosongi", "name": "초코송이 2박스", "list_price": 2000, "category": "fnb", "shop_group": "과자", "discountable": false, "sort": 116},
+    {"id": "fnb_pepero", "name": "빼빼로 (아몬드/화이트/초코)", "list_price": 2000, "category": "fnb", "shop_group": "과자", "discountable": false, "sort": 117},
+    {"id": "fnb_banana", "name": "바나나킥", "list_price": 2500, "category": "fnb", "shop_group": "과자", "discountable": false, "sort": 118},
+    {"id": "fnb_cheetos", "name": "치토스 (매콤한맛/바베큐맛)", "list_price": 2500, "category": "fnb", "shop_group": "과자", "discountable": false, "sort": 119},
+    {"id": "fnb_egg", "name": "계란과자", "list_price": 2800, "category": "fnb", "shop_group": "과자", "discountable": false, "sort": 120},
+    {"id": "fnb_pororo_friends", "name": "뽀로로와친구들", "list_price": 2800, "category": "fnb", "shop_group": "과자", "discountable": false, "sort": 121},
+    {"id": "fnb_homerun", "name": "홈런볼", "list_price": 3000, "category": "fnb", "shop_group": "과자", "discountable": false, "sort": 122},
+    {"id": "fnb_homerun_cup", "name": "홈런볼 컵", "list_price": 3500, "category": "fnb", "shop_group": "과자", "discountable": false, "sort": 123},
+    {"id": "fnb_kancho", "name": "칸쵸컵", "list_price": 3500, "category": "fnb", "shop_group": "과자", "discountable": false, "sort": 124},
+    {"id": "fnb_cereal", "name": "씨리얼 초코", "list_price": 3500, "category": "fnb", "shop_group": "과자", "discountable": false, "sort": 125},
+    {"id": "fnb_car_choco", "name": "얼초 자동차만들기", "list_price": 3500, "category": "fnb", "shop_group": "과자", "discountable": false, "sort": 126},
+    {"id": "fnb_ppotto", "name": "뽀또 체다치즈버터", "list_price": 3800, "category": "fnb", "shop_group": "과자", "discountable": false, "sort": 127},
+    {"id": "fnb_yupi_burger", "name": "유피 빅버거젤리", "list_price": 1100, "category": "fnb", "shop_group": "젤리·사탕", "discountable": false, "sort": 128},
+    {"id": "fnb_yupi_frank", "name": "유피 빅프랭크젤리", "list_price": 1100, "category": "fnb", "shop_group": "젤리·사탕", "discountable": false, "sort": 129},
+    {"id": "fnb_mychew", "name": "마이쮸 (골든파인/스틱 핑크)", "list_price": 1500, "category": "fnb", "shop_group": "젤리·사탕", "discountable": false, "sort": 130},
+    {"id": "fnb_lychee", "name": "리찌알맹이", "list_price": 2000, "category": "fnb", "shop_group": "젤리·사탕", "discountable": false, "sort": 131},
+    {"id": "fnb_beetles", "name": "뉴비틀즈", "list_price": 2000, "category": "fnb", "shop_group": "젤리·사탕", "discountable": false, "sort": 132},
+    {"id": "fnb_pinkfong", "name": "핑크퐁 엄마상어젤리", "list_price": 2500, "category": "fnb", "shop_group": "젤리·사탕", "discountable": false, "sort": 133},
+    {"id": "fnb_happy_shower", "name": "해피샤워믹스", "list_price": 2600, "category": "fnb", "shop_group": "젤리·사탕", "discountable": false, "sort": 134},
+    {"id": "fnb_rattle", "name": "딸랑이롤리팝", "list_price": 2800, "category": "fnb", "shop_group": "젤리·사탕", "discountable": false, "sort": 135},
+    {"id": "fnb_dinosaur", "name": "쥬라기공룡 젤리", "list_price": 3300, "category": "fnb", "shop_group": "젤리·사탕", "discountable": false, "sort": 136},
+    {"id": "fnb_honey", "name": "꿀젤리 (꿀/사이다/콜라)", "list_price": 3500, "category": "fnb", "shop_group": "젤리·사탕", "discountable": false, "sort": 137},
+    {"id": "fnb_vitagold", "name": "딸기 비타골드", "list_price": 5500, "category": "fnb", "shop_group": "젤리·사탕", "discountable": false, "sort": 138},
+    // 4. 안전/굿즈 (Merchandise) — 논슬립 양말(md_safety_socks)은 켤레당 3,000원, 기본 수량 0켤레 확정 (2026-11-03 대표 결정)
+    { id: 'md_safety_socks',   name: '트램펄린 논슬립 양말',   category: 'merchandise', list_price: 3000, discountable: false, sort: 160 },
     { id: 'md_forest_cape',    name: '봉플레이 방수 케이프',   category: 'merchandise', list_price: 12000, discountable: false, sort: 170 }
   ];
 
@@ -220,6 +244,7 @@
      · 모든 화면에서 이 목록으로 버튼을 만들고, 복합(분할) 결제를 허용한다.
   */
   const PAYMENT_METHODS = [
+    { id:'bank_transfer', label:'계좌이체', short:'계좌이체', icon:'🏦', bucket:'bank_transfer', needs_approval:false, color:'cyan' },
     { id: 'card',          label: '신용/체크카드',      short: '카드',     icon: '💳', bucket: 'card',          needs_approval: true,  color: 'sky' },
     { id: 'cash',          label: '현금',               short: '현금',     icon: '💵', bucket: 'cash',          needs_approval: false, color: 'emerald' },
     { id: 'local_pay',     label: '봉화사랑상품권(지류)', short: '상품권',  icon: '🎫', bucket: 'local_pay',     needs_approval: false, color: 'violet' },
@@ -244,7 +269,7 @@
       payments: payments,
       sum: sum,
       remain: Math.round(Number(total) || 0) - sum,
-      valid: payments.length > 0 && sum === Math.round(Number(total) || 0)
+      valid: (payments.length > 0 || Number(total) === 0) && sum === Math.round(Number(total) || 0)
     };
   }
 
@@ -269,7 +294,7 @@
       product_id: 'PROD_CHILD_BASIC_STD',
       product_name: '어린이 기본이용권 (2시간)',
       product_category: 'ticket_child',
-      price: 15000,
+      price: 18000,
       effective_from: '2026-01-01',
       effective_to: null,
       customer_type: 'child',
@@ -299,7 +324,7 @@
       product_id: 'PROD_CHILD_ALL_STD',
       product_name: '어린이 종합이용권 (실내+네트+짚코스터 1회)',
       product_category: 'ticket_child',
-      price: 21000,
+      price: 24000,
       effective_from: '2026-01-01',
       effective_to: null,
       customer_type: 'child',
@@ -311,7 +336,7 @@
     },
     PROD_ADULT_STD: {
       product_id: 'PROD_ADULT_STD',
-      product_name: '보호자 입장권 (음료 1잔 포함)',
+      product_name: '보호자 입장권',
       product_category: 'ticket_adult',
       price: 5000,
       effective_from: '2026-01-01',
@@ -321,13 +346,13 @@
       weekday_type: 'all',
       discount_rule_id: 'none',
       version: '2026.v1',
-      description: '보호자 입장 및 아메리카노/사과주스 교환권'
+      description: '보호자 입장, 네트 추가 3,000원'
     },
     PROD_GROUP_ALL: {
       product_id: 'PROD_GROUP_ALL',
       product_name: '단체 종합이용권 (20인 이상, 20% 할인)',
       product_category: 'ticket_group',
-      price: 16800,
+      price: 19200,
       effective_from: '2026-01-01',
       effective_to: null,
       customer_type: 'group',
@@ -335,13 +360,13 @@
       weekday_type: 'all',
       discount_rule_id: 'group_20pct',
       version: '2026.v1',
-      description: '20인 이상 유치원/초등 단체 종합이용권 (정가 21,000원에서 20% 할인, BEP 초과 마진 확보)'
+      description: '20인 이상 유치원/초등 단체 종합이용권 (정가 24,000원에서 20% 할인, BEP 초과 마진 확보)'
     },
     PROD_GROUP_BASIC: {
       product_id: 'PROD_GROUP_BASIC',
       product_name: '단체 기본이용권 (20인 이상)',
       product_category: 'ticket_group',
-      price: 10909,
+      price: 14400,
       effective_from: '2026-01-01',
       effective_to: null,
       customer_type: 'group',
@@ -371,7 +396,7 @@
       product_id: 'PROD_ADDON_COASTER',
       product_name: '실버 짚코스터 1회 탑승권',
       product_category: 'addon_attraction',
-      price: 5000,
+      price: 9000,
       effective_from: '2026-01-01',
       effective_to: null,
       customer_type: 'all',
@@ -533,11 +558,11 @@
       target_type: 'annual_bep',
       period_start: '2026-01-01',
       period_end: '2026-12-31',
-      target_visitors: cfgNum('ANNUAL_BEP_VISITORS', 19606),
-      target_revenue: cfgNum('ANNUAL_BEP_REVENUE', 236000000),
+      target_visitors: cfgNum('ANNUAL_BEP_VISITORS', 16856),
+      target_revenue: cfgNum('ANNUAL_BEP_REVENUE', 235984000),
       fixed_cost: cfgNum('ANNUAL_FIXED_COST', 228900000),
-      variable_cost_per_person: cfgNum('VARIABLE_COST', 361),
-      blended_price: cfgNum('BLENDED_PRICE', 12036),
+      variable_cost_per_person: cfgNum('VARIABLE_COST', 420),
+      blended_price: cfgNum('BLENDED_PRICE', 14000),
       operating_days: 350,
       assumption_version: CFG.MASTER_VERSION || '2026.v1',
       approved_by: approvedBy,
@@ -548,44 +573,44 @@
       target_type: 'daily_baseline_bep',
       period_start: '2026-01-01',
       period_end: '2026-12-31',
-      target_visitors: Math.max(1, Math.round(cfgNum('DAILY_BASELINE_BEP', 660000) / Math.max(1, cfgNum('BLENDED_PRICE', 12036)))),
-      target_revenue: cfgNum('DAILY_BASELINE_BEP', 660000),
+      get target_visitors() { return bongTodayPlan().dayGoal; },
+      get target_revenue() { return bongTodayPlan().revGoal; },
       assumption_version: '2026.v1',
       approved_by: approvedBy,
-      description: '연간 BEP의 350일 균등 배분 시 일일 기준 손익분기 목표'
+      description: '해당 날짜의 계절별 운영 목표'
     },
     weekday_target: {
       target_id: 'weekday_target',
       target_type: 'weekday',
       period_start: '2026-01-01',
       period_end: '2026-12-31',
-      target_visitors: cfgNum('WEEKDAY_TARGET_VISITORS', 30),
-      target_revenue: cfgNum('WEEKDAY_TARGET_REVENUE', 360000),
+      get target_visitors() { return bongTodayPlan().dayGoal; },
+      get target_revenue() { return bongTodayPlan().revGoal; },
       assumption_version: '2026.v1',
       approved_by: approvedBy,
-      description: '평일 유치 운영 목표 (어린이집/유치원 단체 및 지역 주민 중심)'
+      description: '해당 날짜의 계절별 운영 목표'
     },
     weekend_target: {
       target_id: 'weekend_target',
       target_type: 'weekend',
       period_start: '2026-01-01',
       period_end: '2026-12-31',
-      target_visitors: cfgNum('WEEKEND_TARGET_VISITORS', 148),
-      target_revenue: cfgNum('WEEKEND_TARGET_REVENUE', 1780000),
+      get target_visitors() { return bongTodayPlan().dayGoal; },
+      get target_revenue() { return bongTodayPlan().revGoal; },
       assumption_version: '2026.v1',
       approved_by: approvedBy,
-      description: '주말 가족 단위 방문객 집중 유치 목표 (영주/안동/봉화)'
+      description: '해당 날짜의 계절별 운영 목표'
     },
     festival_target: {
       target_id: 'festival_target',
       target_type: 'festival',
       period_start: '2026-01-01',
       period_end: '2026-12-31',
-      target_visitors: 143,
-      target_revenue: 1720000,
+      get target_visitors() { return bongTodayPlan().dayGoal; },
+      get target_revenue() { return bongTodayPlan().revGoal; },
       assumption_version: '2026.v1',
       approved_by: approvedBy,
-      description: '봉화 은어/송이 축제 및 성수기 특별 이벤트 유치 목표'
+      description: '해당 날짜의 계절별 운영 목표'
     }
   };
 
@@ -632,7 +657,14 @@
     QUEUE_SNAPSHOTS: 'bongplay_queue_snapshots',
     SENSOR_READINGS: 'bongplay_sensor_readings',
     MAINTENANCE_LOGS: 'bongplay_asset_maintenance_logs',
-    USAGE_COUNTERS: 'bongplay_asset_usage_counters'
+    USAGE_COUNTERS: 'bongplay_asset_usage_counters',
+    VISIT_IDENTITY_CHECKS: 'bongplay_visit_identity_checks_v1',
+    VISIT_ENTRIES: 'bongplay_visit_entries_v1',
+    VISIT_ENTRY_TICKETS: 'bongplay_visit_entry_tickets_v1',
+    VISIT_ENTRY_REQUESTS: 'bongplay_visit_entry_requests_v1',
+    QUEUE_CALL_NOTIFICATIONS: 'bongplay_queue_call_notifications_v1',
+    VISIT_FOLLOWUPS: 'bongplay_visit_settlement_followups_v1',
+    VISIT_EVACUATIONS: 'bongplay_visit_evacuations_v1'
   };
 
   /* Helper to check if household has visited before */
@@ -842,6 +874,12 @@
 
     const itemsInput = Array.isArray(orderParams.items) ? orderParams.items : [];
 
+    if (getCoasterWeatherLock().locked && itemsInput.some(isCoasterProduct)) {
+      return { success:false, error:'COASTER_OPERATION_SUSPENDED', message:getCoasterWeatherLock().reason,
+        order_id:orderId, visit_id:visitId, items:[], payments:[], total_amount:0, total_quantity:0,
+        savePromise:Promise.resolve({ok:false,queued:false,error:'COASTER_OPERATION_SUSPENDED',results:[]}) };
+    }
+
     // [사전 검증 1] 품목 배열 유무 검증
     if (itemsInput.length === 0) {
       console.warn('[createOrder] Empty items in orderParams:', orderId);
@@ -854,7 +892,8 @@
         items: [],
         payments: [],
         total_amount: 0,
-        total_quantity: 0
+        total_quantity: 0,
+        savePromise: Promise.resolve({ ok: false, queued: false, error: 'EMPTY_ORDER_ITEMS', results: [] })
       };
     }
 
@@ -875,11 +914,30 @@
           items: [],
           payments: [],
           total_amount: 0,
-          total_quantity: 0
+          total_quantity: 0,
+          savePromise: Promise.resolve({ ok: false, queued: false, error: 'DEPRECATED_PRODUCT_BLOCKED', results: [] })
         };
       }
     }
 
+    const rejectCalculation = (error, message) => ({
+      success: false, error, message, order_id: orderId, visit_id: visitId,
+      items: [], payments: [], total_amount: 0, total_quantity: 0,
+      savePromise: Promise.resolve({ ok: false, queued: false, error, results: [] })
+    });
+    for (const item of itemsInput) {
+      if (!item) return rejectCalculation('INVALID_ITEM', '주문 품목을 확인해 주세요.');
+      const prod = resolveProduct(item);
+      const qty = item.quantity == null ? 1 : Number(item.quantity);
+      const price = Number(item.list_price != null ? item.list_price : (prod.list_price || 0));
+      const discount = item.discount_amount == null ? 0 : Number(item.discount_amount);
+      if (!Number.isSafeInteger(qty) || qty <= 0 ||
+          !Number.isSafeInteger(price) || price < 0 ||
+          !Number.isSafeInteger(price * qty) ||
+          !Number.isSafeInteger(discount) || discount < 0 || discount > price * qty) {
+        return rejectCalculation('INVALID_ORDER_AMOUNT', '수량은 양의 정수, 금액은 0원 이상의 정수여야 하며 할인은 상품금액을 넘을 수 없습니다.');
+      }
+    }
     const orderItems = [];
     itemsInput.forEach((item, idx) => {
       const prod = resolveProduct(item);
@@ -898,10 +956,13 @@
         sales_channel: salesChannel,
         product_id: prod.id,
         product_name: prod.name,
+        category: prod.category,
         product_category: prod.category,
         quantity: qty,
+        unit_price: listPrice,
         list_price: listPrice,
         discount_amount: discount,
+        total_price: paid,
         paid_amount: paid,
         payment_method: paymentMethod,
         approval_no: orderParams.approval_no || null,   // 외부 결제단말기(토스 등) 승인번호 — 마감 카드 대사용
@@ -909,7 +970,9 @@
         consent_id: orderParams.consent_id || null,
         coupon_id: couponId,
         staff_id: staffId,
-        created_at: now.toISOString()
+        status: 'paid',
+        created_at: now.toISOString(),
+        updated_at: now.toISOString()
       };
 
       orderItems.push(record);
@@ -921,6 +984,12 @@
     const paymentsInput = Array.isArray(orderParams.payments) && orderParams.payments.length > 0
       ? orderParams.payments
       : [{ method: paymentMethod, amount: totalPaid, approval_no: orderParams.approval_no || null }];
+
+    if (!Number.isSafeInteger(totalPaid) ||
+        paymentsInput.some(p => !p || !Number.isSafeInteger(Number(p.amount)) || Number(p.amount) < 0) ||
+        paymentsInput.reduce((sum, p) => sum + Number(p.amount), 0) !== totalPaid) {
+      return rejectCalculation('PAYMENT_TOTAL_MISMATCH', '결제수단별 금액 합계가 주문금액과 일치하지 않습니다.');
+    }
 
     const orderPayments = paymentsInput
       .filter(p => p && Number(p.amount) > 0)
@@ -938,40 +1007,114 @@
         staff_id: staffId
       }));
 
-    // Save locally
+    // Save locally (idempotent upsert by id/item_id to prevent duplicate rows on retry)
+    const savePromises = [];
     try {
       const existingRaw = localStorage.getItem(STORAGE_KEYS.ORDER_ITEMS) || '[]';
       const list = JSON.parse(existingRaw);
-      orderItems.forEach(rec => list.unshift(rec));
+      orderItems.forEach(rec => {
+        const idx = list.findIndex(x => x && (x.id === rec.id || x.item_id === rec.item_id));
+        if (idx >= 0) list[idx] = Object.assign({}, list[idx], rec);
+        else list.unshift(rec);
+      });
       localStorage.setItem(STORAGE_KEYS.ORDER_ITEMS, JSON.stringify(list));
 
       const payRaw = localStorage.getItem(STORAGE_KEYS.ORDER_PAYMENTS) || '[]';
       const payList = JSON.parse(payRaw);
-      orderPayments.forEach(rec => payList.unshift(rec));
+      orderPayments.forEach(rec => {
+        const idx = payList.findIndex(x => x && x.id === rec.id);
+        if (idx >= 0) payList[idx] = Object.assign({}, payList[idx], rec);
+        else payList.unshift(rec);
+      });
       localStorage.setItem(STORAGE_KEYS.ORDER_PAYMENTS, JSON.stringify(payList));
-
-      // Sync each item to Supabase
-      if (global.BongplaySync && typeof global.BongplaySync.upsert === 'function') {
-        orderItems.forEach(rec => {
-          global.BongplaySync.upsert('order_items', rec);
-        });
-        orderPayments.forEach(rec => {
-          global.BongplaySync.upsert('order_payments', rec);
-        });
-      }
     } catch (e) {
-      console.error('Failed to save order items:', e);
+      console.error('Failed to save order items to localStorage:', e);
     }
 
-    return {
+    function syncOrderRecords() {
+      const savePromises = [];
+      try {
+        if (global.BongplaySync && typeof global.BongplaySync.upsert === 'function') {
+          orderItems.forEach(rec => {
+            try {
+              const p = global.BongplaySync.upsert('order_items', rec);
+              savePromises.push(Promise.resolve(p));
+            } catch (err) {
+              savePromises.push(Promise.resolve({ ok: false, error: err }));
+            }
+          });
+          orderPayments.forEach(rec => {
+            try {
+              const p = global.BongplaySync.upsert('order_payments', rec);
+              savePromises.push(Promise.resolve(p));
+            } catch (err) {
+              savePromises.push(Promise.resolve({ ok: false, error: err }));
+            }
+          });
+        }
+      } catch (e) {
+        console.error('Failed to sync order items:', e);
+      }
+
+      const expectedCount = orderItems.length + orderPayments.length;
+      return (savePromises.length > 0)
+        ? Promise.all(savePromises).then(results => {
+            const allConfirmed = results.length === expectedCount &&
+              results.length > 0 &&
+              results.every(r => Boolean(r && r.ok === true && !r.queued));
+            const hasQueued = results.some(r => Boolean(r && r.queued));
+            return {
+              ok: allConfirmed,
+              queued: hasQueued,
+              results: results
+            };
+          }).catch(err => ({
+            ok: false,
+            queued: false,
+            error: err,
+            results: []
+          }))
+        : Promise.resolve({
+            ok: false,
+            queued: false,
+            reason: 'no_sync_client',
+            results: []
+          });
+    }
+
+    const savePromise = syncOrderRecords();
+
+    const result = {
       success: true,
       order_id: orderId,
       visit_id: visitId,
       items: orderItems,
       payments: orderPayments,
       total_amount: orderItems.reduce((sum, it) => sum + it.paid_amount, 0),
-      total_quantity: orderItems.reduce((sum, it) => sum + it.quantity, 0)
+      total_quantity: orderItems.reduce((sum, it) => sum + it.quantity, 0),
+      savePromise: savePromise,
+      retrySave: function() {
+        this.savePromise = syncOrderRecords();
+        return this.savePromise;
+      },
+      resyncSave: function() {
+        this.savePromise = syncOrderRecords();
+        return this.savePromise;
+      },
+      waitForSave: function() { return this.savePromise; }
     };
+
+    return result;
+  }
+
+  async function createOrderAsync(orderParams) {
+    const order = createOrder(orderParams);
+    if (order.savePromise) {
+      const syncRes = await order.savePromise;
+      order.server_confirmed = syncRes.ok;
+      order.sync = syncRes;
+    }
+    return order;
   }
 
   /* ---------- 4-2-1. 일자별 실제 주문 원장 조회 (P0-1 Orders by Date) ---------- */
@@ -987,7 +1130,7 @@
         const d = new Date(iso || '');
         if (isNaN(d.getTime())) return '';
         const p = (n) => String(n).padStart(2, '0');
-        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+        return new Date(d.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
       };
       // 같은 품목이 로컬·서버 양쪽에서 들어와도 한 번만 집계 (id 기준 중복 제거)
       // 발권취소된 건(status='cancelled')은 실적·마감 집계에서 제외
@@ -1003,18 +1146,6 @@
         }
       } catch (e) {}
 
-      // consent_id 별 최신 order_id 추적 (재발권 등으로 중복 주문이 생긴 경우 최신 주문만 유지)
-      const consentLatestOrder = {};
-      items.forEach(it => {
-        if (it.consent_id && it.status !== 'cancelled') {
-          const prev = consentLatestOrder[it.consent_id];
-          const curTime = new Date(it.purchased_at || it.created_at || 0).getTime();
-          if (!prev || curTime >= prev.time) {
-            consentLatestOrder[it.consent_id] = { order_id: it.order_id, time: curTime };
-          }
-        }
-      });
-
       const seen = {};
       const filtered = items.filter(it => {
         const key = it.id || it.item_id;
@@ -1024,14 +1155,11 @@
         }
         if (it.status === 'cancelled') return false;
 
-        // 서약서 연계 주문인 경우: 서약서가 발권완료 상태여야 하고, 최신 order_id에 속해야 함
+        // 서약서 연계 주문인 경우: 서약서가 발권완료 상태여야 함. 정상 추가 주문을 최신 주문으로 덮지 않는다.
         if (it.consent_id) {
           const c = consentMap[it.consent_id];
           if (c && !(c.isIssued || c.is_issued)) return false; // 미발권/발권취소 서약서 주문 제외
-          const latest = consentLatestOrder[it.consent_id];
-          if (latest && latest.order_id && it.order_id && it.order_id !== latest.order_id) {
-            return false; // 구버전 중복 주문 제외
-          }
+
         }
 
         return localYmd(it.purchased_at || it.created_at) === dateStr;
@@ -1073,7 +1201,7 @@
         const d = new Date(iso || '');
         if (isNaN(d.getTime())) return '';
         const p = (n) => String(n).padStart(2, '0');
-        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+        return new Date(d.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
       };
       const seen = {};
       return list.filter(p => {
@@ -1092,7 +1220,7 @@
 
   // 결제수단 계정별 합계 { cash, local_pay, youth_voucher, card, total } — 취소분 제외
   function getPaymentTotalsByDate(dateStr) {
-    const totals = { cash: 0, local_pay: 0, youth_voucher: 0, card: 0, total: 0 };
+    const totals = { bank_transfer:0, cash: 0, local_pay: 0, youth_voucher: 0, card: 0, total: 0 };
     getPaymentsByDate(dateStr).forEach(p => {
       const amt = Number(p.amount || 0);
       totals.total += amt;
@@ -1144,18 +1272,51 @@
 
     // 3) 발권 원장 (ticket_ledger 는 status 컬럼이 active/cancelled)
     const tickets = readList(STORAGE_KEYS.TICKETS);
+    const cancelledTicketIds = [];
     for (const t of tickets) {
       const linked = t.consent_id === consentId || result.order_ids.indexOf(t.order_id) !== -1;
       if (linked && t.status !== 'cancelled') {
         t.status = 'cancelled';
         t.cancelled_at = now;
         result.tickets++;
+        if (t.ticket_id) cancelledTicketIds.push(t.ticket_id);
         if (global.BongplaySync) {
           await global.BongplaySync.patch('ticket_ledger', t.ticket_id, { status: 'cancelled', cancelled_at: now }, 'ticket_id');
         }
       }
     }
     saveList(STORAGE_KEYS.TICKETS, tickets);
+
+    // 3-1) 입장 원장(visit_entries / visit_entry_tickets) 동기화 (trg_ticket_ledger_cancel_sync_visit 반영)
+    if (cancelledTicketIds.length > 0) {
+      const veTickets = readList(STORAGE_KEYS.VISIT_ENTRY_TICKETS);
+      const affectedEntryIds = {};
+      veTickets.forEach(vt => {
+        if (vt && cancelledTicketIds.indexOf(vt.ticket_id) !== -1 && vt.status !== 'cancelled') {
+          vt.status = 'cancelled';
+          vt.updated_at = now;
+          if (vt.entry_id) affectedEntryIds[vt.entry_id] = true;
+        }
+      });
+      saveList(STORAGE_KEYS.VISIT_ENTRY_TICKETS, veTickets);
+
+      const veList = readList(STORAGE_KEYS.VISIT_ENTRIES);
+      veList.forEach(ve => {
+        if (ve && (affectedEntryIds[ve.entry_id] || ve.consent_id === consentId)) {
+          const rows = veTickets.filter(t => t && t.entry_id === ve.entry_id);
+          const vInside = rows.filter(t => t.status === 'inside').length;
+          const vReturned = rows.filter(t => t.status === 'returned').length;
+          const vTotal = rows.filter(t => t.status !== 'cancelled').length;
+          ve.ticket_count = vTotal;
+          ve.inside_count = vInside;
+          ve.returned_count = vReturned;
+          ve.status = vTotal === 0 ? 'cancelled' : (vInside === 0 ? 'exited' : (vReturned > 0 ? 'partial' : 'inside'));
+          ve.exited_at = (vInside === 0 && vTotal > 0) ? (ve.exited_at || now) : ve.exited_at;
+          ve.updated_at = now;
+        }
+      });
+      saveList(STORAGE_KEYS.VISIT_ENTRIES, veList);
+    }
 
     // 4) 안전서약 원장 (safety_consents: 취소 시 게이트 무단입장 방지)
     const consents = readList(STORAGE_KEYS.CONSENTS);
@@ -1957,7 +2118,7 @@
     const myOrders = orders.filter(o => visitIds.has(o.visit_id));
     const totalSpend = myOrders.reduce((sum, o) => sum + (o.paid_amount || 0), 0);
 
-    const totalParty = myVisits.reduce((sum, v) => sum + (v.party_size || ((v.children ? v.children.length : 0) + 1)), 0);
+    const totalParty = myVisits.reduce((sum, v) => sum + getPartyComposition(v).total, 0);
     const avgParty = Number((totalParty / myVisits.length).toFixed(1));
 
     const totalStay = myVisits.reduce((sum, v) => sum + (v.stay_duration_minutes || 115), 0);
@@ -1979,7 +2140,7 @@
   /* ---------- 4-7. P1-4: 10초 퇴장 설문 원장 (Customer Experience Surveys & NPS) ---------- */
   // 손님 폰(consent.html)·퇴장 태블릿(gate.html)·데모 시드가 모두 이 함수로 기록한다.
   // 응답하지 않은 항목은 null 로 둔다 (예전엔 추천 9점·대기 4점 등을 임의로 채워 NPS 가 부풀려졌음).
-  function recordCustomerSurvey(params) {
+  function recordCustomerSurvey(params, options = {}) {
     const toScore = (v) => {
       const n = parseInt(v, 10);
       return Number.isFinite(n) ? n : null;
@@ -2026,7 +2187,7 @@
       console.warn('recordCustomerSurvey error:', e);
     }
 
-    if (global.BongplaySync && typeof global.BongplaySync.upsert === 'function') {
+    if (!options.deferSync && global.BongplaySync && typeof global.BongplaySync.upsert === 'function') {
       global.BongplaySync.upsert('customer_experience_surveys', survey);
     }
 
@@ -2436,6 +2597,7 @@
   // POS·발권 화면이 공통으로 쓰는 짚코스터 판매 잠금 판정 (단일 기준)
   //   locked=true 인 경우: 강풍·우천·데이터 미확인(30분 경과/미수신) 모두 포함 → 실패 시 잠금(fail-closed)
   function getCoasterWeatherLock() {
+    // 2026-11-27 대표 요청: 교육 사유 임시 잠금 해제. 기존 기상 판정 유지.
     const weather = getLatestWeather();
     const evaluation = evaluateCoasterWeatherIntervention(weather);
     return { locked: !evaluation.canOperate, reason: evaluation.reason, weather: weather, evaluation: evaluation };
@@ -2446,9 +2608,38 @@
      · 할인은 입장권 계열(discountable:true)에만, 중복 없이 가장 유리한 1건만 적용
      · 계산 결과는 그대로 order_items(결제 원장)에 저장되는 형태로 반환
   */
+  // 매표 데스크 주문(desk_ticketing) 허용 품목 판정 (2026-11-03 대표 결정 · 계약 ab59b9f2)
+  // - ticket: 이용권 5종 (발권·입장·체류 인원 생성)
+  // - addon: 기존 체험 추가권 4종 (인원 미포함)
+  // - socks: 트램펄린 논슬립 양말 1종 (켤레당 3,000원, 기본 0켤레, 할인 없음, 인원 미포함, 영수증 별도 표시)
+  const DESK_ALLOWED_TICKET_IDS = ['tkt_basic', 'tkt_allday', 'tkt_guardian', 'tkt_infant_free', 'tkt_teacher_free'];
+  const DESK_ALLOWED_ADDON_IDS = ['ride_coaster_single', 'addon_coaster_extra', 'addon_net_challenge', 'addon_sled_slope'];
+  const DESK_ALLOWED_SOCKS_ID = 'md_safety_socks';
+  const SOCKS_UNIT_PRICE = 3000;
+
+  function visitDeskItemKind(productId, category) {
+    const pid = String(productId || '').trim();
+    const cat = String(category || (PRODUCTS[pid] && PRODUCTS[pid].category) || '').trim();
+    if (cat === 'ticket' && DESK_ALLOWED_TICKET_IDS.indexOf(pid) !== -1) return 'ticket';
+    if (cat === 'addon_attraction' && DESK_ALLOWED_ADDON_IDS.indexOf(pid) !== -1) return 'addon';
+    if (cat === 'merchandise' && pid === DESK_ALLOWED_SOCKS_ID) return 'socks';
+    return null;
+  }
+
+  function getDeskTicketingAddonProducts() {
+    const allowedIds = DESK_ALLOWED_ADDON_IDS.concat([DESK_ALLOWED_SOCKS_ID]);
+    return allowedIds
+      .map(function (id) { return PRODUCTS[id] || PRODUCT_CATALOG.find(function (p) { return p.id === id; }); })
+      .filter(Boolean)
+      .sort(function (a, b) { return (a.sort || 999) - (b.sort || 999); });
+  }
+
   function getProductsList(opts) {
     opts = opts || {};
     let list = PRODUCT_CATALOG.slice();
+    if (opts.deskTicketingOnly) {
+      list = list.filter(function (p) { return visitDeskItemKind(p.id, p.category) !== null; });
+    }
     if (opts.category && opts.category !== 'all') {
       list = list.filter(function (p) { return p.category === opts.category; });
     }
@@ -2466,7 +2657,14 @@
   function monthsOldFromChild(child) {
     if (!child || typeof child === 'string') return null;
     if (child.birth) {
-      const b = new Date(String(child.birth).length === 4 ? child.birth + '-01-01' : child.birth);
+      // 서약 화면은 생년월일을 8자리(20180501)로 받는다. new Date('20180501') 은 Invalid Date 라
+      // 영유아(36개월 미만) 무료가 자동 적용되지 않던 문제를 막기 위해 형식을 맞춘다 (CLAUDE-014).
+      // 서버는 생년을 4자리로 가려 보내므로(mask_children) 4자리는 그해 1월 1일로 본다.
+      const raw = String(child.birth).trim();
+      const digits = raw.replace(/[^0-9]/g, '');
+      const iso = digits.length === 8 ? digits.slice(0, 4) + '-' + digits.slice(4, 6) + '-' + digits.slice(6, 8)
+        : (digits.length === 4 ? digits + '-01-01' : raw);
+      const b = new Date(iso);
       if (!isNaN(b.getTime())) {
         const now = new Date();
         return (now.getFullYear() - b.getFullYear()) * 12 + (now.getMonth() - b.getMonth());
@@ -2490,6 +2688,14 @@
   }
 
   // cart: [{ product_id, quantity }], ctx: { residence, groupSize, forceRuleId }
+  function isSoftOpenActive(at) {
+    const event=global.BongplaySite && global.BongplaySite.get('soft_open');
+    if(!event || event.enabled!==true)return false;
+    const date=new Date(at || Date.now());if(!Number.isFinite(date.getTime()))return false;
+    const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(date);
+    return day>=event.starts_on && (!event.ends_on || day<=event.ends_on);
+  }
+
   function computeCartPricing(cart, ctx) {
     ctx = ctx || {};
     const lines = (cart || [])
@@ -2532,7 +2738,7 @@
     const items = lines.map(function (l) {
       const listTotal = l.prod.list_price * l.quantity;
       const applies = !!rule && l.prod.discountable === true && listTotal > 0;
-      const storeApplies = !applies && storeActive && listTotal > 0 && store.categories.indexOf(l.prod.category) !== -1;
+      const storeApplies = !applies && storeActive && listTotal > 0 && l.prod.id !== DESK_ALLOWED_SOCKS_ID && store.categories.indexOf(l.prod.category) !== -1;
       const discount = applies ? Math.round(listTotal * rule.rate)
         : storeApplies ? Math.round(listTotal * store.rate) : 0;
       return {
@@ -2547,11 +2753,21 @@
       };
     });
 
+    // 행사 설정과 직원 선택을 함께 확인. 기존 할인 원장 식별자는 유지한다.
+    const softOpen = ctx.softOpen === true && isSoftOpenActive(ctx.at);
+    const guardian = items.find(i => i.product_id === 'tkt_guardian');
+    if (softOpen && guardian && guardian.quantity >= 1) {
+      const one = Math.round(guardian.paid_amount / guardian.quantity);
+      guardian.discount_amount += one;
+      guardian.paid_amount -= one;
+      guardian.discount_rule = 'softopen_20261127_guardian1_free_240m';
+    }
     const subtotal = items.reduce(function (s, i) { return s + i.list_price * i.quantity; }, 0);
     const discountTotal = items.reduce(function (s, i) { return s + i.discount_amount; }, 0);
     const storeDiscount = items.reduce(function (s, i) { return s + (i.discount_rule === store.id ? i.discount_amount : 0); }, 0);
     const labels = [];
     if (rule && items.some(function (i) { return i.discount_rule === rule.id; })) labels.push(rule.label);
+    if (softOpen && guardian) labels.push('가오픈 · 보호자 1명 무료 / 4시간');
     if (storeDiscount > 0) labels.push(store.label + ' ' + Math.round(store.rate * 100) + '%');
 
     return {
@@ -2582,11 +2798,17 @@
     };
   }
 
-  // 아동 기본 권종: 12시 이전 입장은 조조권(18,000) 자동 추천, 이후는 종합권(21,000)
-  const CHILD_TICKET_IDS = ['tkt_allday', 'tkt_morning', 'tkt_basic'];
+  // 아동 기본 권종: 12시 이전 입장은 조조권(18,000) 자동 추천, 이후는 종합권(24,000)
+  // 기상 잠금(강풍·센서 미수신 등) 시 짚코스터 포함 권종은 발권 불가하므로 기본이용권(실내+네트)을 안전 기본값으로 추천
+  const CHILD_TICKET_IDS = ['tkt_allday', 'tkt_basic'];
   function defaultChildTicketId(at) {
+    try {
+      if (typeof getCoasterWeatherLock === 'function' && getCoasterWeatherLock().locked) {
+        return 'tkt_basic';
+      }
+    } catch (_) {}
     const d = at ? new Date(at) : new Date();
-    return d.getHours() < 12 ? 'tkt_morning' : 'tkt_allday';
+    return 'tkt_allday';
   }
 
   // 서약서 1건 → 기본 권종 자동 추천 (36개월 미만 무료, 보호자 1명)
@@ -2601,7 +2823,8 @@
     const cart = [];
     if (paidChildren > 0) cart.push({ product_id: childProductId, quantity: paidChildren });
     if (infants > 0) cart.push({ product_id: 'tkt_infant_free', quantity: infants });
-    cart.push({ product_id: 'tkt_guardian', quantity: Number(opts.guardianCount) || 1 });
+    // 보호자 표 = 서약에서 고객이 고른 어른 수 (CLAUDE-014). 예전 서약은 어른 수가 없어 1.
+    cart.push({ product_id: 'tkt_guardian', quantity: Number(opts.guardianCount) || getPartyComposition(consent).adults });
 
     return {
       cart: cart,
@@ -2609,8 +2832,4116 @@
       paidChildren: paidChildren,
       infants: infants,
       childProductId: childProductId,
-      isMorningPreset: childProductId === 'tkt_morning'
+      isMorningPreset: false
     };
+  }
+
+  /* ---------- 4-6-1. 방문 인원 구성 SSOT (CLAUDE-014) ----------
+     화면마다 '아이 수 + 1' 을 직접 계산하지 않는다. 데스크·게이트·비상·현황 화면은 모두 이 함수를 쓴다.
+     · 발권 전 : 서약의 adult_count(고객이 고른 어른 수) + children(36개월 미만은 영유아)
+     · 발권 후 : 발권 확정·부분취소 때 서약에 되써넣은 실제 발권 인원(adult_count · child_count · party_size)
+                 — 유효 발권 수(ticket_ids)·party_size·어른+아이가 모두 맞을 때만 확정값으로 인정
+     · 이전 버전 서약은 인원 열을 보내지 않아 DB 기본값(1/0/1)이 들어 있다 → 어른 1 + 아이 목록으로 추정(source: 'legacy')
+  */
+  function getPartyComposition(rec) {
+    rec = rec || {};
+    const kidsList = Array.isArray(rec.children) ? rec.children : [];
+    let infantsDeclared = 0;
+    kidsList.forEach(function (ch) { if (ch && typeof ch === 'object' && isInfant(ch)) infantsDeclared++; });
+    const toInt = function (v) {
+      if (v === null || v === undefined || v === '') return null;
+      const n = Math.round(Number(v));
+      return isFinite(n) && n >= 0 ? n : null;
+    };
+    const pa = toInt(rec.party_size);
+    const ad = toInt(rec.adult_count != null ? rec.adult_count : rec.adultCount);
+    const kc = toInt(rec.child_count);
+    const issued = !!(rec.is_issued || rec.isIssued) && rec.status !== 'cancelled';
+    const ticketCount = Array.isArray(rec.ticket_ids) ? rec.ticket_ids.length : 0;
+    if (issued && ticketCount > 0 && pa === ticketCount && ad !== null && ad >= 1 && kc !== null && ad + kc === pa) {
+      const inf = Math.min(infantsDeclared, kc);
+      return { adults: ad, kids: kc, children: kc - inf, infants: inf, total: pa, source: 'issued' };
+    }
+    const adults = ad !== null && ad >= 1 ? ad : 1;
+    const declared = ad !== null && ad >= 1 && pa !== null && pa === adults + kidsList.length;
+    return { adults: adults, kids: kidsList.length, children: kidsList.length - infantsDeclared, infants: infantsDeclared,
+      total: adults + kidsList.length, source: declared ? 'declared' : 'legacy' };
+  }
+
+  /* ---------- 4-6-2. 서약 팀별 체류·반납 인원 및 일일 출입 집계 SSOT (BEN-ENTRY-01) ----------
+     발권 성공과 동시에 입장으로 표시되며(entry_at 기록), 팔찌 반납 시 일부 반납 또는 전체 퇴장을 추적한다.
+     · 발권 전(미확정·실패 포함) : issuedVis 0, insideVis 0, returnedVis 0
+     · 발권 성공(예: 보호자1+아이2) : issuedVis 3, enteredVis 3, insideVis 3, returnedVis 0
+     · 1명 일부 반납 후            : issuedVis 3, enteredVis 3, insideVis 2, returnedVis 1
+     · 전원 반납(퇴장 완료) 후      : issuedVis 3, enteredVis 3, insideVis 0, returnedVis 3
+     · 매점 단독 결제              : safety_consents/입장권 변동 없으므로 누적·체류 인원 변동 0
+  */
+  // RPC 조회 응답에는 consent_id가 없을 수 있다. 전화번호가 아닌 실제 연결키만 사용한다.
+  function findContractEntryForConsent(c, entries) {
+    if(!c) return null;
+    var qt=findQueueTicketForConsent(c);
+    var tids=Array.isArray(c.ticket_ids)?c.ticket_ids:[];
+    var links=readJsonList(STORAGE_KEYS.VISIT_ENTRY_TICKETS);
+    return (entries||[]).find(function(e){
+      if(!e||e.status==='cancelled')return false;
+      return (c.id&&e.consent_id===c.id)||(c.entry_id&&e.entry_id===c.entry_id)||
+        (e.queue_id&&((c.queue_id&&e.queue_id===c.queue_id)||(qt&&e.queue_id===qt.id)))||
+        (tids.length>0&&links.some(function(t){return t.entry_id===e.entry_id&&tids.indexOf(t.ticket_id)>=0;}));
+    })||null;
+  }
+
+  function getConsentInsideState(c, allTickets) {
+    c = c || {};
+    var comp = getPartyComposition(c);
+    var total = comp.total;
+
+    // 0) 계약 원장(visit_entries)이 존재하면 계약 원장을 최우선 SSOT로 반영 (BEN-ENTRY-01 다중 단말 동기화 포함)
+    try {
+      var vEntries = loadStore(STORAGE_KEYS.VISIT_ENTRIES, []);
+      var ve = findContractEntryForConsent(c, vEntries);
+      if (ve) {
+        var vTotal = Number(ve.ticket_count) || total;
+        var vInside = Math.max(0, Number(ve.inside_count) || 0);
+        var vRet = Math.max(0, Number(ve.returned_count) || 0);
+        return {
+          issued: true,
+          isIssued: true,
+          entered: true,
+          entry_id: ve.entry_id,
+          partyTotal: vTotal,
+          issuedTotal: vTotal,
+          insideCount: vInside,
+          returnedCount: vRet,
+          isExited: ve.status === 'exited' || vInside === 0,
+          status: ve.status === 'exited' || vInside === 0 ? 'exited' : (ve.status === 'partial' || vRet > 0 ? 'partial_exit' : 'inside')
+        };
+      }
+    } catch (e) {}
+
+    // 서버 확인 대기(pending_server_confirmation) 상태이면 로컬에서 절대 입장 완료로 표시하지 않는다
+    var isPendingConfirm = c.ticketing_status === 'pending_server_confirmation';
+    if (!isPendingConfirm && c.id && !(c.isIssued || c.is_issued)) {
+      try {
+        var rawPO = localStorage.getItem('bongplay_pending_order_' + c.id);
+        if (rawPO) {
+          var po = JSON.parse(rawPO);
+          if (po && (po.pending_server_confirmation || po.payment_approved)) {
+            isPendingConfirm = true;
+          }
+        }
+      } catch (e) {}
+    }
+    if (isPendingConfirm) {
+      return {
+        issued: false,
+        isIssued: false,
+        entered: false,
+        pendingServerConfirmation: true,
+        partyTotal: total,
+        issuedTotal: total,
+        insideCount: 0,
+        returnedCount: 0,
+        isExited: false,
+        status: 'pending_server_confirmation'
+      };
+    }
+
+    var issued = !!(c.isIssued || c.is_issued) && c.status !== 'cancelled' && c.status !== 'refunded';
+    if (!issued) {
+      return {
+        issued: false,
+        isIssued: false,
+        entered: false,
+        partyTotal: total,
+        issuedTotal: total,
+        insideCount: 0,
+        returnedCount: 0,
+        isExited: false,
+        status: c.ticketing_status === 'unconfirmed_offline' ? 'unconfirmed' : 'waiting'
+      };
+    }
+
+    // 발권과 동시에 입장 처리됨 (과거 데이터 호환: isIssued 이면 ticket_issued_at 또는 entry_at 기준으로 입장 인정)
+    var entered = !!(c.entry_at || c.ticket_issued_at || issued);
+
+    // 1) exit_at 이 찍혀 있으면 전원 퇴장 완료
+    if (c.exit_at) {
+      return {
+        issued: true,
+        isIssued: true,
+        entered: true,
+        partyTotal: total,
+        issuedTotal: total,
+        insideCount: 0,
+        returnedCount: total,
+        isExited: true,
+        status: 'exited'
+      };
+    }
+
+    // 2) 티켓 원장(ticket_ledger)에서 개별 팔찌 반납 상태 확인
+    var tickets = Array.isArray(allTickets)
+      ? allTickets.filter(function (t) { return t && t.consent_id === c.id && t.status !== 'cancelled'; })
+      : [];
+
+    if (tickets.length === total && total > 0) {
+      var retFromTickets = tickets.filter(function (t) {
+        return t.return_status === 'returned' || !!t.exited_at;
+      }).length;
+      if (retFromTickets > 0 || typeof c.returned_count === 'number' || typeof c.inside_count === 'number') {
+        var retCount = retFromTickets;
+        if (typeof c.returned_count === 'number' && isFinite(c.returned_count)) {
+          retCount = Math.max(retFromTickets, Math.min(total, Math.max(0, Math.round(c.returned_count))));
+        }
+        var inCount = Math.max(0, total - retCount);
+        return {
+          issued: true,
+          isIssued: true,
+          entered: true,
+          partyTotal: total,
+          issuedTotal: total,
+          insideCount: inCount,
+          returnedCount: retCount,
+          isExited: inCount === 0,
+          status: inCount === 0 ? 'exited' : (retCount > 0 ? 'partial_exit' : 'inside')
+        };
+      }
+    }
+
+    // 3) 서약 레코드의 inside_count / returned_count 필드 확인
+    if (typeof c.returned_count === 'number' && isFinite(c.returned_count) && c.returned_count > 0) {
+      var rc = Math.min(total, Math.max(0, Math.round(c.returned_count)));
+      var ic = Math.max(0, total - rc);
+      return {
+        issued: true,
+        isIssued: true,
+        entered: true,
+        partyTotal: total,
+        issuedTotal: total,
+        insideCount: ic,
+        returnedCount: rc,
+        isExited: ic === 0,
+        status: ic === 0 ? 'exited' : 'partial_exit'
+      };
+    }
+    if (typeof c.inside_count === 'number' && isFinite(c.inside_count)) {
+      var ic2 = Math.min(total, Math.max(0, Math.round(c.inside_count)));
+      var rc2 = Math.max(0, total - ic2);
+      return {
+        issued: true,
+        isIssued: true,
+        entered: true,
+        partyTotal: total,
+        issuedTotal: total,
+        insideCount: ic2,
+        returnedCount: rc2,
+        isExited: ic2 === 0,
+        status: ic2 === 0 ? 'exited' : (rc2 > 0 ? 'partial_exit' : 'inside')
+      };
+    }
+
+    // 4) 기본: 발권 완료 후 전원 체류 중
+    return {
+      issued: true,
+      isIssued: true,
+      entered: entered,
+      partyTotal: total,
+      issuedTotal: total,
+      insideCount: entered ? total : 0,
+      returnedCount: 0,
+      isExited: false,
+      status: entered ? 'inside' : 'issued'
+    };
+  }
+
+  // '총 3명 (어른 2 · 아이 1)' / short: '어른 2 · 아이 1'
+  // One KST day / one active consent / one count, shared by all desks & dashboards.
+  function getDailyAttendance(dateStr, records) {
+    if (!dateStr) {
+      var nowD = new Date();
+      dateStr = new Date(nowD.getTime() + 9 * 3600000).toISOString().slice(0, 10);
+    }
+    if (!records) records = readJsonList('bongplay_safety_consents');
+    var allTickets = readJsonList(STORAGE_KEYS.TICKETS);
+    var result = {
+      teams: 0,
+      totalAdults: 0,
+      totalKids: 0,
+      issuedVis: 0,
+      issuedAdults: 0,
+      issuedKids: 0,
+      issuedTeams: 0,
+      enteredVis: 0,
+      enteredTeams: 0,
+      insideVis: 0,
+      insideTeams: 0,
+      returnedVis: 0,
+      exitedTeams: 0,
+      partialExitTeams: 0,
+      waitingVis: 0,
+      waitingTeams: 0,
+      totalVis: 0,
+      totalTeams: 0
+    };
+    var seen = {};
+    var countedEntryIds = {};
+    (records || []).forEach(function (c) {
+      if (!c || c.status === 'cancelled' || c.status === 'refunded') return;
+      if (isSimulatedVisit(c.visit_id) || isSimulatedVisit(c.id)) return;
+      var key = c.id || c.visit_id;
+      if (key && seen[key]) return;
+      if (c.site_id && c.site_id !== SITE_ID) return;
+      var day = c.created_date || c.createdDate;
+      if (!day) {
+        var d = new Date(c.arrival_at || c.created_at || c.timestamp);
+        if (!isNaN(d.getTime())) day = new Date(d.getTime() + 9 * 3600000).toISOString().slice(0, 10);
+      }
+      if (dateStr && day !== dateStr) return;
+      if (key) seen[key] = true;
+
+      var comp = getPartyComposition(c);
+      var st = getConsentInsideState(c, allTickets);
+      result.totalVis += st.partyTotal;
+      result.totalAdults += comp.adults;
+      result.totalKids += comp.kids;
+      result.totalTeams++;
+      result.teams++;
+
+      if (st.issued) {
+        if (st.entry_id) countedEntryIds[st.entry_id] = true;
+        result.issuedVis += st.partyTotal;
+        result.issuedAdults += comp.adults;
+        result.issuedKids += comp.kids;
+        result.issuedTeams++;
+        if (st.entered) {
+          result.enteredVis += st.partyTotal;
+          result.enteredTeams++;
+        }
+        result.insideVis += st.insideCount;
+        result.returnedVis += st.returnedCount;
+        if (st.insideCount > 0) {
+          result.insideTeams++;
+          if (st.returnedCount > 0) result.partialExitTeams++;
+        } else if (st.entered) {
+          result.exitedTeams++;
+        }
+      } else {
+        result.waitingVis += st.partyTotal;
+        result.waitingTeams++;
+      }
+    });
+
+    // 다른 단말에서 입장 확정되어 search_visit_entries / get_visit_entry 로 동기화된 visit_entries 반영
+    try {
+      var vEntriesAll = loadStore(STORAGE_KEYS.VISIT_ENTRIES, []);
+      vEntriesAll.forEach(function (ve) {
+        if (!ve || ve.status === 'cancelled') return;
+        if (dateStr && ve.business_date !== dateStr) return;
+        if (ve.entry_id && countedEntryIds[ve.entry_id]) return;
+        if (ve.consent_id && seen[ve.consent_id]) return;
+        if (ve.entry_id) countedEntryIds[ve.entry_id] = true;
+        var tCnt = Number(ve.ticket_count) || 0;
+        var iCnt = Math.max(0, Number(ve.inside_count) || 0);
+        var rCnt = Math.max(0, Number(ve.returned_count) || 0);
+        result.issuedVis += tCnt;
+        result.enteredVis += tCnt;
+        result.insideVis += iCnt;
+        result.returnedVis += rCnt;
+        result.issuedTeams++;
+        result.enteredTeams++;
+        if (result.teams < result.issuedTeams + result.waitingTeams) {
+          result.teams = result.issuedTeams + result.waitingTeams;
+          result.totalTeams = result.teams;
+          result.totalVis = Math.max(result.totalVis, result.issuedVis + result.waitingVis);
+        }
+        if (iCnt > 0) {
+          result.insideTeams++;
+          if (rCnt > 0) result.partialExitTeams++;
+        } else {
+          result.exitedTeams++;
+        }
+      });
+    } catch (e) {}
+
+    return result;
+  }
+
+  /* ---------- 4-6-3. 목요일 정기휴무 및 안전점검 인터록 (BEN-ENTRY-01) ---------- */
+  // 2026-11-26: Thursday private bookings and rehearsals are allowed.
+  // Safety audit interlock remains enforced independently.
+  function isThursdayClosed(dateStr) { return false; }
+
+  function checkOperatingInterlock(dateStr, safetyPassed) {
+    if (isThursdayClosed(dateStr)) {
+      return {
+        allowed: false,
+        blockedReason: 'THURSDAY_CLOSED',
+        title: '목요일 정기휴무 인터록 작동',
+        message: '목요일은 봉플레이 정기 휴무일입니다. 매표 호출 및 입장권 발권·입장 처리가 차단됩니다.'
+      };
+    }
+    if (safetyPassed === false) {
+      return {
+        allowed: false,
+        blockedReason: 'SAFETY_NOT_PASSED',
+        title: '일일 안전점검 미완료 인터록 작동',
+        message: '금일 개장 전 일일 안전점검이 완료되지 않았거나 적합(PASS) 승인을 받지 못했습니다. 안전점검 완료 전에는 발권 및 입장이 차단됩니다.'
+      };
+    }
+    return { allowed: true, blockedReason: null, title: '정상 운영 가능', message: '' };
+  }
+
+  /* ---------- 4-6-4. 클로이 DB·RPC 계약 어댑터 (협업 경계 준수 · BEN-ENTRY-01) ----------
+     · 계약 브랜치: claude/BEN-ENTRY-01-gateless-entry
+     · 구현 커밋 SHA: ab59b9f2ca0040cd387d3497c5a42c95771f7739
+     · 계약 문서 SHA: 52b92c3137a5b1c5464fe5a062443289c8db13dd
+     · 11개 직원 RPC:
+       E2: verify_visit_guardian_last4
+       E3: confirm_visit_entry
+       E4: search_visit_entries
+       E5: get_visit_entry
+       E6: return_visit_wristbands
+       E7: get_visit_occupancy
+       E8: get_visit_followups / resolve_visit_followup
+       E9: record_emergency_evacuation / get_visit_evacuation
+       E10: get_queue_call_notifications
+  */
+  var EntryExitContractAdapter = {
+    mode: 'contract_rpc_connected',
+    contractSha: 'ab59b9f2ca0040cd387d3497c5a42c95771f7739',
+    contractDocSha: '52b92c3137a5b1c5464fe5a062443289c8db13dd',
+    branch: 'claude/BEN-ENTRY-01-gateless-entry',
+    rpcNames: {
+      verifyLast4: 'verify_visit_guardian_last4',
+      confirmEntry: 'confirm_visit_entry',
+      searchEntries: 'search_visit_entries',
+      getEntry: 'get_visit_entry',
+      returnWristbands: 'return_visit_wristbands',
+      getOccupancy: 'get_visit_occupancy',
+      getCallNotifications: 'get_queue_call_notifications',
+      getFollowups: 'get_visit_followups',
+      resolveFollowup: 'resolve_visit_followup',
+      recordEvacuation: 'record_emergency_evacuation',
+      getEvacuation: 'get_visit_evacuation',
+      issueAndEnter: 'confirm_visit_entry'
+    },
+    configure: function (cfg) {
+      cfg = cfg || {};
+      if (cfg.contractSha) this.contractSha = cfg.contractSha;
+      if (cfg.contractDocSha) this.contractDocSha = cfg.contractDocSha;
+      if (cfg.branch) this.branch = cfg.branch;
+      if (cfg.mode) this.mode = cfg.mode;
+      if (cfg.rpcNames) Object.assign(this.rpcNames, cfg.rpcNames);
+      return this.getStatus();
+    },
+    getStatus: function () {
+      return {
+        mode: this.mode,
+        contractSha: this.contractSha,
+        contractDocSha: this.contractDocSha,
+        branch: this.branch,
+        rpcNames: Object.assign({}, this.rpcNames),
+        rpcReady: Boolean(
+          this.contractSha &&
+          this.rpcNames.verifyLast4 &&
+          this.rpcNames.confirmEntry &&
+          this.rpcNames.searchEntries &&
+          this.rpcNames.getEntry &&
+          this.rpcNames.returnWristbands &&
+          this.rpcNames.getOccupancy &&
+          this.rpcNames.getCallNotifications &&
+          this.rpcNames.getFollowups &&
+          this.rpcNames.resolveFollowup &&
+          this.rpcNames.recordEvacuation &&
+          this.rpcNames.getEvacuation
+        )
+      };
+    }
+  };
+
+  /* ---------- 4-6-4b. 게이트 없는 입장·반납 계약(3fb59c9c) 11대 직원 RPC 클라이언트 & 로컬 계약 엔진 ---------- */
+  function getActiveKstDateStr(dateInput) {
+    if (dateInput && typeof dateInput === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateInput)) {
+      return dateInput;
+    }
+    if (typeof global !== 'undefined' && global.__BONGPLAY_SIMULATED_DATE__) {
+      return String(global.__BONGPLAY_SIMULATED_DATE__).slice(0, 10);
+    }
+    if (typeof global !== 'undefined' && global.__BONGPLAY_TEST_DATE__) {
+      return String(global.__BONGPLAY_TEST_DATE__).slice(0, 10);
+    }
+    var d = dateInput ? new Date(dateInput) : new Date();
+    var utc = d.getTime() + (d.getTimezoneOffset() * 60000);
+    var kst = new Date(utc + (9 * 3600000));
+    var y = kst.getFullYear();
+    var m = String(kst.getMonth() + 1).padStart(2, '0');
+    var day = String(kst.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function generateRequestId(prefix) {
+    var pfx = String(prefix || 'req').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 16) || 'req';
+    var ymd = getActiveKstDateStr().replace(/-/g, '');
+    var rand = '';
+    if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+      var arr = new Uint8Array(6);
+      crypto.getRandomValues(arr);
+      rand = Array.from(arr).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+    } else {
+      rand = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
+    }
+    var id = pfx + '_' + ymd + '_' + rand;
+    return id.slice(0, 64);
+  }
+
+  function _getContractStaffAccessCode(opts) {
+    if (opts && opts.accessCode !== undefined) return opts.accessCode;
+    if (opts && opts.p_access_code !== undefined) return opts.p_access_code;
+    if (typeof global !== 'undefined' && global.BongplayAuth && typeof global.BongplayAuth.getAccessCode === 'function') {
+      var code = global.BongplayAuth.getAccessCode();
+      if (code) return code;
+    }
+    return 'local_staff_session';
+  }
+
+  function _isStaffAuthorizedLocal(opts) {
+    if (typeof global !== 'undefined' && global.__BONGPLAY_FORCE_UNAUTHORIZED_STAFF__ === true) {
+      return false;
+    }
+    var code = _getContractStaffAccessCode(opts);
+    if (!code || String(code).trim() === '' || code === 'INVALID_STAFF_CODE' || code === 'UNAUTHORIZED') {
+      return false;
+    }
+    return true;
+  }
+
+  function _isContractOffline() {
+    if (typeof global !== 'undefined' && global.__BONGPLAY_NET_DISCONNECTED__ === true) return true;
+    if (typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean' && !navigator.onLine) return true;
+    if (typeof global !== 'undefined' && global.BongplaySync && typeof global.BongplaySync.isOnline === 'function' && !global.BongplaySync.isOnline()) return true;
+    return false;
+  }
+
+  // 명시적 시험 모드 판정: 로컬 계약 엔진은 명시적 시험 모드(__BONGPLAY_MOCK_MODE__ === true 등)에서만 허용한다.
+  function _isExplicitTestMode(opts) {
+    if (opts && (opts.useLocalStore === true || opts.mock === true || opts.testMode === true)) return true;
+    if (typeof global !== 'undefined' && (global.__BONGPLAY_MOCK_MODE__ === true || global.__BONGPLAY_LOCAL_CONTRACT_TEST__ === true)) return true;
+    return false;
+  }
+
+  function _isRemoteContractRpcActive(opts) {
+    return !_isExplicitTestMode(opts);
+  }
+
+  // 계약 4절: 일시 오류(네트워크 끊김, 시간 초과, HTTP 5xx, SQL 40001/40P01/57014) 판정
+  var NON_RETRYABLE_CONTRACT_ERRORS = {
+    UNAUTHORIZED_STAFF: true,
+    SAFETY_INTERLOCK_BLOCKED: true,
+    LAST4_NOT_VERIFIED: true,
+    LAST4_LOCKED: true,
+    LAST4_FORMAT: true,
+    LAST4_UNAVAILABLE: true,
+    PAYMENT_NOT_CONFIRMED: true,
+    PARTIAL_PAYMENT_REJECTED: true,
+    PAYMENT_TOTAL_MISMATCH: true,
+    ORDER_CHANNEL_NOT_DESK: true,
+    ORDER_PRODUCT_NOT_ALLOWED: true,
+    ORDER_LINE_AMOUNT_MISMATCH: true,
+    SOCKS_PRICE_MISMATCH: true,
+    TICKET_LEDGER_INCOMPLETE: true,
+    REQUEST_ID_CONFLICT: true,
+    REQUEST_ID_REQUIRED: true,
+    TICKET_ALREADY_RETURNED: true,
+    TICKET_ALREADY_ENTERED: true,
+    TICKET_NOT_IN_ENTRY: true,
+    ENTRY_EXISTS_OTHER_ORDER: true,
+    ALREADY_ISSUED_OTHER_ORDER: true,
+    RETURN_TARGET_REQUIRED: true,
+    RETURN_TARGET_AMBIGUOUS: true,
+    RETURN_TARGET_EMPTY: true,
+    DUPLICATE_TICKET_IDS: true,
+    ORDER_ITEMS_EMPTY: true,
+    ORDER_TICKET_ITEMS_EMPTY: true,
+    ORDER_CONSENT_MISMATCH: true,
+    TICKET_CONSENT_MISMATCH: true,
+    TICKET_QUANTITY_MISMATCH: true,
+    CONSENT_INVALID: true,
+    CONSENT_CANCELLED: true,
+    INVALID_STATUS: true,
+    QUEUE_STATUS_INVALID: true,
+    PAST_QUEUE_DATE: true,
+    ENTRY_CANCELLED: true,
+    UNSETTLED_TICKET_ORDER: true,
+    FOLLOWUP_LEDGER_NOT_SETTLED: true,
+    FOLLOWUP_ALREADY_RESOLVED: true,
+    REASON_REQUIRED: true,
+    OCCURRED_AT_OUT_OF_RANGE: true,
+    not_found: true
+  };
+
+  function _isTransientRpcFailure(res) {
+    if (!res) return true;
+    if (res.ok === true) return false;
+    var errCode = String(res.error || res.code || '');
+    if (NON_RETRYABLE_CONTRACT_ERRORS[errCode]) return false;
+    if (errCode === '40001' || errCode === '40P01' || errCode === '57014' || errCode === 'network_error' || errCode === 'timeout' || errCode === 'RESPONSE_LOST') {
+      return true;
+    }
+    if (typeof res.status === 'number' && (res.status >= 500 || res.status === 0)) {
+      return true;
+    }
+    return Boolean(res.retryable);
+  }
+
+  // 서버 RPC에서 확정 응답(ok: true)을 받았을 때 로컬 읽기 캐시를 동기화 (다중 단말 상태 공유)
+  function _syncRemoteContractResponseToCache(fnName, payload, norm) {
+    if (!norm || norm.ok !== true) return;
+    try {
+      var entries = readJsonList(STORAGE_KEYS.VISIT_ENTRIES);
+      var allEntryTickets = readJsonList(STORAGE_KEYS.VISIT_ENTRY_TICKETS);
+      var changedEntries = false;
+      var changedTickets = false;
+
+      var upsertEntryFromServer = function (srvE) {
+        if (!srvE || !srvE.entry_id) return;
+        var idx = entries.findIndex(function (e) { return e && e.entry_id === srvE.entry_id; });
+        var qRow = srvE.queue_id ? _findQueueRowById(srvE.queue_id) : null;
+        var existing = idx >= 0 ? entries[idx] : {};
+        var merged = Object.assign({}, existing, {
+          entry_id: srvE.entry_id,
+          site_id: srvE.site_id || (payload && payload.p_site_id) || SITE_ID,
+          business_date: srvE.business_date || existing.business_date || getActiveKstDateStr(),
+          queue_id: srvE.queue_id || existing.queue_id || null,
+          consent_id: srvE.consent_id || existing.consent_id || (payload && payload.p_consent_id) || (qRow && qRow.consent_id) || null,
+          order_id: srvE.order_id || existing.order_id || null,
+          queue_number: srvE.queue_number != null ? srvE.queue_number : (existing.queue_number != null ? existing.queue_number : (qRow && qRow.queue_number)),
+          formatted_number: srvE.formatted_number || existing.formatted_number || (qRow && qRow.formatted_number) || null,
+          guardian_masked: srvE.guardian_masked || existing.guardian_masked || (qRow && maskGuardianName(qRow.guardian_name)) || '고객',
+          guardian_phone_last4: srvE.last4 || srvE.guardian_phone_last4 || existing.guardian_phone_last4 || (qRow && extractPhoneLast4(qRow.guardian_phone)) || '',
+          ticket_count: srvE.ticket_count != null ? Number(srvE.ticket_count) : Number(existing.ticket_count || 0),
+          inside_count: srvE.inside_count != null ? Number(srvE.inside_count) : Number(existing.inside_count || 0),
+          returned_count: srvE.returned_count != null ? Number(srvE.returned_count) : Number(existing.returned_count || 0),
+          status: srvE.status || existing.status || 'inside',
+          entered_at: srvE.entered_at || existing.entered_at || new Date().toISOString(),
+          exited_at: srvE.exited_at !== undefined ? srvE.exited_at : (existing.exited_at || null),
+          settlement: srvE.settlement !== undefined ? srvE.settlement : (existing.settlement || null),
+          updated_at: new Date().toISOString()
+        });
+        if (idx >= 0) entries[idx] = merged;
+        else entries.unshift(merged);
+        changedEntries = true;
+
+        if (Array.isArray(srvE.tickets)) {
+          srvE.tickets.forEach(function (st) {
+            if (!st || !st.ticket_id) return;
+            var tIdx = allEntryTickets.findIndex(function (x) { return x && x.ticket_id === st.ticket_id; });
+            var tRow = {
+              ticket_id: st.ticket_id,
+              entry_id: srvE.entry_id,
+              site_id: merged.site_id,
+              business_date: merged.business_date,
+              product_name: st.product_name || '입장권',
+              status: st.returned ? 'returned' : 'inside',
+              entered_at: merged.entered_at,
+              returned_at: st.returned_at || null,
+              return_kind: st.return_kind || (st.returned ? 'normal' : null),
+              updated_at: new Date().toISOString()
+            };
+            if (tIdx >= 0) allEntryTickets[tIdx] = Object.assign({}, allEntryTickets[tIdx], tRow);
+            else allEntryTickets.push(tRow);
+            changedTickets = true;
+          });
+        }
+      };
+
+      if (fnName === EntryExitContractAdapter.rpcNames.confirmEntry && norm.entry_id) {
+        // 서버는 대기표당 유효 입장을 하나만 허용한다. 재발권 성공 시 이전 캐시도 제외한다.
+        var confirmedQueue = norm.queue_id || (payload && payload.p_queue_id);
+        allEntries.forEach(function (entry) {
+          if (confirmedQueue && entry.queue_id === confirmedQueue && entry.entry_id !== norm.entry_id && entry.status !== 'cancelled') {
+            entry.status = 'cancelled'; entry.inside_count = 0; changedEntries = true;
+          }
+        });
+        upsertEntryFromServer(norm);
+        if (payload && Array.isArray(payload.p_ticket_ids)) {
+          payload.p_ticket_ids.forEach(function (tid) {
+            var tIdx = allEntryTickets.findIndex(function (x) { return x && x.ticket_id === tid; });
+            if (tIdx < 0) {
+              allEntryTickets.push({
+                ticket_id: tid,
+                entry_id: norm.entry_id,
+                site_id: (payload && payload.p_site_id) || SITE_ID,
+                business_date: norm.business_date || getActiveKstDateStr(),
+                product_name: '입장권',
+                status: 'inside',
+                entered_at: norm.entered_at || new Date().toISOString(),
+                returned_at: null,
+                return_kind: null,
+                updated_at: new Date().toISOString()
+              });
+              changedTickets = true;
+            }
+          });
+        }
+      } else if (fnName === EntryExitContractAdapter.rpcNames.searchEntries && Array.isArray(norm.entries)) {
+        norm.items = norm.entries;
+        norm.entries.forEach(upsertEntryFromServer);
+      } else if (fnName === EntryExitContractAdapter.rpcNames.getEntry && norm.entry) {
+        upsertEntryFromServer(norm.entry);
+      } else if (fnName === EntryExitContractAdapter.rpcNames.returnWristbands && norm.entry_id) {
+        upsertEntryFromServer(norm);
+        var retSet = {};
+        if (Array.isArray(norm.returned_now)) {
+          norm.returned_now.forEach(function (tid) { retSet[tid] = true; });
+        } else if (payload && Array.isArray(payload.p_ticket_ids)) {
+          payload.p_ticket_ids.forEach(function (tid) { retSet[tid] = true; });
+        }
+        var isAllRet = Boolean((payload && payload.p_return_all) || norm.inside_count === 0);
+        allEntryTickets.forEach(function (t) {
+          if (t && t.entry_id === norm.entry_id && (isAllRet || retSet[t.ticket_id])) {
+            t.status = 'returned';
+            t.returned_at = t.returned_at || norm.exited_at || new Date().toISOString();
+            t.return_kind = t.return_kind || 'normal';
+            changedTickets = true;
+          }
+        });
+        if (Array.isArray(norm.refund_followups) && norm.refund_followups.length > 0) {
+          var fList0 = readJsonList(STORAGE_KEYS.VISIT_FOLLOWUPS);
+          norm.refund_followups.forEach(function (rf) {
+            if (!rf || !rf.followup_id) return;
+            var fIdx = fList0.findIndex(function (x) { return x && (x.id === rf.followup_id || x.followup_id === rf.followup_id); });
+            var fRow = {
+              id: rf.followup_id,
+              followup_id: rf.followup_id,
+              site_id: (payload && payload.p_site_id) || SITE_ID,
+              entry_id: norm.entry_id,
+              order_id: rf.order_id,
+              kind: rf.kind || 'refund_due',
+              source: rf.source || 'return',
+              amount_at_detection: Number(rf.amount || rf.amount_at_detection || 0),
+              attribution: rf.attribution || 'ticket',
+              status: 'open',
+              detected_at: new Date().toISOString()
+            };
+            if (fIdx >= 0) fList0[fIdx] = Object.assign({}, fList0[fIdx], fRow);
+            else fList0.push(fRow);
+          });
+          try { localStorage.setItem(STORAGE_KEYS.VISIT_FOLLOWUPS, JSON.stringify(fList0)); } catch (e) {}
+        }
+      } else if (fnName === EntryExitContractAdapter.rpcNames.getOccupancy) {
+        try { localStorage.setItem('bongplay_server_occupancy_cache_v1', JSON.stringify(norm)); } catch (e) {}
+      } else if (fnName === EntryExitContractAdapter.rpcNames.getFollowups && Array.isArray(norm.items)) {
+        var fList = readJsonList(STORAGE_KEYS.VISIT_FOLLOWUPS);
+        norm.items.forEach(function (it) {
+          if (!it || !it.followup_id) return;
+          var idx = fList.findIndex(function (x) { return x && (x.id === it.followup_id || x.followup_id === it.followup_id); });
+          var rec = Object.assign({}, idx >= 0 ? fList[idx] : {}, it, { id: it.followup_id });
+          if (idx >= 0) fList[idx] = rec;
+          else fList.push(rec);
+        });
+        try { localStorage.setItem(STORAGE_KEYS.VISIT_FOLLOWUPS, JSON.stringify(fList)); } catch (e) {}
+      } else if (fnName === EntryExitContractAdapter.rpcNames.resolveFollowup && norm.followup_id) {
+        var fList2 = readJsonList(STORAGE_KEYS.VISIT_FOLLOWUPS);
+        var idx2 = fList2.findIndex(function (x) { return x && (x.id === norm.followup_id || x.followup_id === norm.followup_id); });
+        if (idx2 >= 0) {
+          fList2[idx2].status = 'resolved';
+          fList2[idx2].resolved_at = norm.resolved_at || new Date().toISOString();
+          fList2[idx2].current_balance = 0;
+          try { localStorage.setItem(STORAGE_KEYS.VISIT_FOLLOWUPS, JSON.stringify(fList2)); } catch (e) {}
+        }
+      } else if (fnName === EntryExitContractAdapter.rpcNames.recordEvacuation && norm.evacuation_id) {
+        var evList = readJsonList(STORAGE_KEYS.VISIT_EVACUATIONS);
+        var evIdx = evList.findIndex(function (x) { return x && (x.id === norm.evacuation_id || x.evacuation_id === norm.evacuation_id); });
+        var evRec = Object.assign({}, evIdx >= 0 ? evList[evIdx] : {}, norm, { id: norm.evacuation_id });
+        if (evIdx >= 0) evList[evIdx] = evRec;
+        else evList.unshift(evRec);
+        try { localStorage.setItem(STORAGE_KEYS.VISIT_EVACUATIONS, JSON.stringify(evList)); } catch (e) {}
+      }
+
+      if (changedEntries) {
+        try { localStorage.setItem(STORAGE_KEYS.VISIT_ENTRIES, JSON.stringify(entries)); } catch (e) {}
+      }
+      if (changedTickets) {
+        try { localStorage.setItem(STORAGE_KEYS.VISIT_ENTRY_TICKETS, JSON.stringify(allEntryTickets)); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
+  async function _invokeRemoteContractRpc(fnName, payload, opts) {
+    opts = opts || {};
+    var reqId = (payload && payload.p_request_id) ? payload.p_request_id : null;
+
+    if (_isContractOffline() || typeof global === 'undefined' || !global.BongplaySync || typeof global.BongplaySync.rpc !== 'function') {
+      return {
+        ok: false,
+        pending_server_confirmation: true,
+        retryable: true,
+        offline: true,
+        status_label: '서버 확인 대기',
+        error: 'NETWORK_DISCONNECTED',
+        request_id: reqId,
+        message: '⏳ [서버 확인 대기] 통신 끊김으로 서버 결과를 확인할 수 없습니다. 로컬 임의 성공 처리나 재결제 없이 연결 복구 후 기존 요청 ID로 서버 결과를 확인해 주세요.'
+      };
+    }
+
+    var maxRetries = typeof opts.maxRetries === 'number' ? opts.maxRetries : 0;
+    var attempt = 0;
+    while (true) {
+      attempt++;
+      try {
+        var rawRes = await global.BongplaySync.rpc(fnName, payload);
+
+        // 1) HTTP 성공(200)이고 서버 SQL 함수가 JSON 객체를 반환한 경우
+        if (rawRes && rawRes.ok === true && rawRes.data && typeof rawRes.data === 'object') {
+          var norm = rawRes.data;
+          if (norm.ok === true) {
+            _syncRemoteContractResponseToCache(fnName, payload, norm);
+            return norm;
+          }
+          // 비즈니스 규칙에 의한 명시적 서버 거부 (예: LAST4_LOCKED, TICKET_ALREADY_RETURNED, REQUEST_ID_CONFLICT 등)
+          if (norm.error && NON_RETRYABLE_CONTRACT_ERRORS[norm.error]) {
+            return norm;
+          }
+          if (attempt <= maxRetries && opts.autoRetry === true && _isTransientRpcFailure(norm)) {
+            await new Promise(function (r) { setTimeout(r, attempt * 200); });
+            continue;
+          }
+          return Object.assign({}, norm, {
+            pending_server_confirmation: true,
+            retryable: true,
+            status_label: '서버 확인 대기',
+            request_id: reqId
+          });
+        }
+
+        // 2) HTTP 오류, RPC 미설치(PGRST202/404/42883), 통신 끊김, 응답 유실(response_lost)
+        var errStr = String((rawRes && (rawRes.error || rawRes.reason || rawRes.message)) || '');
+        var statusNum = rawRes && typeof rawRes.status === 'number' ? rawRes.status : 0;
+        var isRpcNotInstalled = !/42883/.test(errStr) && ((statusNum === 404) || /PGRST202|Could not find the function|rpc_not_installed/i.test(errStr));
+        var isResponseLost = Boolean(rawRes && rawRes.response_lost) || /response_lost|Failed to fetch|NetworkError|aborted|socket hang up|timeout/i.test(errStr);
+
+        if (isRpcNotInstalled) {
+          return {
+            ok: false,
+            pending_server_confirmation: true,
+            retryable: true,
+            rpc_not_installed: true,
+            status_label: '서버 확인 대기',
+            error: 'RPC_NOT_INSTALLED',
+            request_id: reqId,
+            message: '⏳ [서버 확인 대기] 운영 DB에 계약 RPC(' + fnName + ')가 아직 설치되지 않았습니다. 로컬 임의 입장/반납 처리를 하지 않으며, 서버 반영 후 기존 요청 ID로 결과를 확인해 주세요.'
+          };
+        }
+
+        if (attempt <= maxRetries && opts.autoRetry === true) {
+          await new Promise(function (r) { setTimeout(r, attempt * 200); });
+          continue;
+        }
+
+        return {
+          ok: false,
+          pending_server_confirmation: true,
+          retryable: true,
+          offline: _isContractOffline() || errStr === 'offline_or_unconfigured',
+          response_lost: isResponseLost,
+          status_label: '서버 확인 대기',
+          error: isResponseLost ? 'RESPONSE_LOST' : 'SERVER_CONFIRMATION_PENDING',
+          request_id: reqId,
+          message: isResponseLost
+            ? '⏳ [서버 확인 대기] 서버 응답이 유실되었습니다. 서버에서 이미 처리되었을 수 있으므로 로컬 임의 처리나 재결제를 하지 않으며, 기존 요청 ID로 서버 결과를 확인해 주세요.'
+            : '⏳ [서버 확인 대기] 서버 통신 실패로 결과를 확정할 수 없습니다. 로컬 성공으로 표시하지 않으며, 연결 복구 후 기존 요청 ID로 서버 결과를 확인해 주세요.'
+        };
+      } catch (e) {
+        var exMsg = e && e.message ? e.message : String(e);
+        if (attempt <= maxRetries && opts.autoRetry === true) {
+          await new Promise(function (r) { setTimeout(r, attempt * 200); });
+          continue;
+        }
+        return {
+          ok: false,
+          pending_server_confirmation: true,
+          retryable: true,
+          response_lost: true,
+          status_label: '서버 확인 대기',
+          error: 'RESPONSE_LOST',
+          request_id: reqId,
+          message: '⏳ [서버 확인 대기] 응답 수신 중 연결이 끊겼습니다(' + exMsg + '). 로컬 성공으로 표시하지 않으며, 기존 요청 ID로 서버 결과를 확인해 주세요.'
+        };
+      }
+    }
+  }
+
+  function _findQueueRowById(queueId) {
+    if (!queueId) return null;
+    if (typeof global !== 'undefined' && global.BongplayQueue && global.BongplayQueue.store) {
+      var mem = global.BongplayQueue.store.getEntryById(queueId);
+      if (mem) return mem;
+    }
+    var list = readJsonList('bongplay_queue_tickets_v1');
+    return list.find(function (q) { return q && q.id === queueId; }) || null;
+  }
+
+  function _saveQueueRowUpdate(updatedRow) {
+    if (!updatedRow || !updatedRow.id) return;
+    if (typeof global !== 'undefined' && global.BongplayQueue && global.BongplayQueue.store) {
+      var mem = global.BongplayQueue.store.getEntryById(updatedRow.id);
+      if (mem) Object.assign(mem, updatedRow);
+      else global.BongplayQueue.store.entries.push(Object.assign({}, updatedRow));
+      if (updatedRow.status === 'issued' && updatedRow.desk_no && global.BongplayQueue.store.desks && global.BongplayQueue.store.desks[updatedRow.desk_no]) {
+        if (global.BongplayQueue.store.desks[updatedRow.desk_no].current_queue_id === updatedRow.id) {
+          global.BongplayQueue.store.desks[updatedRow.desk_no].current_queue_id = null;
+        }
+      }
+      if (typeof global.BongplayQueue.saveToLocal === 'function') {
+        global.BongplayQueue.saveToLocal();
+      }
+    }
+    var list = readJsonList('bongplay_queue_tickets_v1');
+    var idx = list.findIndex(function (q) { return q && q.id === updatedRow.id; });
+    if (idx >= 0) list[idx] = Object.assign({}, list[idx], updatedRow);
+    else list.push(Object.assign({}, updatedRow));
+    try { localStorage.setItem('bongplay_queue_tickets_v1', JSON.stringify(list)); } catch (e) {}
+  }
+
+  function _checkSafetyPassForDate(dateStr) {
+    if (isThursdayClosed(dateStr)) return false;
+    var audits = readJsonList('bongplay_safety_audits');
+    var dayAudits = audits.filter(function (a) {
+      if (!a) return false;
+      var ad = a.audit_date || (a.date ? String(a.date).slice(0, 10) : '');
+      return ad === dateStr && (!a.site_id || a.site_id === SITE_ID);
+    });
+    if (dayAudits.length === 0) return false;
+    var hasNonPass = dayAudits.some(function (a) { return a.decision !== 'pass'; });
+    if (hasNonPass) return false;
+    dayAudits.sort(function (a, b) {
+      var ta = new Date(a.audit_at || a.updated_at || a.created_at || 0).getTime();
+      var tb = new Date(b.audit_at || b.updated_at || b.created_at || 0).getTime();
+      return tb - ta;
+    });
+    return Boolean(dayAudits[0] && dayAudits[0].decision === 'pass');
+  }
+
+  function _isTicketCategoryOrderItem(oi) {
+    if (!oi) return false;
+    var cat = String(oi.category || oi.product_category || '').toLowerCase();
+    var pid = String(oi.product_id || '');
+    if (cat.indexOf('ticket') === 0) return true;
+    if (pid.indexOf('tkt_') === 0 || pid.indexOf('PROD_CHILD_') === 0 || pid.indexOf('PROD_ADULT_') === 0 || pid.indexOf('PROD_GROUP_') === 0) {
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * E2: verify_visit_guardian_last4(p_access_code, p_queue_id, p_last4, p_staff_id, p_site_id)
+   * - 호출된 queue_id 에 대해서만 휴대전화 뒤 4자리를 대조한다.
+   * - 일치 시 visit_identity_checks 에 matched=true 만 기록하며, 아무 원장(visit_entries, ticket_queue, safety_consents)도 바꾸지 않는다.
+   */
+  async function verifyVisitGuardianLast4(queueIdOrParams, last4Arg, opts) {
+    var params = {};
+    if (queueIdOrParams && typeof queueIdOrParams === 'object') {
+      params = queueIdOrParams;
+      opts = last4Arg || {};
+    } else {
+      params = {
+        queue_id: queueIdOrParams,
+        last4: last4Arg
+      };
+      opts = opts || {};
+    }
+
+    if (_isContractOffline()) {
+      return { ok: false, offline: true, retryable: true, pending_server_confirmation: true, status_label: '서버 확인 대기', error: 'network_error', message: '⏳ [서버 확인 대기] 네트워크 연결이 끊어졌습니다. 연결 복구 후 다시 시도해 주세요.' };
+    }
+
+    var accessCode = params.access_code || _getContractStaffAccessCode(opts);
+    var queueId = String(params.queue_id || '').trim();
+    var last4 = String(params.last4 != null ? params.last4 : '').trim();
+    var staffId = params.staff_id || opts.staffId || 'desk_staff';
+    var siteId = params.site_id || opts.siteId || SITE_ID;
+
+    if (_isRemoteContractRpcActive(opts)) {
+      if (!_isStaffAuthorizedLocal(opts)) {
+        return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+      }
+      return await _invokeRemoteContractRpc(EntryExitContractAdapter.rpcNames.verifyLast4, {
+        p_access_code: accessCode,
+        p_queue_id: queueId,
+        p_last4: last4,
+        p_staff_id: staffId,
+        p_site_id: siteId
+      }, opts);
+    }
+
+    // 로컬 계약 엔진 (PROPOSED_MIGRATION_visit_entry.sql 1:1 대조)
+    if (!_isStaffAuthorizedLocal(opts)) {
+      return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+    }
+
+    if (!/^[0-9]{4}$/.test(last4)) {
+      return { ok: false, error: 'LAST4_FORMAT', message: '휴대전화 뒤 4자리는 숫자 4자리여야 합니다.' };
+    }
+
+    var v_today = getActiveKstDateStr(opts.now);
+    var v_q = _findQueueRowById(queueId);
+    if (!v_q || (v_q.site_id && v_q.site_id !== siteId)) {
+      return { ok: false, error: 'not_found', message: '대기표를 찾을 수 없습니다.' };
+    }
+    if (v_q.queue_date !== v_today) {
+      return { ok: false, error: 'PAST_QUEUE_DATE', message: '당일 대기표만 확인할 수 있습니다.' };
+    }
+    if (v_q.status !== 'called' && v_q.status !== 'processing') {
+      return { ok: false, error: 'INVALID_STATUS', message: '호출 또는 처리 중인 팀만 뒷번호를 확인할 수 있습니다.' };
+    }
+
+    var nowDate = opts.now ? new Date(opts.now) : new Date();
+    var nowMs = nowDate.getTime();
+    var nowIso = nowDate.toISOString();
+    var checks = readJsonList(STORAGE_KEYS.VISIT_IDENTITY_CHECKS);
+
+    var lastOkMs = 0;
+    checks.forEach(function (chk) {
+      if (chk && chk.site_id === siteId && chk.queue_id === queueId && chk.matched === true) {
+        var t = new Date(chk.checked_at || 0).getTime();
+        if (t > lastOkMs) lastOkMs = t;
+      }
+    });
+
+    var recentFails = [];
+    var lastFailMs = 0;
+    checks.forEach(function (chk) {
+      if (chk && chk.site_id === siteId && chk.queue_id === queueId && chk.matched === false) {
+        var t = new Date(chk.checked_at || 0).getTime();
+        if (t > (nowMs - 10 * 60 * 1000) && (lastOkMs === 0 || t > lastOkMs)) {
+          recentFails.push(chk);
+          if (t > lastFailMs) lastFailMs = t;
+        }
+      }
+    });
+
+    if (recentFails.length >= 5) {
+      return {
+        ok: false,
+        error: 'LAST4_LOCKED',
+        locked_until: new Date(lastFailMs + 10 * 60 * 1000).toISOString(),
+        message: '뒷번호가 5회 연속 일치하지 않아 잠시 잠겼습니다. 직원이 신분증 또는 접수 화면을 직접 확인해 주세요.'
+      };
+    }
+
+    var phoneRaw = String(v_q.guardian_phone || '').replace(/[^0-9]/g, '');
+    if (phoneRaw.length < 4 && v_q.consent_id) {
+      var consents = readJsonList(STORAGE_KEYS.CONSENTS);
+      var cst = consents.find(function (c) { return c && c.id === v_q.consent_id; });
+      if (cst) {
+        phoneRaw = String(cst.guardian_phone || cst.guardianPhone || cst.phone || '').replace(/[^0-9]/g, '');
+      }
+    }
+    var expectedLast4 = phoneRaw.length >= 4 ? phoneRaw.slice(-4) : '';
+    if (expectedLast4.length !== 4) {
+      return { ok: false, error: 'LAST4_UNAVAILABLE', message: '접수 전화번호 뒤 4자리를 확인할 수 없습니다.' };
+    }
+
+    var matched = (expectedLast4 === last4);
+    checks.push({
+      id: checks.length + 1,
+      site_id: siteId,
+      queue_id: v_q.id,
+      consent_id: v_q.consent_id || null,
+      desk_no: v_q.desk_no || null,
+      staff_id: staffId,
+      matched: matched,
+      checked_at: nowIso
+    });
+    try { localStorage.setItem(STORAGE_KEYS.VISIT_IDENTITY_CHECKS, JSON.stringify(checks)); } catch (e) {}
+
+    if (matched) {
+      return {
+        ok: true,
+        matched: true,
+        queue_id: v_q.id,
+        verified_at: nowIso
+      };
+    }
+    return {
+      ok: true,
+      matched: false,
+      queue_id: v_q.id,
+      attempts_left: Math.max(0, 4 - recentFails.length)
+    };
+  }
+
+  /**
+   * E3: confirm_visit_entry(p_access_code, p_queue_id, p_order_id, p_ticket_ids, p_request_id, p_staff_id, p_site_id)
+   * - 발권 확정 = 입장 원장(visit_entries + visit_entry_tickets) 원자적 기록.
+   * - 뒷번호 확인(LAST4_NOT_VERIFIED), 안전점검(SAFETY_INTERLOCK_BLOCKED), 결제·티켓 원장 대사 통과 필수.
+   * - 동일 request_id 재전송 시 replayed: true, 다른 request_id 동일 주문/티켓 재전송 시 already_entered: true.
+   */
+  async function confirmVisitEntry(params, opts) {
+    params = params || {};
+    opts = opts || {};
+
+    var reqId = String(params.request_id || '').trim();
+    if (_isContractOffline()) {
+      return { ok: false, offline: true, retryable: true, pending_server_confirmation: true, status_label: '서버 확인 대기', request_id: reqId || null, error: 'network_error', message: '⏳ [서버 확인 대기] 네트워크 연결이 끊어져 발권·입장을 확정할 수 없습니다. 로컬에서 임의 입장 처리하지 않으며, 연결 복구 후 기존 요청 ID로 서버 결과를 확인해 주세요.' };
+    }
+
+    var accessCode = params.access_code || _getContractStaffAccessCode(opts);
+    var queueId = String(params.queue_id || '').trim();
+    var orderId = String(params.order_id || '').trim();
+    var rawTickets = Array.isArray(params.ticket_ids) ? params.ticket_ids : [];
+    var staffId = params.staff_id || opts.staffId || 'desk_staff';
+    var siteId = params.site_id || opts.siteId || SITE_ID;
+
+    if (_isRemoteContractRpcActive(opts)) {
+      if (!_isStaffAuthorizedLocal(opts)) {
+        return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+      }
+      var rpcRes = await _invokeRemoteContractRpc(EntryExitContractAdapter.rpcNames.confirmEntry, {
+        p_access_code: accessCode,
+        p_queue_id: queueId,
+        p_order_id: orderId,
+        p_ticket_ids: rawTickets,
+        p_request_id: reqId,
+        p_staff_id: staffId,
+        p_site_id: siteId
+      }, opts);
+      return rpcRes;
+    }
+
+    // 1. 직원 인증
+    if (!_isStaffAuthorizedLocal(opts)) {
+      return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+    }
+
+    // 2. 기본 입력 검증
+    if (reqId.length < 8 || reqId.length > 64) {
+      return { ok: false, error: 'REQUEST_ID_REQUIRED', message: '멱등 요청 키(p_request_id, 8~64자)가 필요합니다.' };
+    }
+    if (!orderId) {
+      return { ok: false, error: 'ORDER_ID_REQUIRED', message: '유효한 주문번호가 필요합니다.' };
+    }
+    if (!Array.isArray(rawTickets) || rawTickets.length === 0) {
+      return { ok: false, error: 'TICKETS_REQUIRED', message: '발권된 팔찌 티켓 목록이 필요합니다.' };
+    }
+
+    var trimmedTickets = [];
+    var ticketSeen = {};
+    for (var i = 0; i < rawTickets.length; i++) {
+      var tStr = String(rawTickets[i] != null ? rawTickets[i] : '').trim();
+      if (!tStr || ticketSeen[tStr]) {
+        return { ok: false, error: 'DUPLICATE_TICKET_IDS', message: '중복이거나 비어 있는 티켓 ID가 포함되어 있습니다.' };
+      }
+      ticketSeen[tStr] = true;
+      trimmedTickets.push(tStr);
+    }
+    var sortedTickets = trimmedTickets.slice().sort();
+    var ticketCount = sortedTickets.length;
+
+    // 3. request_id 멱등 재생 확인
+    var v_hash = ['confirm_entry', siteId, queueId, orderId, sortedTickets.join(',')].join('|');
+    var reqLogs = readJsonList(STORAGE_KEYS.VISIT_ENTRY_REQUESTS);
+    var prevReq = reqLogs.find(function (r) { return r && r.request_id === reqId && r.action === 'confirm_entry'; });
+    if (prevReq) {
+      if (prevReq.request_hash !== v_hash) {
+        return { ok: false, error: 'REQUEST_ID_CONFLICT', message: '같은 요청 키가 다른 입장 확정 요청에 이미 사용되었습니다.' };
+      }
+      return Object.assign({}, prevReq.response, { replayed: true });
+    }
+
+    var nowDate = opts.now ? new Date(opts.now) : new Date();
+    var nowIso = nowDate.toISOString();
+    var v_today = getActiveKstDateStr(opts.now);
+
+    // 4. 대기표 잠금·조회
+    var v_q = _findQueueRowById(queueId);
+    if (!v_q || (v_q.site_id && v_q.site_id !== siteId)) {
+      return { ok: false, error: 'not_found', message: '대기표를 찾을 수 없습니다.' };
+    }
+    if (v_q.queue_date !== v_today) {
+      return { ok: false, error: 'PAST_QUEUE_DATE', message: '당일 대기표만 입장 확정할 수 있습니다.' };
+    }
+
+    // 5. 이미 입장 원장이 만들어진 경우 (다른 request_id 재시도 또는 다중 단말)
+    var entries = readJsonList(STORAGE_KEYS.VISIT_ENTRIES);
+    var entryTickets = readJsonList(STORAGE_KEYS.VISIT_ENTRY_TICKETS);
+    var existingEntry = entries.find(function (e) {
+      return e && e.site_id === siteId && (e.queue_id === queueId || e.order_id === orderId);
+    });
+    if (existingEntry) {
+      var exTickets = entryTickets
+        .filter(function (et) { return et && et.entry_id === existingEntry.entry_id; })
+        .map(function (et) { return et.ticket_id; })
+        .sort();
+      if (existingEntry.queue_id === queueId && existingEntry.order_id === orderId && exTickets.join(',') === sortedTickets.join(',')) {
+        var alreadyResp = {
+          ok: true,
+          entry_id: existingEntry.entry_id,
+          queue_id: existingEntry.queue_id,
+          order_id: existingEntry.order_id,
+          business_date: existingEntry.business_date,
+          entered_at: existingEntry.entered_at,
+          ticket_count: existingEntry.ticket_count,
+          inside_count: existingEntry.inside_count,
+          returned_count: existingEntry.returned_count,
+          status: existingEntry.status,
+          order_summary: _buildVisitOrderSummary(existingEntry.order_id, siteId),
+          already_entered: true,
+          replayed: false
+        };
+        reqLogs.push({
+          request_id: reqId,
+          site_id: siteId,
+          action: 'confirm_entry',
+          request_hash: v_hash,
+          response: alreadyResp,
+          created_at: nowIso
+        });
+        try { localStorage.setItem(STORAGE_KEYS.VISIT_ENTRY_REQUESTS, JSON.stringify(reqLogs)); } catch (e) {}
+        return alreadyResp;
+      }
+      return { ok: false, error: 'ENTRY_EXISTS_OTHER_ORDER', message: '이미 다른 주문 또는 다른 티켓 목록으로 입장 기록이 존재합니다.' };
+    }
+
+    // 6. 대기열 상태 확인
+    if (v_q.status === 'issued') {
+      if (v_q.order_id !== orderId) {
+        return { ok: false, error: 'ALREADY_ISSUED_OTHER_ORDER', message: '이미 다른 주문번호로 발권 완료된 대기표입니다.' };
+      }
+    } else if (v_q.status !== 'processing') {
+      return { ok: false, error: 'INVALID_STATUS', message: '처리 중(processing) 상태인 팀만 발권·입장 확정할 수 있습니다.' };
+    }
+
+    // 7. 서약서 확인
+    var consents = readJsonList(STORAGE_KEYS.CONSENTS);
+    var v_consent = v_q.consent_id
+      ? consents.find(function (c) { return c && c.id === v_q.consent_id && (!c.site_id || c.site_id === siteId); })
+      : null;
+    if (!v_q.consent_id || !v_consent) {
+      return { ok: false, error: 'CONSENT_INVALID', message: '유효한 서약서 원장이 확인되지 않습니다.' };
+    }
+    if (v_consent.cancelled_at || v_consent.status === 'cancelled') {
+      return { ok: false, error: 'CONSENT_CANCELLED', message: '취소된 서약서로는 입장할 수 없습니다.' };
+    }
+
+    // 8. 뒷번호 본인 확인 기록 검증 (당일 해당 대기표의 matched=true 필수)
+    var checks = readJsonList(STORAGE_KEYS.VISIT_IDENTITY_CHECKS);
+    var hasVerified = checks.some(function (chk) {
+      if (!chk || chk.site_id !== siteId || chk.queue_id !== v_q.id || chk.matched !== true) return false;
+      var chkDay = getActiveKstDateStr(chk.checked_at);
+      return chkDay === v_today;
+    });
+    if (!hasVerified) {
+      return { ok: false, error: 'LAST4_NOT_VERIFIED', message: '휴대전화 뒤 4자리 본인 확인이 완료되지 않았습니다.' };
+    }
+
+    // 9. 개장 전 안전점검 적합(PASS) 인터록 확인
+    if (!_checkSafetyPassForDate(v_today)) {
+      return { ok: false, error: 'SAFETY_INTERLOCK_BLOCKED', message: '오늘 개장 전 안전점검 적합(PASS) 기록이 없어 발권·입장이 차단됩니다.' };
+    }
+
+    // 10. 주문 품목·결제·티켓 원장 대사 (계약 ab59b9f2: 판매경로 desk_ticketing, 허용 품목, 줄 금액, 양말 3,000원·할인0, 결제 합계 정확 일치)
+    var allOrderItems = readJsonList(STORAGE_KEYS.ORDER_ITEMS);
+    var activeOrderItems = allOrderItems.filter(function (oi) {
+      return oi && (!oi.site_id || oi.site_id === siteId) && oi.order_id === orderId && !oi.cancelled_at && oi.status !== 'cancelled';
+    });
+    if (activeOrderItems.length === 0) {
+      return { ok: false, error: 'ORDER_ITEMS_EMPTY', message: '주문 품목 원장이 없습니다.' };
+    }
+    var hasItemConsentMismatch = activeOrderItems.some(function (oi) {
+      return (oi.consent_id || '') !== v_q.consent_id;
+    });
+    if (hasItemConsentMismatch) {
+      return { ok: false, error: 'ORDER_CONSENT_MISMATCH', message: '주문 품목의 서약서가 대기열 서약서와 일치하지 않습니다.' };
+    }
+
+    var allPayments = readJsonList(STORAGE_KEYS.ORDER_PAYMENTS);
+    var orderPayments = allPayments.filter(function (op) {
+      return op && (!op.site_id || op.site_id === siteId) && op.order_id === orderId;
+    });
+    var hasPayConsentMismatch = orderPayments.some(function (op) {
+      return (op.consent_id || '') !== v_q.consent_id;
+    });
+    if (hasPayConsentMismatch) {
+      return { ok: false, error: 'ORDER_CONSENT_MISMATCH', message: '결제 원장의 서약서가 대기열 서약서와 일치하지 않습니다.' };
+    }
+
+    var badChannels = [];
+    var badProducts = [];
+    var badLineAmounts = [];
+    var badSocksPrices = [];
+    var ticketItemQty = 0;
+    var orderTotal = 0;
+
+    activeOrderItems.forEach(function (oi) {
+      var ch = oi.sales_channel != null ? String(oi.sales_channel) : '(없음)';
+      if (ch !== 'desk_ticketing' && badChannels.indexOf(ch) === -1) {
+        badChannels.push(ch);
+      }
+      var cat = String(oi.product_category || oi.category || '');
+      var kind = visitDeskItemKind(oi.product_id, cat);
+      if (kind === null) {
+        var pTag = (oi.product_id || '(없음)') + ':' + (cat || '(없음)');
+        if (badProducts.indexOf(pTag) === -1) badProducts.push(pTag);
+      }
+      var qty = Number(oi.quantity != null ? oi.quantity : 0);
+      var unitP = Number(oi.unit_price != null ? oi.unit_price : (oi.list_price != null ? oi.list_price : 0));
+      var discAmt = Number(oi.discount_amount != null ? oi.discount_amount : 0);
+      var lineTotal = (Number(oi.paid_amount || 0) > 0) ? Number(oi.paid_amount) : Number(oi.total_price || 0);
+      var itemId = String(oi.item_id || oi.id || '');
+      if (qty < 1 || discAmt < 0 || lineTotal !== (unitP * qty - discAmt)) {
+        badLineAmounts.push(itemId);
+      }
+      if (kind === 'socks' && (unitP !== SOCKS_UNIT_PRICE || discAmt !== 0)) {
+        badSocksPrices.push(itemId);
+      }
+      if (kind === 'ticket') {
+        ticketItemQty += Math.max(1, qty);
+      }
+      orderTotal += lineTotal;
+    });
+
+    if (badChannels.length > 0) {
+      return {
+        ok: false,
+        error: 'ORDER_CHANNEL_NOT_DESK',
+        sales_channels: badChannels,
+        message: '매표 판매 경로(desk_ticketing) 주문만 입장을 확정할 수 있습니다. 키오스크 주문은 입장·반납 정산에 쓰지 않습니다.'
+      };
+    }
+    if (badProducts.length > 0) {
+      return {
+        ok: false,
+        error: 'ORDER_PRODUCT_NOT_ALLOWED',
+        products: badProducts,
+        message: '매표 주문에는 이용권·기존 체험 추가권·논슬립 양말만 담을 수 있습니다.'
+      };
+    }
+    if (badLineAmounts.length > 0) {
+      return {
+        ok: false,
+        error: 'ORDER_LINE_AMOUNT_MISMATCH',
+        item_ids: badLineAmounts.sort(),
+        message: '품목 줄 금액이 단가 × 수량 − 할인과 맞지 않습니다.'
+      };
+    }
+    if (badSocksPrices.length > 0) {
+      return {
+        ok: false,
+        error: 'SOCKS_PRICE_MISMATCH',
+        item_ids: badSocksPrices.sort(),
+        expected_unit_price: SOCKS_UNIT_PRICE,
+        message: '논슬립 양말은 켤레당 ' + SOCKS_UNIT_PRICE + '원, 할인 없이 판매합니다.'
+      };
+    }
+
+    if (ticketItemQty <= 0) {
+      return { ok: false, error: 'ORDER_TICKET_ITEMS_EMPTY', message: '주문에 입장권 품목이 없습니다. (매점 단독 주문은 입장 기록을 만들지 않습니다)' };
+    }
+    if (ticketCount !== ticketItemQty) {
+      return {
+        ok: false,
+        error: 'TICKET_QUANTITY_MISMATCH',
+        message: '티켓 수(' + ticketCount + ')가 입장권 주문 수량(' + ticketItemQty + ')과 일치하지 않습니다.'
+      };
+    }
+
+    var paidRows = orderPayments.filter(function (op) {
+      return op.status === 'paid' && !op.cancelled_at && Number(op.amount) >= 0;
+    });
+    if (paidRows.length === 0) {
+      return { ok: false, error: 'PAYMENT_NOT_CONFIRMED', message: '결제가 확정되지 않았거나 유효한 결제 내역이 없습니다.' };
+    }
+    var paidTotal = paidRows.reduce(function (s, op) { return s + (Number(op.amount) || 0); }, 0);
+    if (orderTotal > 0 && paidTotal < orderTotal) {
+      return {
+        ok: false,
+        error: 'PARTIAL_PAYMENT_REJECTED',
+        message: '결제 수납 금액(' + paidTotal + '원)이 주문 금액(' + orderTotal + '원)에 미달합니다.'
+      };
+    }
+    if (paidTotal > orderTotal) {
+      return {
+        ok: false,
+        error: 'PAYMENT_TOTAL_MISMATCH',
+        item_total: orderTotal,
+        paid_total: paidTotal,
+        message: '결제 합계(' + paidTotal + '원)가 주문 금액(' + orderTotal + '원)과 다릅니다.'
+      };
+    }
+
+    var allLedgerTickets = readJsonList(STORAGE_KEYS.TICKETS);
+    var hasTicketConsentMismatch = allLedgerTickets.some(function (tl) {
+      return tl && (!tl.site_id || tl.site_id === siteId) && ticketSeen[tl.ticket_id] && (tl.consent_id || '') !== v_q.consent_id;
+    });
+    if (hasTicketConsentMismatch) {
+      return { ok: false, error: 'TICKET_CONSENT_MISMATCH', message: '다른 팀/서약서의 티켓이 포함되어 있습니다.' };
+    }
+
+    var validLedgerMap = {};
+    allLedgerTickets.forEach(function (tl) {
+      if (tl && (!tl.site_id || tl.site_id === siteId) && ticketSeen[tl.ticket_id] && tl.order_id === orderId && !tl.cancelled_at && tl.status !== 'cancelled') {
+        validLedgerMap[tl.ticket_id] = tl;
+      }
+    });
+    var matchedTicketCount = Object.keys(validLedgerMap).length;
+    if (matchedTicketCount !== ticketCount) {
+      return {
+        ok: false,
+        error: 'TICKET_LEDGER_INCOMPLETE',
+        message: '티켓 원장에 등록되지 않았거나 취소된 티켓이 포함되어 있습니다. (유효: ' + matchedTicketCount + '/' + ticketCount + ')'
+      };
+    }
+
+    // 11. 다른 입장 원장에 이미 쓰인 티켓인지 확인
+    var alreadyUsedInOtherEntry = entryTickets.some(function (et) {
+      return et && ticketSeen[et.ticket_id];
+    });
+    if (alreadyUsedInOtherEntry) {
+      return { ok: false, error: 'TICKET_ALREADY_ENTERED', message: '이미 다른 입장 원장에 등록된 티켓이 포함되어 있습니다.' };
+    }
+
+    // 12. 대기열 완료 + 입장 원장 + 티켓별 반납 원장 + 호환 거울 원자적 기록
+    var startTime = v_q.processing_started_at || v_q.called_at || v_q.enqueued_at;
+    var durationSec = 60;
+    if (startTime) {
+      var diffSec = Math.round((nowDate.getTime() - new Date(startTime).getTime()) / 1000);
+      if (diffSec > 0) durationSec = diffSec;
+    }
+
+    var updatedQ = Object.assign({}, v_q, {
+      status: 'issued',
+      issued_at: v_q.issued_at || nowIso,
+      duration_seconds: v_q.duration_seconds || durationSec,
+      order_id: orderId,
+      ticket_ids: sortedTickets,
+      staff_id: staffId || v_q.staff_id,
+      version: (Number(v_q.version) || 1) + 1,
+      updated_at: nowIso
+    });
+    _saveQueueRowUpdate(updatedQ);
+
+    var phoneDigits = String(v_q.guardian_phone || v_consent.guardian_phone || v_consent.guardianPhone || '').replace(/[^0-9]/g, '');
+    var last4Val = phoneDigits.length >= 4 ? phoneDigits.slice(-4) : '0000';
+    var entryId = 've_' + v_today.replace(/-/g, '') + '_' + String(v_q.queue_number || 0).padStart(4, '0') + '_' + fnv1a(v_q.id + ':' + orderId).slice(0, 6);
+    var formattedQNum = v_q.formatted_number || ('#' + String(v_q.queue_number || 0).padStart(3, '0'));
+    var maskedName = maskGuardianName(v_q.guardian_name || v_consent.guardian_name || v_consent.guardianName || '고객');
+
+    var newEntryRow = {
+      entry_id: entryId,
+      site_id: siteId,
+      business_date: v_today,
+      queue_id: v_q.id,
+      consent_id: v_q.consent_id,
+      visit_id: v_consent.visit_id || v_q.visit_id || null,
+      order_id: orderId,
+      queue_number: v_q.queue_number,
+      formatted_number: formattedQNum,
+      guardian_masked: maskedName,
+      guardian_phone_last4: last4Val,
+      ticket_count: ticketCount,
+      inside_count: ticketCount,
+      returned_count: 0,
+      status: 'inside',
+      entered_at: nowIso,
+      exited_at: null,
+      desk_no: v_q.desk_no || 1,
+      issued_by: staffId,
+      created_at: nowIso,
+      updated_at: nowIso
+    };
+    entries.push(newEntryRow);
+    try { localStorage.setItem(STORAGE_KEYS.VISIT_ENTRIES, JSON.stringify(entries)); } catch (e) {}
+
+    sortedTickets.forEach(function (tid) {
+      var lRow = validLedgerMap[tid] || {};
+      entryTickets.push({
+        ticket_id: tid,
+        entry_id: entryId,
+        site_id: siteId,
+        order_id: orderId,
+        consent_id: v_q.consent_id,
+        product_id: lRow.product_id || null,
+        product_name: lRow.product_name || null,
+        status: 'inside',
+        entered_at: nowIso,
+        returned_at: null,
+        returned_by: null,
+        created_at: nowIso,
+        updated_at: nowIso
+      });
+    });
+    try { localStorage.setItem(STORAGE_KEYS.VISIT_ENTRY_TICKETS, JSON.stringify(entryTickets)); } catch (e) {}
+
+    // 호환 거울 1: ticket_ledger.checked_in_at
+    allLedgerTickets.forEach(function (tl) {
+      if (tl && ticketSeen[tl.ticket_id] && tl.order_id === orderId) {
+        tl.checked_in_at = tl.checked_in_at || nowIso;
+        tl.checked_in_gate = tl.checked_in_gate || 'desk_issue';
+        tl.return_status = tl.return_status || 'inside';
+      }
+    });
+    try { localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(allLedgerTickets)); } catch (e) {}
+
+    // 호환 거울 2: safety_consents (당일 접수분이고 빈 칸일 때만 entry_at 거울 기록 + 상태 동기화)
+    var cIdx = consents.findIndex(function (c) { return c && c.id === v_q.consent_id; });
+    if (cIdx >= 0) {
+      var cRec = consents[cIdx];
+      cRec.is_issued = true;
+      cRec.isIssued = true;
+      cRec.ticket_issued_at = cRec.ticket_issued_at || nowIso;
+      if ((cRec.created_date || cRec.createdDate || v_today) === v_today) {
+        cRec.entry_at = cRec.entry_at || nowIso;
+      }
+      cRec.gate_status = 'entered';
+      cRec.inside_count = ticketCount;
+      cRec.returned_count = 0;
+      cRec.ticket_ids = sortedTickets;
+      cRec.entry_id = entryId;
+      cRec.updated_at = nowIso;
+      consents[cIdx] = cRec;
+      try { localStorage.setItem(STORAGE_KEYS.CONSENTS, JSON.stringify(consents)); } catch (e) {}
+    }
+
+    var orderSummary = _buildVisitOrderSummary(orderId, siteId);
+
+    var resp = {
+      ok: true,
+      entry_id: entryId,
+      queue_id: v_q.id,
+      order_id: orderId,
+      business_date: v_today,
+      entered_at: nowIso,
+      ticket_count: ticketCount,
+      inside_count: ticketCount,
+      returned_count: 0,
+      status: 'inside',
+      order_summary: orderSummary,
+      already_entered: false,
+      replayed: false
+    };
+
+    reqLogs.push({
+      request_id: reqId,
+      site_id: siteId,
+      action: 'confirm_entry',
+      request_hash: v_hash,
+      response: resp,
+      created_at: nowIso
+    });
+    try { localStorage.setItem(STORAGE_KEYS.VISIT_ENTRY_REQUESTS, JSON.stringify(reqLogs)); } catch (e) {}
+
+    return resp;
+  }
+
+  // 주문 품목 줄 요약 (영수증용, 서버 원장 기준, private.visit_order_summary 1:1 대조)
+  function _buildVisitOrderSummary(orderId, siteId) {
+    if (!orderId) return { item_total: 0, paid_total: 0, visitor_count: 0, lines: [] };
+    siteId = siteId || SITE_ID;
+    var allOrderItems = readJsonList(STORAGE_KEYS.ORDER_ITEMS);
+    var allPayments = readJsonList(STORAGE_KEYS.ORDER_PAYMENTS);
+
+    var activeItems = allOrderItems.filter(function (i) {
+      return i && (!i.site_id || i.site_id === siteId) && String(i.order_id) === String(orderId) && (i.status || 'paid') !== 'cancelled' && !i.cancelled_at;
+    });
+
+    var kindOrder = { ticket: 1, addon: 2, socks: 3 };
+    var lines = activeItems.map(function (i) {
+      var cat = String(i.product_category || i.category || '');
+      var kind = visitDeskItemKind(i.product_id, cat);
+      var qty = Number(i.quantity) || 1;
+      var unitPrice = Number(i.unit_price != null ? i.unit_price : (i.list_price != null ? i.list_price : 0));
+      var discountAmount = Number(i.discount_amount || 0);
+      var amount = (Number(i.paid_amount || 0) > 0) ? Number(i.paid_amount) : Number(i.total_price || 0);
+      return {
+        _item_id: String(i.item_id || i.id || ''),
+        product_id: i.product_id,
+        product_name: i.product_name || (PRODUCTS[i.product_id] && PRODUCTS[i.product_id].name) || i.product_id,
+        kind: kind,
+        quantity: qty,
+        unit_price: unitPrice,
+        discount_amount: discountAmount,
+        amount: amount,
+        creates_visitors: (kind === 'ticket')
+      };
+    }).sort(function (a, b) {
+      var ka = kindOrder[a.kind] || 4;
+      var kb = kindOrder[b.kind] || 4;
+      if (ka !== kb) return ka - kb;
+      var pCmp = String(a.product_id || '').localeCompare(String(b.product_id || ''));
+      if (pCmp !== 0) return pCmp;
+      return String(a._item_id).localeCompare(String(b._item_id));
+    }).map(function (l) {
+      return {
+        product_id: l.product_id,
+        product_name: l.product_name,
+        kind: l.kind,
+        quantity: l.quantity,
+        unit_price: l.unit_price,
+        discount_amount: l.discount_amount,
+        amount: l.amount,
+        creates_visitors: l.creates_visitors
+      };
+    });
+
+    var itemTotal = lines.reduce(function (s, l) { return s + (Number(l.amount) || 0); }, 0);
+    var visitorCount = lines.reduce(function (s, l) { return s + (l.kind === 'ticket' ? (Number(l.quantity) || 0) : 0); }, 0);
+    var paidTotal = allPayments
+      .filter(function (p) {
+        return p && (!p.site_id || p.site_id === siteId) && String(p.order_id) === String(orderId) && p.status === 'paid' && !p.cancelled_at;
+      })
+      .reduce(function (s, p) { return s + (Number(p.amount) || 0); }, 0);
+
+    return {
+      item_total: itemTotal,
+      paid_total: paidTotal,
+      visitor_count: visitorCount,
+      lines: lines
+    };
+  }
+
+  // 방문 입장권 주문의 차액 (반납 판정 근거, 읽기 전용). 차액이 0 이 아닌 주문만 돌려준다.
+  // 입장권 주문 = 이 방문에 연결된 주문(consent_id 가 서약서, 또는 visit_id 가 서약서 visit_id·서약서 id) 중
+  //   입장권 품목(product_category 또는 category = 'ticket', 취소 포함)이 하나라도 있고,
+  //   키오스크 주문(품목 중 하나라도 sales_channel === 'pos_kiosk')이 아닌 주문.
+  //   입장권 품목이 없는 매점·기타 단독 주문과 키오스크 주문은 방문 ID 가 연결돼 있어도 제외한다.
+  // 귀속(임의 배분 없음): ticket = 활성 품목이 모두 매표 허용 품목(이용권·체험 추가권·양말) / other = 매표 허용 품목 없음 / undeterminable = 둘 다 활성
+  function _computeVisitTicketOrderBalances(consentId, siteId) {
+    if (!consentId) return [];
+    siteId = siteId || SITE_ID;
+    var consents = readJsonList(STORAGE_KEYS.CONSENTS);
+    var cRec = consents.find(function (c) { return c && c.id === consentId && (!c.site_id || c.site_id === siteId); });
+    var keys = {};
+    keys[String(consentId)] = true;
+    if (cRec && cRec.visit_id) {
+      keys[String(cRec.visit_id)] = true;
+    }
+
+    var allOrderItems = readJsonList(STORAGE_KEYS.ORDER_ITEMS);
+    var allPayments = readJsonList(STORAGE_KEYS.ORDER_PAYMENTS);
+
+    var linkedOrderIds = {};
+    allOrderItems.forEach(function (i) {
+      if (!i || !i.order_id || (i.site_id && i.site_id !== siteId)) return;
+      if (i.consent_id === consentId || (i.visit_id && keys[String(i.visit_id)])) {
+        linkedOrderIds[String(i.order_id)] = true;
+      }
+    });
+    allPayments.forEach(function (p) {
+      if (!p || !p.order_id || (p.site_id && p.site_id !== siteId)) return;
+      if (p.consent_id === consentId || (p.visit_id && keys[String(p.visit_id)])) {
+        linkedOrderIds[String(p.order_id)] = true;
+      }
+    });
+
+    // 입장권 품목(취소 포함)이 하나라도 있고, 키오스크 주문(sales_channel === 'pos_kiosk')이 아닌 주문만 선별
+    var ticketOrderIdList = Object.keys(linkedOrderIds).filter(function (oid) {
+      var orderRows = allOrderItems.filter(function (i) {
+        return i && String(i.order_id) === oid && (!i.site_id || i.site_id === siteId);
+      });
+      var hasKioskItem = orderRows.some(function (i) { return i.sales_channel === 'pos_kiosk'; });
+      if (hasKioskItem) return false;
+      return orderRows.some(function (i) {
+        var cat = String(i.product_category || i.category || '');
+        return cat === 'ticket' || _isTicketCategoryOrderItem(i);
+      });
+    }).sort();
+
+    var results = [];
+    ticketOrderIdList.forEach(function (oid) {
+      var ticketTotal = 0;
+      var otherTotal = 0;
+      var activeTicketItems = 0;
+      var activeOtherItems = 0;
+
+      allOrderItems.forEach(function (i) {
+        if (!i || String(i.order_id) !== oid || (i.site_id && i.site_id !== siteId)) return;
+        if ((i.status || 'paid') === 'cancelled' || i.cancelled_at) return;
+        var amt = (Number(i.paid_amount || 0) > 0) ? Number(i.paid_amount) : Number(i.total_price || 0);
+        var cat = String(i.product_category || i.category || '');
+        var isDeskAllowed = (visitDeskItemKind(i.product_id, cat) !== null) || (cat === 'ticket' || _isTicketCategoryOrderItem(i));
+        if (isDeskAllowed) {
+          ticketTotal += amt;
+          activeTicketItems++;
+        } else {
+          otherTotal += amt;
+          activeOtherItems++;
+        }
+      });
+
+      var paidTotal = 0;
+      allPayments.forEach(function (p) {
+        if (!p || String(p.order_id) !== oid || (p.site_id && p.site_id !== siteId)) return;
+        if (p.status === 'paid' && !p.cancelled_at) {
+          paidTotal += (Number(p.amount) || 0);
+        }
+      });
+
+      var itemTotal = ticketTotal + otherTotal;
+      var balance = itemTotal - paidTotal;
+      if (balance !== 0) {
+        var attribution = (activeOtherItems === 0)
+          ? 'ticket'
+          : (activeTicketItems === 0 ? 'other' : 'undeterminable');
+        results.push({
+          order_id: oid,
+          ticket_total: ticketTotal,
+          other_total: otherTotal,
+          item_total: itemTotal,
+          paid_total: paidTotal,
+          balance: balance,
+          attribution: attribution
+        });
+      }
+    });
+
+    return results;
+  }
+
+  function _filterVisitBalanceClass(balances, cls) {
+    var list = Array.isArray(balances) ? balances : [];
+    return list.filter(function (x) {
+      if (!x) return false;
+      var bal = Number(x.balance) || 0;
+      if (cls === 'blocking') return bal > 0 && (x.attribution === 'ticket' || x.attribution === 'undeterminable');
+      if (cls === 'refund') return bal < 0;
+      if (cls === 'other') return bal > 0 && x.attribution === 'other';
+      return false;
+    });
+  }
+
+  function _computeVisitSettlementSummary(consentId, entryId, siteId) {
+    siteId = siteId || SITE_ID;
+    var balances = _computeVisitTicketOrderBalances(consentId, siteId);
+    var blockingOrders = _filterVisitBalanceClass(balances, 'blocking');
+    var refundDue = _filterVisitBalanceClass(balances, 'refund');
+    var otherDue = _filterVisitBalanceClass(balances, 'other');
+    var followups = readJsonList(STORAGE_KEYS.VISIT_FOLLOWUPS);
+    var openCount = entryId
+      ? followups.filter(function (f) { return f && f.entry_id === entryId && f.status === 'open'; }).length
+      : followups.filter(function (f) { return f && f.consent_id === consentId && f.status === 'open'; }).length;
+    return {
+      return_blocked: blockingOrders.length > 0,
+      blocking_orders: blockingOrders,
+      refund_due: refundDue,
+      other_due: otherDue,
+      open_followups: openCount
+    };
+  }
+
+  function _openVisitFollowups(siteId, entryId, consentId, source, balances, withPaymentDue, staffId, requestId, evacuationId, nowIso) {
+    siteId = siteId || SITE_ID;
+    nowIso = nowIso || new Date().toISOString();
+    var refundList = _filterVisitBalanceClass(balances, 'refund');
+    var blockingList = withPaymentDue ? _filterVisitBalanceClass(balances, 'blocking') : [];
+    var targets = refundList.concat(blockingList);
+    if (targets.length === 0) return [];
+
+    var followups = readJsonList(STORAGE_KEYS.VISIT_FOLLOWUPS);
+    var out = [];
+    var changed = false;
+
+    targets.forEach(function (x) {
+      var kind = Number(x.balance) < 0 ? 'refund_due' : 'payment_due';
+      var existing = followups.find(function (f) {
+        return f && f.entry_id === entryId && f.order_id === x.order_id && f.kind === kind && f.status === 'open';
+      });
+      if (!existing) {
+        var newId = 'vf_' + fnv1a(entryId + ':' + x.order_id + ':' + kind + ':' + nowIso) + '_' + Math.random().toString(36).slice(2, 8);
+        existing = {
+          id: newId,
+          followup_id: newId,
+          site_id: siteId,
+          entry_id: entryId,
+          consent_id: consentId,
+          order_id: x.order_id,
+          kind: kind,
+          source: source,
+          amount_at_detection: Math.abs(Number(x.balance) || 0),
+          attribution: x.attribution,
+          status: 'open',
+          detected_at: nowIso,
+          detected_by: staffId || 'desk_staff',
+          detect_request_id: requestId || null,
+          evacuation_id: evacuationId || null,
+          resolved_at: null,
+          resolved_by: null,
+          resolution_note: null,
+          resolve_request_id: null
+        };
+        followups.push(existing);
+        changed = true;
+      }
+      out.push({
+        followup_id: existing.id || existing.followup_id,
+        kind: existing.kind,
+        source: existing.source,
+        order_id: existing.order_id,
+        amount: existing.amount_at_detection,
+        attribution: existing.attribution
+      });
+    });
+
+    if (changed) {
+      try { localStorage.setItem(STORAGE_KEYS.VISIT_FOLLOWUPS, JSON.stringify(followups)); } catch (e) {}
+    }
+    return out;
+  }
+
+  function _formatContractEntryObject(e, allEntryTickets, v_today) {
+    var tRows = (allEntryTickets || [])
+      .filter(function (t) { return t && t.entry_id === e.entry_id && t.status !== 'cancelled'; })
+      .sort(function (a, b) { return String(a.ticket_id).localeCompare(String(b.ticket_id)); })
+      .map(function (t) {
+        var isRet = (t.status === 'returned' || Boolean(t.returned_at));
+        return {
+          ticket_id: t.ticket_id,
+          product_name: t.product_name,
+          returned: isRet,
+          returned_at: t.returned_at || null,
+          return_kind: t.return_kind || (isRet ? 'normal' : null)
+        };
+      });
+    var settlementObj = e.consent_id
+      ? _computeVisitSettlementSummary(e.consent_id, e.entry_id, e.site_id || SITE_ID)
+      : (e.settlement || {
+          return_blocked: false,
+          blocking_orders: [],
+          refund_due: [],
+          other_due: [],
+          open_followups: 0
+        });
+    return {
+      entry_id: e.entry_id,
+      queue_id: e.queue_id,
+      formatted_number: e.formatted_number,
+      guardian_masked: e.guardian_masked,
+      last4: e.guardian_phone_last4,
+      business_date: e.business_date,
+      past_business_date: (e.business_date < v_today),
+      entered_at: e.entered_at,
+      exited_at: e.exited_at || null,
+      status: e.status,
+      ticket_count: e.ticket_count,
+      inside_count: e.inside_count,
+      returned_count: e.returned_count,
+      tickets: tRows,
+      settlement: settlementObj
+    };
+  }
+
+  /**
+   * E4: search_visit_entries(p_access_code, p_last4, p_include_exited, p_include_past_unreturned, p_site_id)
+   * - 전화번호 전체·실명·자녀 정보·consent_id 를 반환하지 않고 guardian_masked 와 last4, entry_id, settlement 만 반환한다.
+   */
+  async function searchVisitEntries(params, opts) {
+    params = params || {};
+    opts = opts || {};
+    if (typeof params === 'string') {
+      params = { last4: params };
+    }
+
+    var accessCode = params.access_code || _getContractStaffAccessCode(opts);
+    var last4 = String(params.last4 != null ? params.last4 : (params.p_last4 != null ? params.p_last4 : '')).trim();
+    var includeExited = Boolean(params.include_exited != null ? params.include_exited : params.p_include_exited);
+    var includePastUnreturned = params.include_past_unreturned !== undefined
+      ? Boolean(params.include_past_unreturned)
+      : (params.p_include_past_unreturned !== undefined ? Boolean(params.p_include_past_unreturned) : true);
+    var siteId = params.site_id || opts.siteId || SITE_ID;
+
+    if (_isRemoteContractRpcActive(opts)) {
+      if (!_isStaffAuthorizedLocal(opts)) {
+        return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+      }
+      return await _invokeRemoteContractRpc(EntryExitContractAdapter.rpcNames.searchEntries, {
+        p_access_code: accessCode,
+        p_last4: last4 || null,
+        p_include_exited: includeExited,
+        p_include_past_unreturned: includePastUnreturned,
+        p_site_id: siteId
+      }, opts);
+    }
+
+    if (!_isStaffAuthorizedLocal(opts)) {
+      return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+    }
+
+    if (last4 !== '' && !/^[0-9]{4}$/.test(last4)) {
+      return { ok: false, error: 'LAST4_FORMAT', message: '휴대전화 뒤 4자리는 숫자 4자리여야 합니다.' };
+    }
+
+    var v_today = getActiveKstDateStr(opts.now || params.business_date);
+    var entries = readJsonList(STORAGE_KEYS.VISIT_ENTRIES);
+    var allEntryTickets = readJsonList(STORAGE_KEYS.VISIT_ENTRY_TICKETS);
+
+    var filtered = entries.filter(function (e) {
+      if (!e || (e.site_id && e.site_id !== siteId)) return false;
+      if (e.status === 'cancelled') return false;
+      if (last4 !== '' && e.guardian_phone_last4 !== last4) return false;
+      var isTodayMatch = (e.business_date === v_today) && (includeExited || e.status === 'inside' || e.status === 'partial');
+      var isPastUnretMatch = includePastUnreturned && (e.business_date < v_today) && (e.status === 'inside' || e.status === 'partial');
+      return isTodayMatch || isPastUnretMatch;
+    });
+
+    filtered.sort(function (a, b) {
+      var aToday = a.business_date === v_today ? 0 : 1;
+      var bToday = b.business_date === v_today ? 0 : 1;
+      if (aToday !== bToday) return aToday - bToday;
+      var aEx = a.status === 'exited' ? 1 : 0;
+      var bEx = b.status === 'exited' ? 1 : 0;
+      if (aEx !== bEx) return aEx - bEx;
+      var tDiff = new Date(b.entered_at || 0).getTime() - new Date(a.entered_at || 0).getTime();
+      if (tDiff !== 0) return tDiff;
+      return (Number(a.queue_number) || 0) - (Number(b.queue_number) || 0);
+    });
+
+    var formattedList = filtered.map(function (e) {
+      return _formatContractEntryObject(e, allEntryTickets, v_today);
+    });
+
+    return {
+      ok: true,
+      business_date: v_today,
+      entries: formattedList,
+      items: formattedList
+    };
+  }
+
+  /**
+   * E5: get_visit_entry(p_access_code, p_entry_id, p_site_id)
+   */
+  async function getVisitEntry(entryId, opts) {
+    opts = opts || {};
+    var cleanId = String(entryId || '').trim();
+    var accessCode = _getContractStaffAccessCode(opts);
+    var siteId = opts.siteId || SITE_ID;
+
+    if (_isRemoteContractRpcActive(opts)) {
+      if (!_isStaffAuthorizedLocal(opts)) {
+        return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+      }
+      return await _invokeRemoteContractRpc(EntryExitContractAdapter.rpcNames.getEntry, {
+        p_access_code: accessCode,
+        p_entry_id: cleanId,
+        p_site_id: siteId
+      }, opts);
+    }
+
+    if (!_isStaffAuthorizedLocal(opts)) {
+      return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+    }
+
+    var v_today = getActiveKstDateStr(opts.now);
+    var entries = readJsonList(STORAGE_KEYS.VISIT_ENTRIES);
+    var found = entries.find(function (e) { return e && e.entry_id === cleanId && (!e.site_id || e.site_id === siteId); });
+    if (!found) {
+      return { ok: false, error: 'not_found', message: '입장 기록을 찾을 수 없습니다.' };
+    }
+    var allEntryTickets = readJsonList(STORAGE_KEYS.VISIT_ENTRY_TICKETS);
+    return {
+      ok: true,
+      entry: _formatContractEntryObject(found, allEntryTickets, v_today)
+    };
+  }
+
+  /**
+   * E6: return_visit_wristbands(p_access_code, p_entry_id, p_ticket_ids, p_return_all, p_request_id, p_staff_id, p_site_id)
+   * - 일부 반납(p_ticket_ids) 또는 전체 반납(p_return_all=true) 중 하나만 지정.
+   * - 이미 반납된 티켓이 하나라도 포함되면 TICKET_ALREADY_RETURNED 로 거부하고 하나도 차감하지 않는다.
+   * - 대표 결정(2026-11-03): 이 방문의 입장권 주문 미수금(blocking_orders)만 반납을 차단(UNSETTLED_TICKET_ORDER)하며,
+   *   매점 단독 주문은 차단 대상에서 제외한다. 돌려줄 돈(balance < 0)이 있으면 반납·퇴장을 허용하고 refund_followups 및 refund_completed: false 를 반환한다.
+   */
+  async function returnVisitWristbands(params, opts) {
+    params = params || {};
+    opts = opts || {};
+
+    var reqId = String(params.request_id || params.p_request_id || '').trim();
+    if (_isContractOffline()) {
+      return { ok: false, offline: true, retryable: true, pending_server_confirmation: true, status_label: '서버 확인 대기', request_id: reqId || null, error: 'network_error', message: '⏳ [서버 확인 대기] 네트워크 연결이 끊어져 팔찌 반납을 확정할 수 없습니다. 로컬에서 임의 차감하지 않으며, 연결 복구 후 기존 요청 ID로 서버 결과를 확인해 주세요.' };
+    }
+
+    var accessCode = params.access_code || _getContractStaffAccessCode(opts);
+    var entryId = String(params.entry_id || params.p_entry_id || '').trim();
+    var rawTickets = params.ticket_ids !== undefined ? params.ticket_ids : params.p_ticket_ids;
+    var returnAll = Boolean(params.return_all != null ? params.return_all : params.p_return_all);
+    var staffId = params.staff_id || opts.staffId || 'desk_staff';
+    var siteId = params.site_id || opts.siteId || SITE_ID;
+
+    if (_isRemoteContractRpcActive(opts)) {
+      if (!_isStaffAuthorizedLocal(opts)) {
+        return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+      }
+      return await _invokeRemoteContractRpc(EntryExitContractAdapter.rpcNames.returnWristbands, {
+        p_access_code: accessCode,
+        p_entry_id: entryId,
+        p_ticket_ids: Array.isArray(rawTickets) ? rawTickets : null,
+        p_return_all: returnAll,
+        p_request_id: reqId,
+        p_staff_id: staffId,
+        p_site_id: siteId
+      }, opts);
+    }
+
+    if (!_isStaffAuthorizedLocal(opts)) {
+      return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+    }
+
+    if (reqId.length < 8 || reqId.length > 64) {
+      return { ok: false, error: 'REQUEST_ID_REQUIRED', message: '멱등 요청 키(p_request_id, 8~64자)가 필요합니다.' };
+    }
+    if (!entryId) {
+      return { ok: false, error: 'ENTRY_ID_REQUIRED', message: '입장 기록 ID(p_entry_id)가 필요합니다.' };
+    }
+
+    var hasTicketList = Array.isArray(rawTickets) && rawTickets.length > 0;
+    var sortedTickets = [];
+    if (hasTicketList) {
+      var seen = {};
+      for (var i = 0; i < rawTickets.length; i++) {
+        var tStr = String(rawTickets[i] != null ? rawTickets[i] : '').trim();
+        if (!tStr || seen[tStr]) {
+          return { ok: false, error: 'DUPLICATE_TICKET_IDS', message: '중복이거나 비어 있는 티켓 ID가 포함되어 있습니다.' };
+        }
+        seen[tStr] = true;
+        sortedTickets.push(tStr);
+      }
+      sortedTickets.sort();
+    }
+
+    if (returnAll && hasTicketList) {
+      return { ok: false, error: 'RETURN_TARGET_AMBIGUOUS', message: '전체 반납(p_return_all=true)과 개별 티켓 목록(p_ticket_ids)은 동시에 지정할 수 없습니다.' };
+    }
+    if (!returnAll && !hasTicketList) {
+      return { ok: false, error: 'RETURN_TARGET_REQUIRED', message: '반납할 티켓 목록(p_ticket_ids) 또는 전체 반납(p_return_all=true) 중 하나를 지정해야 합니다.' };
+    }
+
+    var v_hash = ['return_wristband', siteId, entryId, returnAll ? 'ALL' : sortedTickets.join(',')].join('|');
+    var reqLogs = readJsonList(STORAGE_KEYS.VISIT_ENTRY_REQUESTS);
+    var prevReq = reqLogs.find(function (r) { return r && r.request_id === reqId && r.action === 'return_wristband'; });
+    if (prevReq) {
+      if (prevReq.request_hash !== v_hash) {
+        return { ok: false, error: 'REQUEST_ID_CONFLICT', message: '같은 요청 키가 다른 반납 요청에 이미 사용되었습니다.' };
+      }
+      return Object.assign({}, prevReq.response, { replayed: true });
+    }
+
+    var nowDate = opts.now ? new Date(opts.now) : new Date();
+    var nowIso = nowDate.toISOString();
+    var v_today = getActiveKstDateStr(opts.now);
+
+    var entries = readJsonList(STORAGE_KEYS.VISIT_ENTRIES);
+    var eIdx = entries.findIndex(function (e) { return e && e.entry_id === entryId && (!e.site_id || e.site_id === siteId); });
+    if (eIdx < 0) {
+      return { ok: false, error: 'not_found', message: '입장 기록을 찾을 수 없습니다.' };
+    }
+    var v_entry = entries[eIdx];
+    if (v_entry.status === 'cancelled') {
+      return { ok: false, error: 'ENTRY_CANCELLED', message: '취소된 입장 기록은 반납 처리할 수 없습니다.' };
+    }
+
+    var allEntryTickets = readJsonList(STORAGE_KEYS.VISIT_ENTRY_TICKETS);
+    var entryTicketRows = allEntryTickets.filter(function (t) { return t && t.entry_id === entryId; });
+
+    var targetTickets = [];
+    if (!returnAll) {
+      var entryTicketMap = {};
+      entryTicketRows.forEach(function (t) { entryTicketMap[t.ticket_id] = t; });
+
+      for (var k = 0; k < sortedTickets.length; k++) {
+        if (!entryTicketMap[sortedTickets[k]]) {
+          return { ok: false, error: 'TICKET_NOT_IN_ENTRY', ticket_ids: [sortedTickets[k]], message: '이 입장 기록에 속하지 않는 티켓이 포함되어 있습니다.' };
+        }
+      }
+
+      var alreadyReturned = sortedTickets.filter(function (tid) {
+        return entryTicketMap[tid].status !== 'inside';
+      });
+      if (alreadyReturned.length > 0) {
+        return {
+          ok: false,
+          error: 'TICKET_ALREADY_RETURNED',
+          message: '이미 반납 또는 취소된 팔찌가 포함되어 있어 다시 차감하지 않습니다.',
+          already_returned: alreadyReturned,
+          entry: _formatContractEntryObject(v_entry, allEntryTickets, v_today)
+        };
+      }
+      targetTickets = sortedTickets.slice();
+    } else {
+      targetTickets = entryTicketRows
+        .filter(function (t) { return t.status === 'inside'; })
+        .map(function (t) { return t.ticket_id; })
+        .sort();
+    }
+
+    // 반납할 팔찌가 있을 때만 입장권 주문 미수금(blocking) 검사 수행
+    var v_balances = [];
+    if (targetTickets.length > 0) {
+      v_balances = _computeVisitTicketOrderBalances(v_entry.consent_id, siteId);
+      var v_block = _filterVisitBalanceClass(v_balances, 'blocking');
+      if (v_block.length > 0) {
+        return {
+          ok: false,
+          error: 'UNSETTLED_TICKET_ORDER',
+          entry_id: entryId,
+          blocking_orders: v_block,
+          attribution_undeterminable: v_block.some(function (b) { return b && b.attribution === 'undeterminable'; }),
+          message: '이 방문의 입장권 주문에 받을 돈이 남아 반납을 반영하지 않았습니다. 결제를 원장에 기록한 뒤 다시 시도해 주세요.'
+        };
+      }
+    }
+
+    if (targetTickets.length === 0) {
+      return {
+        ok: true,
+        entry_id: v_entry.entry_id,
+        returned_now: [],
+        ticket_count: v_entry.ticket_count,
+        inside_count: 0,
+        returned_count: v_entry.ticket_count,
+        status: v_entry.status,
+        exited_at: v_entry.exited_at || null,
+        past_business_date: (v_entry.business_date < v_today),
+        already_exited: true,
+        replayed: false
+      };
+    }
+
+    var targetMap = {};
+    targetTickets.forEach(function (tid) { targetMap[tid] = true; });
+
+    allEntryTickets.forEach(function (t) {
+      if (t && t.entry_id === entryId && targetMap[t.ticket_id] && t.status === 'inside') {
+        t.status = 'returned';
+        t.returned_at = nowIso;
+        t.returned_by = staffId;
+        t.return_request_id = reqId;
+        t.return_kind = 'normal';
+        t.updated_at = nowIso;
+      }
+    });
+    try { localStorage.setItem(STORAGE_KEYS.VISIT_ENTRY_TICKETS, JSON.stringify(allEntryTickets)); } catch (e) {}
+
+    // 돌려줄 돈(balance < 0)은 반납을 막지 않으며, 환불 완료로 처리하지 않고 후속 확인(refund_due)을 같은 트랜잭션에서 생성한다.
+    var v_followups = _openVisitFollowups(siteId, entryId, v_entry.consent_id, 'return', v_balances, false, staffId, reqId, null, nowIso);
+
+    // 호환 거울 1: ticket_ledger.exited_at
+    var allLedger = readJsonList(STORAGE_KEYS.TICKETS);
+    allLedger.forEach(function (tl) {
+      if (tl && targetMap[tl.ticket_id]) {
+        tl.exited_at = tl.exited_at || nowIso;
+        tl.return_status = 'returned';
+      }
+    });
+    try { localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(allLedger)); } catch (e) {}
+
+    var updatedRows = allEntryTickets.filter(function (t) { return t && t.entry_id === entryId; });
+    var v_inside = updatedRows.filter(function (t) { return t.status === 'inside'; }).length;
+    var v_returned = updatedRows.filter(function (t) { return t.status === 'returned'; }).length;
+    var v_total = updatedRows.filter(function (t) { return t.status !== 'cancelled'; }).length;
+    var v_new_status = v_total === 0 ? 'cancelled' : (v_inside === 0 ? 'exited' : (v_returned > 0 ? 'partial' : 'inside'));
+    var v_exited_at = v_inside === 0 ? (v_entry.exited_at || nowIso) : null;
+
+    v_entry.ticket_count = v_total;
+    v_entry.inside_count = v_inside;
+    v_entry.returned_count = v_returned;
+    v_entry.status = v_new_status;
+    v_entry.exited_at = v_exited_at;
+    v_entry.updated_at = nowIso;
+    entries[eIdx] = v_entry;
+    try { localStorage.setItem(STORAGE_KEYS.VISIT_ENTRIES, JSON.stringify(entries)); } catch (e) {}
+
+    // 호환 거울 2: safety_consents
+    if (v_entry.consent_id) {
+      var consents = readJsonList(STORAGE_KEYS.CONSENTS);
+      var cIdx = consents.findIndex(function (c) { return c && c.id === v_entry.consent_id; });
+      if (cIdx >= 0) {
+        var cRec = consents[cIdx];
+        cRec.inside_count = v_inside;
+        cRec.returned_count = v_returned;
+        cRec.last_return_at = nowIso;
+        if (v_inside === 0 && v_entry.business_date === v_today) {
+          cRec.exit_at = cRec.exit_at || v_exited_at;
+          cRec.gate_status = 'exited';
+          var stayMin = Math.max(0, Math.round((new Date(v_exited_at).getTime() - new Date(v_entry.entered_at).getTime()) / 60000));
+          cRec.stay_duration_minutes = cRec.stay_duration_minutes != null ? cRec.stay_duration_minutes : stayMin;
+        } else if (v_inside > 0) {
+          cRec.exit_at = null;
+          cRec.gate_status = 'partial_exit';
+        }
+        consents[cIdx] = cRec;
+        try { localStorage.setItem(STORAGE_KEYS.CONSENTS, JSON.stringify(consents)); } catch (e) {}
+      }
+    }
+
+    var resp = {
+      ok: true,
+      entry_id: v_entry.entry_id,
+      returned_now: targetTickets,
+      ticket_count: v_total,
+      inside_count: v_inside,
+      returned_count: v_returned,
+      status: v_new_status,
+      exited_at: v_exited_at,
+      past_business_date: (v_entry.business_date < v_today),
+      already_exited: false,
+      replayed: false,
+      refund_followups: v_followups,
+      refund_completed: v_followups.length > 0 ? false : null
+    };
+
+    reqLogs.push({
+      request_id: reqId,
+      site_id: siteId,
+      action: 'return_wristband',
+      request_hash: v_hash,
+      response: resp,
+      created_at: nowIso
+    });
+    try { localStorage.setItem(STORAGE_KEYS.VISIT_ENTRY_REQUESTS, JSON.stringify(reqLogs)); } catch (e) {}
+
+    return resp;
+  }
+
+  /**
+   * E7: get_visit_occupancy(p_access_code, p_business_date, p_site_id)
+   * - 누적 방문(cumulative_visitors), 반납 퇴장(exited_visitors), 현재 체류(current_inside),
+   *   일부 반납 팀(partial_teams), 입장 후 환불 인원(refunded_after_entry_visitors),
+   *   대피 퇴장 인원(evacuated_visitors), 미해결 정산 후속 확인(open_followups), 전일 미반납 인원(past_unreturned_visitors) 집계.
+   */
+  async function getVisitOccupancy(businessDate, opts) {
+    opts = opts || {};
+    var accessCode = _getContractStaffAccessCode(opts);
+    var v_date = businessDate ? String(businessDate).slice(0, 10) : getActiveKstDateStr(opts.now);
+    var siteId = opts.siteId || SITE_ID;
+
+    if (_isRemoteContractRpcActive(opts)) {
+      if (!_isStaffAuthorizedLocal(opts)) {
+        return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+      }
+      return await _invokeRemoteContractRpc(EntryExitContractAdapter.rpcNames.getOccupancy, {
+        p_access_code: accessCode,
+        p_business_date: v_date,
+        p_site_id: siteId
+      }, opts);
+    }
+
+    if (!_isStaffAuthorizedLocal(opts)) {
+      return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+    }
+
+    var entries = readJsonList(STORAGE_KEYS.VISIT_ENTRIES);
+    var allEntryTickets = readJsonList(STORAGE_KEYS.VISIT_ENTRY_TICKETS);
+    var followups = readJsonList(STORAGE_KEYS.VISIT_FOLLOWUPS);
+
+    var enteredTeams = 0;
+    var partialTeams = 0;
+    var exitedTeams = 0;
+    var cumulativeVisitors = 0;
+    var exitedVisitors = 0;
+    var currentInside = 0;
+    var pastUnreturnedVisitors = 0;
+    var todayEntryIdMap = {};
+
+    entries.forEach(function (e) {
+      if (!e || (e.site_id && e.site_id !== siteId)) return;
+      if (e.business_date === v_date && e.status !== 'cancelled') {
+        enteredTeams++;
+        if (e.status === 'partial') partialTeams++;
+        if (e.status === 'exited') exitedTeams++;
+        cumulativeVisitors += (Number(e.ticket_count) || 0);
+        exitedVisitors += (Number(e.returned_count) || 0);
+        currentInside += (Number(e.inside_count) || 0);
+        todayEntryIdMap[e.entry_id] = true;
+      } else if (e.business_date < v_date && (e.status === 'inside' || e.status === 'partial')) {
+        pastUnreturnedVisitors += (Number(e.inside_count) || 0);
+      }
+    });
+
+    var refundedAfterEntry = 0;
+    var evacuatedVisitors = 0;
+    allEntryTickets.forEach(function (t) {
+      if (!t || !todayEntryIdMap[t.entry_id]) return;
+      if (t.status === 'cancelled') {
+        refundedAfterEntry++;
+      }
+      if (t.return_kind === 'evacuation') {
+        evacuatedVisitors++;
+      }
+    });
+
+    var openFollowups = followups.filter(function (f) {
+      return f && (!f.site_id || f.site_id === siteId) && f.status === 'open';
+    }).length;
+
+    return {
+      ok: true,
+      business_date: v_date,
+      entered_teams: enteredTeams,
+      partial_teams: partialTeams,
+      exited_teams: exitedTeams,
+      cumulative_visitors: cumulativeVisitors,
+      exited_visitors: exitedVisitors,
+      current_inside: currentInside,
+      refunded_after_entry_visitors: refundedAfterEntry,
+      evacuated_visitors: evacuatedVisitors,
+      open_followups: openFollowups,
+      past_unreturned_visitors: pastUnreturnedVisitors
+    };
+  }
+
+  /**
+   * E8: get_visit_followups(p_access_code, p_status, p_site_id)
+   */
+  async function getVisitFollowups(statusOrParams, opts) {
+    opts = opts || {};
+    var params = {};
+    if (statusOrParams && typeof statusOrParams === 'object') {
+      params = statusOrParams;
+    } else {
+      params = { status: statusOrParams !== undefined ? statusOrParams : 'open' };
+    }
+    var accessCode = params.access_code || _getContractStaffAccessCode(opts);
+    var pStatus = params.status !== undefined ? params.status : (params.p_status !== undefined ? params.p_status : 'open');
+    var siteId = params.site_id || opts.siteId || SITE_ID;
+
+    if (_isRemoteContractRpcActive(opts)) {
+      if (!_isStaffAuthorizedLocal(opts)) {
+        return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+      }
+      return await _invokeRemoteContractRpc(EntryExitContractAdapter.rpcNames.getFollowups, {
+        p_access_code: accessCode,
+        p_status: pStatus,
+        p_site_id: siteId
+      }, opts);
+    }
+
+    if (!_isStaffAuthorizedLocal(opts)) {
+      return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+    }
+    if (pStatus !== null && pStatus !== 'open' && pStatus !== 'resolved') {
+      return { ok: false, error: 'INVALID_STATUS', message: 'p_status 는 open, resolved 또는 null(전체)입니다.' };
+    }
+
+    var followups = readJsonList(STORAGE_KEYS.VISIT_FOLLOWUPS);
+    var entries = readJsonList(STORAGE_KEYS.VISIT_ENTRIES);
+    var entryMap = {};
+    entries.forEach(function (e) { if (e && e.entry_id) entryMap[e.entry_id] = e; });
+
+    var items = followups
+      .filter(function (f) {
+        if (!f || (f.site_id && f.site_id !== siteId)) return false;
+        if (pStatus !== null && f.status !== pStatus) return false;
+        if (params.kind && f.kind !== params.kind) return false;
+        if (params.source && f.source !== params.source) return false;
+        return true;
+      })
+      .sort(function (a, b) {
+        var tDiff = new Date(a.detected_at || 0).getTime() - new Date(b.detected_at || 0).getTime();
+        if (tDiff !== 0) return tDiff;
+        return String(a.id || a.followup_id || '').localeCompare(String(b.id || b.followup_id || ''));
+      })
+      .map(function (f) {
+        var eRow = entryMap[f.entry_id] || null;
+        var qRow = (eRow && eRow.queue_id) ? _findQueueRowById(eRow.queue_id) : null;
+        var fmtNum = (eRow && eRow.formatted_number) || (qRow && qRow.formatted_number) || f.formatted_number || null;
+        var consentId = f.consent_id || (eRow && eRow.consent_id) || null;
+        var curBalances = consentId ? _computeVisitTicketOrderBalances(consentId, siteId) : [];
+        var matchedBal = curBalances.find(function (b) { return b && b.order_id === f.order_id; });
+        var currentBalance = matchedBal ? Number(matchedBal.balance) : 0;
+        return {
+          followup_id: f.id || f.followup_id,
+          kind: f.kind,
+          source: f.source,
+          entry_id: f.entry_id,
+          formatted_number: fmtNum,
+          order_id: f.order_id,
+          amount: Number(f.amount_at_detection || 0),
+          amount_at_detection: Number(f.amount_at_detection || 0),
+          current_balance: currentBalance,
+          attribution: f.attribution || 'ticket',
+          detected_at: f.detected_at,
+          evacuation_id: f.evacuation_id || null,
+          status: f.status,
+          resolved_at: f.resolved_at || null,
+          resolution_note: f.resolution_note || null
+        };
+      });
+
+    return {
+      ok: true,
+      items: items
+    };
+  }
+
+  /**
+   * E8: resolve_visit_followup(p_access_code, p_followup_id, p_note, p_request_id, p_staff_id, p_site_id)
+   * - 원장(order_items vs order_payments)에서 해당 주문의 balance === 0 일 때만 resolved 로 전환한다.
+   */
+  async function resolveVisitFollowup(params, opts) {
+    params = params || {};
+    opts = opts || {};
+
+    var reqId = String(params.request_id || params.p_request_id || '').trim();
+    if (_isContractOffline()) {
+      return { ok: false, offline: true, retryable: true, pending_server_confirmation: true, status_label: '서버 확인 대기', request_id: reqId || null, error: 'network_error', message: '⏳ [서버 확인 대기] 네트워크 연결이 끊어져 정산 후속 확인 처리를 확정할 수 없습니다.' };
+    }
+
+    var accessCode = params.access_code || _getContractStaffAccessCode(opts);
+    var followupId = String(params.followup_id || params.p_followup_id || '').trim();
+    var note = params.note != null ? String(params.note) : (params.p_note != null ? String(params.p_note) : null);
+    var staffId = params.staff_id || opts.staffId || 'desk_staff';
+    var siteId = params.site_id || opts.siteId || SITE_ID;
+
+    if (_isRemoteContractRpcActive(opts)) {
+      if (!_isStaffAuthorizedLocal(opts)) {
+        return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+      }
+      return await _invokeRemoteContractRpc(EntryExitContractAdapter.rpcNames.resolveFollowup, {
+        p_access_code: accessCode,
+        p_followup_id: followupId,
+        p_note: note,
+        p_request_id: reqId,
+        p_staff_id: staffId,
+        p_site_id: siteId
+      }, opts);
+    }
+
+    if (!_isStaffAuthorizedLocal(opts)) {
+      return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+    }
+    if (reqId.length < 8 || reqId.length > 64) {
+      return { ok: false, error: 'REQUEST_ID_REQUIRED', message: '요청 번호(request_id, 8~64자)가 필요합니다.' };
+    }
+
+    var v_hash = ['resolve_visit_followup', siteId, followupId].join('|');
+    var reqLogs = readJsonList(STORAGE_KEYS.VISIT_ENTRY_REQUESTS);
+    var prevReq = reqLogs.find(function (r) { return r && r.request_id === reqId && r.action === 'resolve_visit_followup'; });
+    if (prevReq) {
+      if (prevReq.request_hash !== v_hash) {
+        return { ok: false, error: 'REQUEST_ID_CONFLICT', message: '같은 요청 번호가 다른 동작이나 다른 입력에 이미 쓰였습니다.' };
+      }
+      return Object.assign({}, prevReq.response, { replayed: true });
+    }
+
+    var followups = readJsonList(STORAGE_KEYS.VISIT_FOLLOWUPS);
+    var fIdx = followups.findIndex(function (f) {
+      return f && (f.id === followupId || f.followup_id === followupId) && (!f.site_id || f.site_id === siteId);
+    });
+    if (fIdx < 0) {
+      return { ok: false, error: 'not_found', message: '후속 확인 건을 찾을 수 없습니다.' };
+    }
+    var v_f = followups[fIdx];
+    if (v_f.status === 'resolved') {
+      return { ok: false, error: 'FOLLOWUP_ALREADY_RESOLVED', resolved_at: v_f.resolved_at };
+    }
+
+    var entries = readJsonList(STORAGE_KEYS.VISIT_ENTRIES);
+    var eRow = entries.find(function (e) { return e && e.entry_id === v_f.entry_id; });
+    var consentId = v_f.consent_id || (eRow && eRow.consent_id) || null;
+    var curBalances = consentId ? _computeVisitTicketOrderBalances(consentId, siteId) : [];
+    var matchedBal = curBalances.find(function (b) { return b && b.order_id === v_f.order_id; });
+    var v_balance = matchedBal ? Number(matchedBal.balance) : 0;
+
+    if (v_balance !== 0) {
+      return {
+        ok: false,
+        error: 'FOLLOWUP_LEDGER_NOT_SETTLED',
+        current_balance: v_balance,
+        message: '원장의 품목 금액과 결제가 아직 맞지 않습니다. 환불·결제를 원장에 기록한 뒤 처리해 주세요.'
+      };
+    }
+
+    var nowIso = (opts.now ? new Date(opts.now) : new Date()).toISOString();
+    v_f.status = 'resolved';
+    v_f.resolved_at = nowIso;
+    v_f.resolved_by = staffId;
+    v_f.resolution_note = note ? String(note).slice(0, 500) : null;
+    v_f.resolve_request_id = reqId;
+    followups[fIdx] = v_f;
+    try { localStorage.setItem(STORAGE_KEYS.VISIT_FOLLOWUPS, JSON.stringify(followups)); } catch (e) {}
+
+    var resp = {
+      ok: true,
+      followup_id: followupId,
+      status: 'resolved',
+      resolved_at: nowIso,
+      current_balance: 0,
+      replayed: false
+    };
+    reqLogs.push({
+      request_id: reqId,
+      site_id: siteId,
+      action: 'resolve_visit_followup',
+      request_hash: v_hash,
+      response: resp,
+      created_at: nowIso
+    });
+    try { localStorage.setItem(STORAGE_KEYS.VISIT_ENTRY_REQUESTS, JSON.stringify(reqLogs)); } catch (e) {}
+    return resp;
+  }
+
+  /**
+   * E9: record_emergency_evacuation(p_access_code, p_occurred_at, p_reason, p_request_id, p_staff_id, p_site_id)
+   * - 비상시에는 입력·정산·팔찌 확인 없이 즉시 대피하고, 안전 확보 후 직원이 사후 기록 및 인원 대조를 수행한다.
+   * - 정산·안전점검 인터록과 독립이다.
+   */
+  async function recordEmergencyEvacuation(params, opts) {
+    params = params || {};
+    opts = opts || {};
+
+    var reqId = String(params.request_id || params.p_request_id || '').trim();
+    if (_isContractOffline()) {
+      return { ok: false, offline: true, retryable: true, pending_server_confirmation: true, status_label: '서버 확인 대기', request_id: reqId || null, error: 'network_error', message: '⏳ [서버 확인 대기] 네트워크 연결이 끊어져 비상 대피 사후 기록을 확정할 수 없습니다.' };
+    }
+
+    var accessCode = params.access_code || _getContractStaffAccessCode(opts);
+    var occurredAtRaw = params.occurred_at || params.p_occurred_at || null;
+    var reason = params.reason != null ? String(params.reason).trim() : (params.p_reason != null ? String(params.p_reason).trim() : '');
+    var staffId = params.staff_id || opts.staffId || 'desk_staff';
+    var siteId = params.site_id || opts.siteId || SITE_ID;
+
+    if (_isRemoteContractRpcActive(opts)) {
+      if (!_isStaffAuthorizedLocal(opts)) {
+        return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+      }
+      return await _invokeRemoteContractRpc(EntryExitContractAdapter.rpcNames.recordEvacuation, {
+        p_access_code: accessCode,
+        p_occurred_at: occurredAtRaw,
+        p_reason: reason,
+        p_request_id: reqId,
+        p_staff_id: staffId,
+        p_site_id: siteId
+      }, opts);
+    }
+
+    if (!_isStaffAuthorizedLocal(opts)) {
+      return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+    }
+    if (reqId.length < 8 || reqId.length > 64) {
+      return { ok: false, error: 'REQUEST_ID_REQUIRED', message: '요청 번호(request_id, 8~64자)가 필요합니다.' };
+    }
+    if (!reason) {
+      return { ok: false, error: 'REASON_REQUIRED', message: '대피 사유를 입력해 주세요.' };
+    }
+
+    var nowDate = opts.now ? new Date(opts.now) : new Date();
+    var nowMs = nowDate.getTime();
+    var nowIso = nowDate.toISOString();
+    var v_today = getActiveKstDateStr(opts.now);
+
+    var occDate = occurredAtRaw ? new Date(occurredAtRaw) : null;
+    if (!occDate || isNaN(occDate.getTime()) || occDate.getTime() > (nowMs + 60 * 1000) || occDate.getTime() < (nowMs - 24 * 3600 * 1000)) {
+      return { ok: false, error: 'OCCURRED_AT_OUT_OF_RANGE', message: '대피 시각은 지난 24시간 안이어야 합니다.' };
+    }
+    var occurredIso = occDate.toISOString();
+    var occMs = occDate.getTime();
+
+    var v_hash = ['record_emergency_evacuation', siteId, occurredIso, reason].join('|');
+    var reqLogs = readJsonList(STORAGE_KEYS.VISIT_ENTRY_REQUESTS);
+    var prevReq = reqLogs.find(function (r) { return r && r.request_id === reqId && r.action === 'record_emergency_evacuation'; });
+    if (prevReq) {
+      if (prevReq.request_hash !== v_hash) {
+        return { ok: false, error: 'REQUEST_ID_CONFLICT', message: '같은 요청 번호가 다른 동작이나 다른 입력에 이미 쓰였습니다.' };
+      }
+      return Object.assign({}, prevReq.response, { replayed: true });
+    }
+
+    var evacuations = readJsonList(STORAGE_KEYS.VISIT_EVACUATIONS);
+    var existingEv = evacuations.find(function (ev) {
+      return ev && (!ev.site_id || ev.site_id === siteId) && new Date(ev.occurred_at).getTime() === occMs;
+    });
+    if (existingEv) {
+      return {
+        ok: true,
+        evacuation_id: existingEv.id || existingEv.evacuation_id,
+        occurred_at: existingEv.occurred_at,
+        recorded_at: existingEv.recorded_at,
+        inside_at_event: {
+          teams: Number(existingEv.inside_teams || (existingEv.inside_at_event && existingEv.inside_at_event.teams) || 0),
+          visitors: Number(existingEv.inside_visitors || (existingEv.inside_at_event && existingEv.inside_at_event.visitors) || 0)
+        },
+        closed_now_visitors: 0,
+        returned_after_event_visitors: Number(existingEv.returned_after_event_visitors || 0),
+        followups: existingEv.followups || [],
+        already_recorded: true,
+        replayed: false
+      };
+    }
+
+    var entries = readJsonList(STORAGE_KEYS.VISIT_ENTRIES);
+    var allEntryTickets = readJsonList(STORAGE_KEYS.VISIT_ENTRY_TICKETS);
+    var entryMap = {};
+    entries.forEach(function (e) { if (e && e.entry_id) entryMap[e.entry_id] = e; });
+
+    // 대피 시점 체류 명단 스냅숏: entered_at <= occurred_at 이고 (미반납이거나 returned_at > occurred_at)
+    var snapshotByEntry = {};
+    var returnedAfterCount = 0;
+    allEntryTickets.forEach(function (t) {
+      if (!t || (t.site_id && t.site_id !== siteId) || t.status === 'cancelled') return;
+      var eRow = entryMap[t.entry_id];
+      if (!eRow || eRow.status === 'cancelled') return;
+      var entMs = new Date(t.entered_at || eRow.entered_at || 0).getTime();
+      if (entMs > occMs) return;
+      var retMs = t.returned_at ? new Date(t.returned_at).getTime() : null;
+      if (retMs === null || retMs > occMs) {
+        if (!snapshotByEntry[t.entry_id]) {
+          snapshotByEntry[t.entry_id] = {
+            entry_id: t.entry_id,
+            formatted_number: eRow.formatted_number || ('#' + String(eRow.queue_number || 0).padStart(3, '0')),
+            business_date: eRow.business_date,
+            inside_at_event: 0
+          };
+        }
+        snapshotByEntry[t.entry_id].inside_at_event++;
+        if (retMs !== null && retMs > occMs) {
+          returnedAfterCount++;
+        }
+      }
+    });
+
+    var snapshotList = Object.keys(snapshotByEntry).sort().map(function (eid) { return snapshotByEntry[eid]; });
+    var v_teams = snapshotList.length;
+    var v_visitors = snapshotList.reduce(function (s, x) { return s + x.inside_at_event; }, 0);
+    var v_id = 'vx_' + fnv1a(siteId + ':' + occurredIso) + '_' + Math.random().toString(36).slice(2, 8);
+
+    // 아직 닫히지 않은 티켓(returned_at IS NULL && entered_at <= occurred_at)을 return_kind='evacuation' 으로 닫는다
+    var affectedEntries = {};
+    var closedTicketMap = {};
+    allEntryTickets.forEach(function (t) {
+      if (!t || (t.site_id && t.site_id !== siteId) || t.status === 'cancelled') return;
+      var eRow = entryMap[t.entry_id];
+      if (!eRow || eRow.status === 'cancelled') return;
+      var entMs = new Date(t.entered_at || eRow.entered_at || 0).getTime();
+      if (!t.returned_at && t.status === 'inside' && entMs <= occMs) {
+        t.status = 'returned';
+        t.returned_at = occurredIso;
+        t.return_kind = 'evacuation';
+        t.evacuation_id = v_id;
+        t.returned_by = staffId;
+        t.return_request_id = reqId;
+        t.updated_at = nowIso;
+        affectedEntries[t.entry_id] = (affectedEntries[t.entry_id] || 0) + 1;
+        closedTicketMap[t.ticket_id] = true;
+      }
+    });
+    try { localStorage.setItem(STORAGE_KEYS.VISIT_ENTRY_TICKETS, JSON.stringify(allEntryTickets)); } catch (e) {}
+
+    // 호환 거울: ticket_ledger
+    if (Object.keys(closedTicketMap).length > 0) {
+      var allLedger = readJsonList(STORAGE_KEYS.TICKETS);
+      allLedger.forEach(function (tl) {
+        if (tl && closedTicketMap[tl.ticket_id]) {
+          tl.exited_at = tl.exited_at || occurredIso;
+          tl.return_status = 'returned';
+        }
+      });
+      try { localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(allLedger)); } catch (e) {}
+    }
+
+    var consents = readJsonList(STORAGE_KEYS.CONSENTS);
+    var v_closed = 0;
+    var v_followups = [];
+
+    Object.keys(affectedEntries).sort().forEach(function (eid) {
+      v_closed += affectedEntries[eid];
+      var eIdx = entries.findIndex(function (e) { return e && e.entry_id === eid; });
+      if (eIdx < 0) return;
+      var v_entry = entries[eIdx];
+      var eTickets = allEntryTickets.filter(function (t) { return t && t.entry_id === eid && t.status !== 'cancelled'; });
+      var remInside = eTickets.filter(function (t) { return !t.returned_at && t.status === 'inside'; }).length;
+      var retCount = eTickets.filter(function (t) { return Boolean(t.returned_at) || t.status === 'returned'; }).length;
+      var maxRetIso = occurredIso;
+      eTickets.forEach(function (t) {
+        if (t.returned_at && new Date(t.returned_at).getTime() > new Date(maxRetIso).getTime()) {
+          maxRetIso = t.returned_at;
+        }
+      });
+      v_entry.inside_count = remInside;
+      v_entry.returned_count = retCount;
+      v_entry.status = remInside === 0 ? 'exited' : 'partial';
+      v_entry.exited_at = remInside === 0 ? maxRetIso : null;
+      v_entry.updated_at = nowIso;
+      entries[eIdx] = v_entry;
+
+      if (v_entry.consent_id) {
+        var cIdx = consents.findIndex(function (c) { return c && c.id === v_entry.consent_id; });
+        if (cIdx >= 0) {
+          var cRec = consents[cIdx];
+          cRec.inside_count = remInside;
+          cRec.returned_count = retCount;
+          if (remInside === 0 && !cRec.exit_at && (cRec.created_date || cRec.createdDate || v_today) === v_today) {
+            cRec.exit_at = occurredIso;
+            cRec.gate_status = 'exited';
+            var stayMin = Math.max(0, Math.round((occMs - new Date(v_entry.entered_at).getTime()) / 60000));
+            cRec.stay_duration_minutes = stayMin;
+          }
+          consents[cIdx] = cRec;
+        }
+        // 정산과 독립: 받을 돈·돌려줄 돈 모두 막지 않고 후속 확인으로 남긴다
+        var bals = _computeVisitTicketOrderBalances(v_entry.consent_id, siteId);
+        var fCreated = _openVisitFollowups(siteId, eid, v_entry.consent_id, 'evacuation', bals, true, staffId, reqId, v_id, nowIso);
+        v_followups = v_followups.concat(fCreated);
+      }
+    });
+
+    try { localStorage.setItem(STORAGE_KEYS.VISIT_ENTRIES, JSON.stringify(entries)); } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEYS.CONSENTS, JSON.stringify(consents)); } catch (e) {}
+
+    var newEvRow = {
+      id: v_id,
+      evacuation_id: v_id,
+      site_id: siteId,
+      occurred_at: occurredIso,
+      recorded_at: nowIso,
+      reason: reason,
+      recorded_by: staffId,
+      request_id: reqId,
+      inside_teams: v_teams,
+      inside_visitors: v_visitors,
+      closed_visitors: v_closed,
+      returned_after_event_visitors: returnedAfterCount,
+      snapshot: snapshotList,
+      followups: v_followups
+    };
+    evacuations.unshift(newEvRow);
+    try { localStorage.setItem(STORAGE_KEYS.VISIT_EVACUATIONS, JSON.stringify(evacuations)); } catch (e) {}
+
+    var resp = {
+      ok: true,
+      evacuation_id: v_id,
+      occurred_at: occurredIso,
+      recorded_at: nowIso,
+      inside_at_event: { teams: v_teams, visitors: v_visitors },
+      closed_now_visitors: v_closed,
+      returned_after_event_visitors: returnedAfterCount,
+      followups: v_followups,
+      already_recorded: false,
+      replayed: false
+    };
+
+    reqLogs.push({
+      request_id: reqId,
+      site_id: siteId,
+      action: 'record_emergency_evacuation',
+      request_hash: v_hash,
+      response: resp,
+      created_at: nowIso
+    });
+    try { localStorage.setItem(STORAGE_KEYS.VISIT_ENTRY_REQUESTS, JSON.stringify(reqLogs)); } catch (e) {}
+    return resp;
+  }
+
+  /**
+   * E9: get_visit_evacuation(p_access_code, p_evacuation_id, p_site_id)
+   */
+  async function getVisitEvacuation(evacuationId, opts) {
+    opts = opts || {};
+    var cleanId = String(evacuationId || '').trim();
+    var accessCode = _getContractStaffAccessCode(opts);
+    var siteId = opts.siteId || SITE_ID;
+
+    if (_isRemoteContractRpcActive(opts)) {
+      if (!_isStaffAuthorizedLocal(opts)) {
+        return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+      }
+      return await _invokeRemoteContractRpc(EntryExitContractAdapter.rpcNames.getEvacuation, {
+        p_access_code: accessCode,
+        p_evacuation_id: cleanId,
+        p_site_id: siteId
+      }, opts);
+    }
+
+    if (!_isStaffAuthorizedLocal(opts)) {
+      return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+    }
+
+    var evacuations = readJsonList(STORAGE_KEYS.VISIT_EVACUATIONS);
+    var v = evacuations.find(function (ev) {
+      return ev && (ev.id === cleanId || ev.evacuation_id === cleanId) && (!ev.site_id || ev.site_id === siteId);
+    });
+    if (!v) {
+      return { ok: false, error: 'not_found' };
+    }
+    return {
+      ok: true,
+      evacuation_id: v.id || v.evacuation_id,
+      occurred_at: v.occurred_at,
+      recorded_at: v.recorded_at,
+      reason: v.reason,
+      recorded_by: v.recorded_by,
+      inside_at_event: {
+        teams: Number(v.inside_teams || (v.inside_at_event && v.inside_at_event.teams) || 0),
+        visitors: Number(v.inside_visitors || (v.inside_at_event && v.inside_at_event.visitors) || 0)
+      },
+      closed_visitors: Number(v.closed_visitors != null ? v.closed_visitors : v.closed_now_visitors || 0),
+      returned_after_event_visitors: Number(v.returned_after_event_visitors || 0),
+      snapshot: v.snapshot || [],
+      followups: v.followups || []
+    };
+  }
+
+  /**
+   * E10: get_queue_call_notifications(p_access_code, p_queue_id, p_site_id)
+   */
+  async function getQueueCallNotifications(queueId, opts) {
+    opts = opts || {};
+    var accessCode = _getContractStaffAccessCode(opts);
+    var cleanQId = String(queueId || '').trim();
+    var siteId = opts.siteId || SITE_ID;
+
+    if (_isRemoteContractRpcActive(opts)) {
+      if (!_isStaffAuthorizedLocal(opts)) {
+        return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+      }
+      return await _invokeRemoteContractRpc(EntryExitContractAdapter.rpcNames.getCallNotifications, {
+        p_access_code: accessCode,
+        p_queue_id: cleanQId,
+        p_site_id: siteId
+      }, opts);
+    }
+
+    if (!_isStaffAuthorizedLocal(opts)) {
+      return { ok: false, error: 'UNAUTHORIZED_STAFF', message: '직원 인증이 필요합니다.' };
+    }
+
+    var allNotifs = readJsonList(STORAGE_KEYS.QUEUE_CALL_NOTIFICATIONS);
+    var items = allNotifs
+      .filter(function (n) { return n && (!n.site_id || n.site_id === siteId) && n.queue_id === cleanQId; })
+      .sort(function (a, b) { return new Date(b.called_at || 0).getTime() - new Date(a.called_at || 0).getTime(); })
+      .slice(0, 10)
+      .map(function (n) {
+        return {
+          notification_id: n.notification_id,
+          called_at: n.called_at,
+          status: n.status,
+          suppress_reason: n.suppress_reason || null,
+          attempts: Number(n.attempts) || 0,
+          updated_at: n.updated_at || n.called_at,
+          last_error_code: n.last_error_code || null
+        };
+      });
+
+    return {
+      ok: true,
+      items: items
+    };
+  }
+
+  /* ---------- 4-6-5. 고객 뒷번호 4자리 확인 및 팔찌 반납·퇴장 엔진 (BEN-ENTRY-01) ---------- */
+  function extractPhoneLast4(phoneStr) {
+    var digits = String(phoneStr || '').replace(/[^0-9]/g, '');
+    return digits.length >= 4 ? digits.slice(-4) : digits;
+  }
+
+  function findQueueTicketForConsent(consent, dateStr) {
+    if (!consent) return null;
+    try {
+      var qList = readJsonList('bongplay_queue_tickets_v1');
+      var day = dateStr || consent.created_date || consent.createdDate || '';
+      var found = qList.find(function (q) {
+        if (!q) return false;
+        if (consent.queue_id && q.id === consent.queue_id) return true;
+        if (consent.id && q.consent_id === consent.id) return true;
+        if (consent.passCode && q.pass_code === consent.passCode && (!day || q.queue_date === day)) return true;
+        return false;
+      });
+      return found || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function formatQueueBadge(consent, dateStr) {
+    if (!consent) return '-';
+    if (consent.queue_number && Number(consent.queue_number) > 0) {
+      return '#' + String(consent.queue_number).padStart(3, '0');
+    }
+    var qt = findQueueTicketForConsent(consent, dateStr);
+    if (qt && qt.queue_number) {
+      return '#' + String(qt.queue_number).padStart(3, '0');
+    }
+    return consent.passCode || consent.pass_code || '-';
+  }
+
+  // 매표소 고객용 키패드: 뒷번호 4자리로 대기/호출 중인 팀 검색 (동번호 중복 팀 구분 지원)
+  function findWaitingTeamsByPhoneLast4(last4, dateStr, preferredConsentId) {
+    var clean4 = String(last4 || '').replace(/[^0-9]/g, '');
+    if (clean4.length !== 4) {
+      return { ok: false, error: 'INVALID_PIN', message: '휴대전화 뒤 4자리를 정확히 입력해 주세요.', candidates: [] };
+    }
+    if (!dateStr) {
+      var now = new Date();
+      dateStr = new Date(now.getTime() + 9 * 3600000).toISOString().slice(0, 10);
+    }
+    var consents = readJsonList('bongplay_safety_consents');
+    var matches = consents.filter(function (c) {
+      if (!c || c.status === 'cancelled' || c.status === 'refunded') return false;
+      if (c.isIssued || c.is_issued) return false;
+      var day = c.created_date || c.createdDate || (c.arrival_at || '').slice(0, 10);
+      if (day !== dateStr) return false;
+      var p4 = extractPhoneLast4(c.guardianPhone || c.guardian_phone || c.phone);
+      return p4 === clean4;
+    });
+
+    var candidates = matches.map(function (c) {
+      var qt = findQueueTicketForConsent(c, dateStr);
+      var qNum = (c.queue_number && Number(c.queue_number)) || (qt && Number(qt.queue_number)) || 9999;
+      var qLabel = qNum < 9999 ? ('#' + String(qNum).padStart(3, '0')) : (c.passCode || c.pass_code || '대기');
+      var comp = getPartyComposition(c);
+      var isCalled = Boolean((qt && qt.status === 'called') || (preferredConsentId && c.id === preferredConsentId));
+      return {
+        consent_id: c.id,
+        visit_id: c.visit_id || c.id,
+        pass_code: c.passCode || c.pass_code || '',
+        queue_number: qNum < 9999 ? qNum : null,
+        queue_label: qLabel,
+        formatted_queue_number: qLabel,
+        counter_name: (qt && qt.counter_name) || '1번 창구',
+        is_called: isCalled,
+        guardian_name: c.guardianName || c.guardian_name || '고객',
+        guardian_masked: maskGuardianName(c.guardianName || c.guardian_name || '고객'),
+        phone_last4: clean4,
+        party_total: comp.total,
+        party_adults: comp.adults,
+        party_kids: comp.kids,
+        party_label: formatParty(comp, true),
+        party_text: formatParty(comp, true),
+        arrival_time: localHm(c.arrival_at || c.created_at) || '-',
+        residence: c.residence || '',
+        raw: c
+      };
+    });
+
+    candidates.sort(function (a, b) {
+      if (preferredConsentId) {
+        if (a.consent_id === preferredConsentId && b.consent_id !== preferredConsentId) return -1;
+        if (b.consent_id === preferredConsentId && a.consent_id !== preferredConsentId) return 1;
+      }
+      if (a.is_called !== b.is_called) return a.is_called ? -1 : 1;
+      var qa = a.queue_number != null ? a.queue_number : 9999;
+      var qb = b.queue_number != null ? b.queue_number : 9999;
+      if (qa !== qb) return qa - qb;
+      return String(a.arrival_time).localeCompare(String(b.arrival_time));
+    });
+
+    return {
+      ok: candidates.length > 0,
+      isDuplicate: candidates.length > 1,
+      candidates: candidates,
+      matches: candidates,
+      message: candidates.length === 0
+        ? '입력하신 뒷번호(' + clean4 + ')로 접수된 대기 팀이 없습니다.'
+        : (candidates.length > 1
+            ? '동일한 뒷번호(' + clean4 + ') 대기 팀이 ' + candidates.length + '팀 있습니다. 대기번호를 선택해 주세요.'
+            : '접수 확인이 완료되었습니다.')
+    };
+  }
+
+  function maskGuardianName(name) {
+    var s = String(name || '').trim();
+    if (!s) return '고객';
+    if (s.length <= 1) return s;
+    if (s.length === 2) return s[0] + '*';
+    return s[0] + '*' + s.slice(2);
+  }
+
+  // 팀별 팔찌(티켓) 목록 구성 — 계약 원장(visit_entry_tickets) 최우선, 이어서 ticket_ledger, 폴백 슬롯 순
+  function getConsentWristbandTickets(consent) {
+    if (!consent) return [];
+    var cId = consent.id || consent.consent_id || null;
+    var eId = consent.entry_id || (String(cId || '').indexOf('ve_') === 0 ? cId : null);
+
+    var allEntries = readJsonList(STORAGE_KEYS.VISIT_ENTRIES);
+    var matchedVe = allEntries.find(function (ve) {
+      if (!ve || ve.status === 'cancelled') return false;
+      if (eId && ve.entry_id === eId) return true;
+      if (cId && (ve.consent_id === cId || ve.entry_id === cId)) return true;
+      return false;
+    });
+
+    if (matchedVe) {
+      var allVeTickets = readJsonList(STORAGE_KEYS.VISIT_ENTRY_TICKETS);
+      var veLinked = allVeTickets.filter(function (vt) {
+        return vt && vt.entry_id === matchedVe.entry_id && vt.status !== 'cancelled';
+      }).sort(function (a, b) {
+        return String(a.ticket_id || '').localeCompare(String(b.ticket_id || ''));
+      });
+
+      if (veLinked.length > 0) {
+        return veLinked.map(function (vt, idx) {
+          var returned = vt.status === 'returned' || Boolean(vt.returned_at) || matchedVe.status === 'exited';
+          var pId = String(vt.product_id || '');
+          var pName = String(vt.product_name || '');
+          var tType = (pId === 'tkt_guardian' || pName.indexOf('보호자') !== -1 || pName.indexOf('성인') !== -1)
+            ? 'adult'
+            : ((pId === 'tkt_infant_free' || pName.indexOf('영유아') !== -1) ? 'infant' : 'child');
+          var roleLabel = tType === 'adult' ? '보호자' : (tType === 'infant' ? '영유아' : '어린이');
+          return {
+            ticket_id: vt.ticket_id,
+            entry_id: matchedVe.entry_id,
+            consent_id: cId || matchedVe.consent_id || matchedVe.entry_id,
+            role: tType,
+            ticket_type: tType,
+            product_id: pId || (tType === 'adult' ? 'tkt_guardian' : 'tkt_allday'),
+            product_name: pName || (roleLabel + ' 입장권'),
+            label: (roleLabel + ' #' + (idx + 1)) + (pName ? ' · ' + pName : ''),
+            return_status: returned ? 'returned' : 'inside',
+            checked_in_at: vt.entered_at || matchedVe.entered_at || consent.entry_at || null,
+            exited_at: vt.returned_at || (returned ? (matchedVe.exited_at || consent.exit_at || null) : null)
+          };
+        });
+      }
+    }
+
+    if (!cId) return [];
+    var allTickets = readJsonList(STORAGE_KEYS.TICKETS);
+    var linked = allTickets.filter(function (t) {
+      return t && t.consent_id === cId && t.status !== 'cancelled';
+    });
+    var comp = getPartyComposition(consent);
+    if (linked.length === comp.total && comp.total > 0) {
+      return linked.map(function (t, idx) {
+        var returned = t.return_status === 'returned' || !!t.exited_at || !!consent.exit_at;
+        var roleLabel = t.ticket_type === 'adult' ? '보호자' : (t.ticket_type === 'infant' ? '영유아' : '어린이');
+        return {
+          ticket_id: t.ticket_id || (cId + '_tkt_' + (idx + 1)),
+          consent_id: cId,
+          role: t.ticket_type || 'child',
+          ticket_type: t.ticket_type || 'child',
+          product_id: t.product_id || '',
+          product_name: t.product_name || (roleLabel + ' 입장권'),
+          label: (t.holder_label || (roleLabel + ' #' + (idx + 1))) + (t.product_name ? ' · ' + t.product_name : ''),
+          return_status: returned ? 'returned' : 'inside',
+          checked_in_at: t.checked_in_at || consent.entry_at || consent.ticket_issued_at || null,
+          exited_at: t.exited_at || (returned ? consent.exit_at : null)
+        };
+      });
+    }
+
+    // 폴백: 인원 구성 기준으로 슬롯 구성
+    var slots = [];
+    var st = getConsentInsideState(consent, allTickets);
+    var alreadyRet = st.returnedCount;
+    var idxCounter = 0;
+    for (var k = 0; k < comp.kids; k++) {
+      idxCounter++;
+      var isRetK = idxCounter <= alreadyRet || !!consent.exit_at;
+      slots.push({
+        ticket_id: cId + '_slot_' + idxCounter,
+        consent_id: cId,
+        role: 'child',
+        ticket_type: 'child',
+        product_id: 'tkt_child',
+        product_name: '어린이 #' + (k + 1),
+        label: '어린이 #' + (k + 1),
+        return_status: isRetK ? 'returned' : 'inside',
+        checked_in_at: consent.entry_at || consent.ticket_issued_at || null,
+        exited_at: isRetK ? (consent.last_return_at || consent.exit_at || null) : null
+      });
+    }
+    for (var a = 0; a < comp.adults; a++) {
+      idxCounter++;
+      var isRetA = idxCounter <= alreadyRet || !!consent.exit_at;
+      slots.push({
+        ticket_id: cId + '_slot_' + idxCounter,
+        consent_id: cId,
+        role: 'adult',
+        ticket_type: 'adult',
+        product_id: 'tkt_guardian',
+        product_name: '보호자 #' + (a + 1),
+        label: '보호자 #' + (a + 1),
+        return_status: isRetA ? 'returned' : 'inside',
+        checked_in_at: consent.entry_at || consent.ticket_issued_at || null,
+        exited_at: isRetA ? (consent.last_return_at || consent.exit_at || null) : null
+      });
+    }
+    return slots;
+  }
+
+  // 미정산 내역 조회 및 관리 (반납 시 입장권 미수금 확인 및 환불 잔액 구분용 — 대표 최종 결정 반영)
+  // 1) 일반 반납에서 차단하는 것은 해당 방문의 입장권 주문 미수금(blocking_orders) 및 수동 입장권 미정산으로 한정한다.
+  // 2) 매점 단독 주문(입장권 품목이 없는 주문)은 설령 방문 ID(consent_id/visit_id)가 연결돼 있어도 반납 차단에서 제외한다.
+  // 3) 환불 잔액(balance < 0, refund_due)은 반납을 차단하지 않으며 퇴장 후 정산 후속 확인(refund_due)으로 남긴다.
+  var UNSETTLED_KEY = 'bongplay_unsettled_charges_v1';
+  function getUnsettledForConsent(consent) {
+    if (!consent) {
+      return {
+        hasUnsettled: false,
+        amount: 0,
+        manualAmount: 0,
+        note: '',
+        items: [],
+        settlement: { return_blocked: false, blocking_orders: [], refund_due: [], open_followups: [] },
+        blocking_orders: [],
+        refund_due: [],
+        hasRefundDue: false,
+        refundAmount: 0,
+        open_followups: [],
+        message: '미정산 없음 (0원)'
+      };
+    }
+    var cId = consent.id || consent.consent_id;
+    var vId = consent.visit_id || cId;
+    var eId = consent.entry_id || null;
+    var items = [];
+    var totalUnsettled = 0;
+    var manualUnsettled = 0;
+
+    if (Number(consent.unsettled_amount) > 0) {
+      var amt0 = Number(consent.unsettled_amount);
+      totalUnsettled += amt0;
+      manualUnsettled += amt0;
+      items.push({ id: 'consent_unsettled', label: consent.unsettled_memo || '현장 입장권 미정산 요금', amount: amt0, kind: 'manual' });
+    }
+
+    try {
+      var list = readJsonList(UNSETTLED_KEY);
+      list.forEach(function (u) {
+        if (!u || u.status === 'settled' || u.status === 'cancelled') return;
+        if (u.consent_id === cId || (vId && u.visit_id === vId)) {
+          var a = Number(u.amount) || 0;
+          if (a > 0) {
+            totalUnsettled += a;
+            manualUnsettled += a;
+            items.push({ id: u.id, label: u.memo || '현장 추가 정산 확인', amount: a, kind: 'manual' });
+          }
+        }
+      });
+    } catch (e) {}
+
+    var settlement = _computeVisitSettlementSummary(cId, eId, SITE_ID);
+    var blockingOrders = Array.isArray(settlement.blocking_orders) ? settlement.blocking_orders : [];
+    var refundDue = Array.isArray(settlement.refund_due) ? settlement.refund_due : [];
+    var allFollowups = readJsonList(STORAGE_KEYS.VISIT_FOLLOWUPS);
+    var openFollowups = allFollowups.filter(function (f) {
+      return f && f.status === 'open' && ((eId && f.entry_id === eId) || (cId && f.consent_id === cId));
+    }).map(function (f) {
+      return {
+        followup_id: f.id || f.followup_id,
+        kind: f.kind,
+        source: f.source,
+        order_id: f.order_id,
+        amount: Number(f.amount_at_detection || f.amount || 0),
+        attribution: f.attribution
+      };
+    });
+    var countedOrderMap = {};
+
+    blockingOrders.forEach(function (bo) {
+      var bal = Math.max(0, Number(bo.balance) || 0);
+      if (bal > 0) {
+        countedOrderMap[bo.order_id] = true;
+        totalUnsettled += bal;
+        items.push({
+          id: bo.order_id,
+          order_id: bo.order_id,
+          label: '입장권 주문 미수금 (' + bo.order_id + ')',
+          amount: bal,
+          attribution: bo.attribution,
+          kind: 'ticket_order'
+        });
+      }
+    });
+
+    try {
+      var orders = readJsonList(STORAGE_KEYS.ORDER_ITEMS);
+      orders.forEach(function (o) {
+        if (!o || countedOrderMap[o.order_id] || o.sales_channel === 'pos_kiosk') return;
+        var cat = String(o.product_category || o.category || '');
+        if (cat !== 'ticket') return; // 매점·식음료·키오스크 등 비입장권 품목은 반납 차단에서 제외
+        if ((o.consent_id === cId || (vId && o.visit_id === vId)) && (o.status === 'unpaid' || o.status === 'pending_payment')) {
+          var a2 = Number(o.paid_amount != null ? o.paid_amount : o.total_price) || 0;
+          if (a2 > 0) {
+            totalUnsettled += a2;
+            items.push({ id: o.id || o.item_id, order_id: o.order_id, label: (o.product_name || '미결제 입장권') + '×' + (o.quantity || 1), amount: a2, kind: 'ticket_item' });
+          }
+        }
+      });
+    } catch (e) {}
+
+    var refundAmount = refundDue.reduce(function (sum, r) {
+      return sum + Math.abs(Number(r.balance) || 0);
+    }, 0);
+
+    var noteText = items.map(function (it) { return it.label; }).join(', ');
+    var msgText = '미정산 내역 없음 (0원)';
+    if (totalUnsettled > 0) {
+      msgText = '입장권 미수금 ' + totalUnsettled.toLocaleString() + '원 (' + items.length + '건) 확인 필요';
+    } else if (refundAmount > 0) {
+      msgText = '입장권 미수금 없음 · 환불 잔액 ' + refundAmount.toLocaleString() + '원 (' + refundDue.length + '건, 반납·퇴장 가능 후 환불 후속 확인)';
+    }
+
+    return {
+      hasUnsettled: totalUnsettled > 0,
+      amount: totalUnsettled,
+      manualAmount: manualUnsettled,
+      note: noteText,
+      items: items,
+      settlement: settlement,
+      blocking_orders: blockingOrders,
+      refund_due: refundDue,
+      hasRefundDue: refundDue.length > 0,
+      refundAmount: refundAmount,
+      open_followups: openFollowups,
+      message: msgText
+    };
+  }
+
+  function setUnsettledCharge(consentId, amount, memo) {
+    if (!consentId) return null;
+    if (amount && typeof amount === 'object') {
+      memo = amount.reason || amount.memo || memo;
+      amount = amount.amount;
+    }
+    var list = readJsonList(UNSETTLED_KEY).filter(function (x) { return x && x.consent_id !== consentId; });
+    var num = Math.max(0, Math.round(Number(amount) || 0));
+    if (num > 0) {
+      var item = {
+        id: 'uns_' + consentId,
+        consent_id: consentId,
+        amount: num,
+        memo: memo || '추가 정산 필요',
+        status: 'unsettled',
+        created_at: new Date().toISOString()
+      };
+      list.unshift(item);
+    }
+    try { localStorage.setItem(UNSETTLED_KEY, JSON.stringify(list)); } catch (e) {}
+    return getUnsettledForConsent({ id: consentId });
+  }
+
+  function clearUnsettledCharge(consentId) {
+    if (!consentId) return false;
+    var list = readJsonList(UNSETTLED_KEY).map(function (x) {
+      if (x && x.consent_id === consentId) {
+        return Object.assign({}, x, { status: 'settled', settled_at: new Date().toISOString() });
+      }
+      return x;
+    });
+    try { localStorage.setItem(UNSETTLED_KEY, JSON.stringify(list)); } catch (e) {}
+    var consents = readJsonList('bongplay_safety_consents');
+    var idx = consents.findIndex(function (c) { return c && c.id === consentId; });
+    if (idx >= 0 && consents[idx].unsettled_amount) {
+      consents[idx].unsettled_amount = 0;
+      try { localStorage.setItem('bongplay_safety_consents', JSON.stringify(consents)); } catch (e) {}
+    }
+    return true;
+  }
+
+  // 반납 요청 서버 확인 대기(pending_server_confirmation) 상태 관리 (기존 요청 ID로 재시도 보장)
+  var PENDING_RETURN_PREFIX = 'bongplay_pending_return_v1_';
+
+  function getPendingReturnRequest(targetId) {
+    if (!targetId) return null;
+    try {
+      var raw = localStorage.getItem(PENDING_RETURN_PREFIX + String(targetId));
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.request_id) return parsed;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function savePendingReturnRequest(pendingObj) {
+    if (!pendingObj || !pendingObj.request_id) return;
+    try {
+      var str = JSON.stringify(pendingObj);
+      if (pendingObj.entry_id) {
+        localStorage.setItem(PENDING_RETURN_PREFIX + String(pendingObj.entry_id), str);
+      }
+      if (pendingObj.consent_id) {
+        localStorage.setItem(PENDING_RETURN_PREFIX + String(pendingObj.consent_id), str);
+      }
+    } catch (e) {}
+  }
+
+  function clearPendingReturnRequest(entryId, consentId) {
+    try {
+      if (entryId) localStorage.removeItem(PENDING_RETURN_PREFIX + String(entryId));
+      if (consentId) localStorage.removeItem(PENDING_RETURN_PREFIX + String(consentId));
+    } catch (e) {}
+  }
+
+  // 팔찌 반납 데스크: 뒷번호 4자리로 오늘 체류 중인 팀 검색 (동번호 중복 시 대기번호·entry_id 등으로 구분)
+  // 제2단말(단말 2)에서 search_visit_entries 로 동기화된 visit_entries 원장 단독 항목도 함께 지원한다.
+  function findStayTeamsByPhoneLast4(last4, dateStr, includeExited) {
+    var clean = String(last4 || '').replace(/[^0-9]/g, '');
+    if (!dateStr) {
+      dateStr = getActiveKstDateStr();
+    }
+    var consents = readJsonList('bongplay_safety_consents');
+    var allTickets = readJsonList(STORAGE_KEYS.TICKETS);
+    var allEntries = readJsonList(STORAGE_KEYS.VISIT_ENTRIES);
+    var allEntryTickets = readJsonList(STORAGE_KEYS.VISIT_ENTRY_TICKETS);
+
+    var entryByConsent = {};
+    var matchedEntryIds = {};
+    allEntries.forEach(function (ve) {
+      if (ve && ve.consent_id && ve.status !== 'cancelled') {
+        entryByConsent[ve.consent_id] = ve;
+      }
+    });
+
+    var filtered = consents.filter(function (c) {
+      if (!c || c.status === 'cancelled' || c.status === 'refunded') return false;
+      var ve = findContractEntryForConsent(c, allEntries);
+      if (!ve && c.ticketing_status === 'pending_server_confirmation') return false;
+      if (!ve && !(c.isIssued || c.is_issued)) return false;
+      var day = c.created_date || c.createdDate || (c.arrival_at || '').slice(0, 10);
+      var bDate = (ve && ve.business_date) || day;
+      var isPastUnret = Boolean(ve && ve.business_date < dateStr && Number(ve.inside_count) > 0);
+      if (bDate !== dateStr && !isPastUnret) return false;
+      var st = getConsentInsideState(c, allTickets);
+      var inCount = ve ? Number(ve.inside_count) : st.insideCount;
+      if (!includeExited && inCount <= 0) return false;
+      if (clean.length > 0) {
+        var p4 = (ve && ve.guardian_phone_last4) || extractPhoneLast4(c.guardianPhone || c.guardian_phone || c.phone);
+        if (clean.length === 4 ? (p4 !== clean) : (p4.indexOf(clean) === -1)) return false;
+      }
+      return true;
+    });
+
+    var seenTeams={};
+    filtered=filtered.filter(function(c){var e=findContractEntryForConsent(c,allEntries);var key=e?'entry:'+e.entry_id:'consent:'+c.id;if(seenTeams[key])return false;seenTeams[key]=true;return true;});
+    var teams = filtered.map(function (c) {
+      var st = getConsentInsideState(c, allTickets);
+      var qt = findQueueTicketForConsent(c, dateStr);
+      var ve = findContractEntryForConsent(c, allEntries) || null;
+      if (ve && ve.entry_id) matchedEntryIds[ve.entry_id] = true;
+      var qNum = (ve && ve.queue_number != null ? Number(ve.queue_number) : null) ||
+        (c.queue_number && Number(c.queue_number)) ||
+        (qt && Number(qt.queue_number)) || null;
+      var qLabel = (ve && ve.formatted_number) || formatQueueBadge(c, dateStr);
+      var comp = getPartyComposition(c);
+      var unsettled = getUnsettledForConsent(c);
+      var wristbands = getConsentWristbandTickets(c);
+      var insideCnt = ve ? Number(ve.inside_count) : st.insideCount;
+      var returnedCnt = ve ? Number(ve.returned_count) : st.returnedCount;
+      var totalCnt = ve ? Number(ve.ticket_count) : st.partyTotal;
+      var p4 = (ve && ve.guardian_phone_last4) || extractPhoneLast4(c.guardianPhone || c.guardian_phone || '');
+      var gName = c.guardianName || c.guardian_name || (ve && ve.guardian_masked) || '방문객';
+      var gMasked = (ve && ve.guardian_masked) || maskGuardianName(gName);
+      var entAt = (ve && ve.entered_at) || c.entry_at || c.ticket_issued_at || null;
+      var exAt = (ve && ve.exited_at) || c.exit_at || null;
+      var contractTickets = ve
+        ? _formatContractEntryObject(ve, allEntryTickets, dateStr).tickets
+        : wristbands.map(function (w) {
+            return {
+              ticket_id: w.ticket_id,
+              product_name: w.product_name,
+              returned: w.return_status === 'returned',
+              returned_at: w.exited_at || null
+            };
+          });
+      var eId = (ve && ve.entry_id) || c.entry_id || null;
+      var pendingRet = getPendingReturnRequest(eId) || getPendingReturnRequest(c.id);
+
+      return {
+        entry_id: eId,
+        queue_id: (ve && ve.queue_id) || (qt && qt.id) || c.queue_id || null,
+        consent_id: c.id,
+        visit_id: c.visit_id || c.id,
+        pass_code: c.passCode || c.pass_code || '',
+        queue_number: qNum,
+        queue_label: qLabel,
+        formatted_number: qLabel,
+        formatted_queue_number: qLabel,
+        guardian_name: gName,
+        guardian_masked: gMasked,
+        guardian_phone: c.guardianPhone || c.guardian_phone || '',
+        phone_last4: p4,
+        last4: p4,
+        business_date: (ve && ve.business_date) || dateStr,
+        past_business_date: Boolean(ve && ve.business_date < dateStr),
+        entered_at: entAt,
+        entry_at: entAt,
+        entry_time: localHm(entAt) || '-',
+        exited_at: exAt,
+        exit_at: exAt,
+        exit_time: localHm(exAt) || '-',
+        ticket_count: totalCnt,
+        party_total: totalCnt,
+        issued_total: totalCnt,
+        party_adults: comp.adults,
+        party_kids: comp.kids,
+        party_label: formatParty(comp, false),
+        party_text: formatParty(comp, true),
+        inside_count: insideCnt,
+        returned_count: returnedCnt,
+        is_exited: insideCnt <= 0,
+        status: ve ? ve.status : st.status,
+        pending_return: pendingRet,
+        unsettled: unsettled,
+        settlement: unsettled.settlement || _computeVisitSettlementSummary(c.id, eId, SITE_ID),
+        wristbands: wristbands,
+        tickets: contractTickets,
+        raw: c
+      };
+    });
+
+    // 제2단말(단말 2) 등 로컬 safety_consents 가 없거나 미동기화된 상태에서 search_visit_entries 로 동기화된 visit_entries 추가
+    allEntries.forEach(function (ve) {
+      if (!ve || ve.status === 'cancelled' || matchedEntryIds[ve.entry_id]) return;
+      var bDate = ve.business_date || (ve.entered_at || '').slice(0, 10);
+      var isPastUnret = Boolean(bDate < dateStr && Number(ve.inside_count) > 0);
+      if (bDate !== dateStr && !isPastUnret) return;
+      var insideCnt = Math.max(0, Number(ve.inside_count) || 0);
+      if (!includeExited && insideCnt <= 0) return;
+      var p4 = String(ve.guardian_phone_last4 || '');
+      if (clean.length > 0) {
+        if (clean.length === 4 ? (p4 !== clean) : (p4.indexOf(clean) === -1)) return;
+      }
+
+      var totalCnt = Math.max(insideCnt, Number(ve.ticket_count) || 0);
+      var returnedCnt = Math.max(0, Number(ve.returned_count != null ? ve.returned_count : (totalCnt - insideCnt)));
+      var wristbands = getConsentWristbandTickets(ve);
+      var adultsCnt = wristbands.filter(function (w) { return w.ticket_type === 'adult'; }).length || (totalCnt > 0 ? 1 : 0);
+      var kidsCnt = Math.max(0, totalCnt - adultsCnt);
+      var comp = { adults: adultsCnt, kids: kidsCnt, children: kidsCnt, infants: 0, total: totalCnt, source: 'visit_entry' };
+      var qLabel = ve.formatted_number || (ve.queue_number != null ? ('#' + String(ve.queue_number).padStart(3, '0')) : '#---');
+      var contractTickets = _formatContractEntryObject(ve, allEntryTickets, dateStr).tickets;
+      var teamKey = ve.consent_id || ve.entry_id;
+      var pendingRet = getPendingReturnRequest(ve.entry_id) || getPendingReturnRequest(teamKey);
+      var uns2 = getUnsettledForConsent({ id: teamKey, entry_id: ve.entry_id });
+
+      teams.push({
+        entry_id: ve.entry_id,
+        queue_id: ve.queue_id || null,
+        consent_id: teamKey,
+        visit_id: ve.visit_id || teamKey,
+        pass_code: '',
+        queue_number: ve.queue_number != null ? Number(ve.queue_number) : null,
+        queue_label: qLabel,
+        formatted_number: qLabel,
+        formatted_queue_number: qLabel,
+        guardian_name: ve.guardian_masked || '고객',
+        guardian_masked: ve.guardian_masked || '고*',
+        guardian_phone: p4 ? ('***-****-' + p4) : '',
+        phone_last4: p4,
+        last4: p4,
+        business_date: bDate,
+        past_business_date: isPastUnret,
+        entered_at: ve.entered_at || null,
+        entry_at: ve.entered_at || null,
+        entry_time: localHm(ve.entered_at) || '-',
+        exited_at: ve.exited_at || null,
+        exit_at: ve.exited_at || null,
+        exit_time: localHm(ve.exited_at) || '-',
+        ticket_count: totalCnt,
+        party_total: totalCnt,
+        issued_total: totalCnt,
+        party_adults: adultsCnt,
+        party_kids: kidsCnt,
+        party_label: formatParty(comp, false),
+        party_text: formatParty(comp, true),
+        inside_count: insideCnt,
+        returned_count: returnedCnt,
+        is_exited: insideCnt <= 0,
+        status: ve.status || (insideCnt <= 0 ? 'exited' : (returnedCnt > 0 ? 'partial' : 'inside')),
+        pending_return: pendingRet,
+        unsettled: uns2,
+        settlement: ve.settlement || uns2.settlement || _computeVisitSettlementSummary(teamKey, ve.entry_id, SITE_ID),
+        wristbands: wristbands,
+        tickets: contractTickets,
+        raw: ve
+      });
+    });
+
+    teams.sort(function (a, b) {
+      // 체류 중인 팀 우선, 그 다음 대기번호 오름차순, 입장시각 오름차순
+      if ((a.inside_count > 0) !== (b.inside_count > 0)) return a.inside_count > 0 ? -1 : 1;
+      var qa = a.queue_number != null ? a.queue_number : 9999;
+      var qb = b.queue_number != null ? b.queue_number : 9999;
+      if (qa !== qb) return qa - qb;
+      return new Date(a.entry_at || 0) - new Date(b.entry_at || 0);
+    });
+
+    var activeMatches = teams.filter(function (t) { return t.inside_count > 0; });
+    return {
+      ok: teams.length > 0,
+      isDuplicate: teams.length > 1,
+      activeDuplicate: activeMatches.length > 1,
+      teams: teams,
+      matches: teams,
+      activeMatches: activeMatches,
+      entries: teams
+    };
+  }
+
+  // 팔찌 반납(일부 퇴장 / 전체 퇴장) 원자적 처리 — 중복 클릭 및 기반납 인원 재차감 원천 차단
+  // targetId 는 entry_id('ve_...') 또는 consent_id 모두 지원한다.
+  // 운영 모드(!_isExplicitTestMode(opts))에서는 반드시 서버 RPC(return_visit_wristbands) 확정 응답만 따르며,
+  // RPC 미설치·통신 끊김·응답 유실 시 로컬에서 체류 인원을 차감하지 않고 '서버 확인 대기'(pending_server_confirmation)로 남긴다.
+  var _returnLockMap = {};
+  var _processedReturnKeys = {};
+
+  async function processWristbandReturn(targetId, opts) {
+    opts = opts || {};
+    if (!targetId) {
+      return { ok: false, error: 'NO_CONSENT_ID', message: '반납할 팀을 선택해 주세요.' };
+    }
+
+    var allEntries = readJsonList(STORAGE_KEYS.VISIT_ENTRIES);
+    var matchedEntry = allEntries.find(function (e) {
+      return e && (e.entry_id === targetId || e.consent_id === targetId) && e.status !== 'cancelled';
+    });
+    var consents = readJsonList('bongplay_safety_consents');
+    var cIdx = consents.findIndex(function (c) {
+      return c && (
+        c.id === targetId ||
+        c.visit_id === targetId ||
+        c.entry_id === targetId ||
+        (matchedEntry && c.id === matchedEntry.consent_id)
+      );
+    });
+    var rec = cIdx >= 0 ? consents[cIdx] : null;
+    if (!matchedEntry && rec && rec.entry_id) {
+      matchedEntry = allEntries.find(function (e) { return e && e.entry_id === rec.entry_id && e.status !== 'cancelled'; });
+    }
+
+    var consentId = rec ? rec.id : (matchedEntry ? (matchedEntry.consent_id || matchedEntry.entry_id) : targetId);
+    var entryId = (matchedEntry && matchedEntry.entry_id) || (rec && rec.entry_id) || (String(targetId).indexOf('ve_') === 0 ? String(targetId) : null);
+    var lockKey = entryId || consentId;
+
+    if (_returnLockMap[lockKey]) {
+      return { ok: false, error: 'RETURN_IN_PROGRESS', message: '반납 처리가 진행 중입니다. 잠시만 기다려 주세요.' };
+    }
+
+    _returnLockMap[lockKey] = true;
+    try {
+      if (!rec && !matchedEntry) {
+        return { ok: false, error: 'CONSENT_NOT_FOUND', message: '해당 방문 팀 정보를 찾을 수 없습니다.' };
+      }
+
+      if (rec && !matchedEntry && (!(rec.isIssued || rec.is_issued) || rec.status === 'cancelled' || rec.ticketing_status === 'pending_server_confirmation')) {
+        return { ok: false, error: 'NOT_ISSUED', message: '아직 발권·입장이 서버에서 확정되지 않은 팀입니다.' };
+      }
+
+      // 미정산 확인 인터록 (입장권 미수금 UNSETTLED_TICKET_ORDER 및 수동 미정산 UNSETTLED_BALANCE_EXISTS 확인)
+      // - 매점 단독 주문은 반납 차단에서 제외된다.
+      // - 환불 잔액(balance < 0, refund_due)은 반납을 차단하지 않으며 반납 완료 후 refund_followups로 기록된다.
+      var unsettled = getUnsettledForConsent(rec || { id: consentId, entry_id: entryId });
+      var settleConfirmed = Boolean(opts.settleConfirmed || opts.confirmUnsettled);
+      var isRemoteRpc = _isRemoteContractRpcActive(opts);
+
+      if (!isRemoteRpc && Array.isArray(unsettled.blocking_orders) && unsettled.blocking_orders.length > 0 && !settleConfirmed) {
+        return {
+          ok: false,
+          error: 'UNSETTLED_TICKET_ORDER',
+          unsettled_orders: unsettled.blocking_orders,
+          unsettled: unsettled,
+          message: '입장권 주문 미수금(' + unsettled.amount.toLocaleString() + '원)이 남아 있어 팔찌 반납을 완료할 수 없습니다. 정산 후 다시 시도해 주세요.'
+        };
+      }
+      if (unsettled.manualAmount > 0 && !settleConfirmed) {
+        return {
+          ok: false,
+          error: 'UNSETTLED_BALANCE_EXISTS',
+          message: '미정산 금액(' + unsettled.amount.toLocaleString() + '원)이 있습니다. 정산 확인 후 반납을 진행해 주세요.',
+          unsettled: unsettled
+        };
+      }
+      if (unsettled.manualAmount > 0 && settleConfirmed) {
+        clearUnsettledCharge(consentId);
+        if (rec) rec.unsettled_amount = 0;
+      }
+
+      var existingPending = getPendingReturnRequest(entryId) || getPendingReturnRequest(consentId) || getPendingReturnRequest(targetId);
+      var allTickets = readJsonList(STORAGE_KEYS.TICKETS);
+      var currentState = rec
+        ? getConsentInsideState(rec, allTickets)
+        : {
+            partyTotal: Number(matchedEntry.ticket_count) || 0,
+            insideCount: Number(matchedEntry.inside_count) || 0,
+            returnedCount: Number(matchedEntry.returned_count) || 0
+          };
+
+      var wristbands = getConsentWristbandTickets(rec || matchedEntry);
+      var insideSlots = wristbands.filter(function (w) { return w.return_status === 'inside'; });
+
+      var isReturnAll = false;
+      var returnedIds = [];
+      var newlyReturnedCount = 0;
+      var reqKey = opts.requestId || opts.request_id || opts.idempotencyKey;
+
+      if (opts.retryPending && existingPending) {
+        reqKey = existingPending.request_id;
+        isReturnAll = Boolean(existingPending.return_all);
+        returnedIds = Array.isArray(existingPending.ticket_ids) ? existingPending.ticket_ids.slice() : [];
+        newlyReturnedCount = isReturnAll ? insideSlots.length : returnedIds.length;
+        if (!entryId && existingPending.entry_id) entryId = existingPending.entry_id;
+      } else {
+        if (currentState.insideCount <= 0 || insideSlots.length <= 0) {
+          return {
+            ok: false,
+            error: 'ALREADY_EXITED',
+            message: '이미 전원 반납(퇴장 완료)된 팀입니다. 이미 반납한 인원은 다시 차감되지 않습니다.',
+            entry_id: entryId,
+            partyTotal: currentState.partyTotal,
+            issued_total: currentState.partyTotal,
+            insideCount: 0,
+            inside_count: 0,
+            returnedCount: currentState.partyTotal,
+            returned_total: currentState.partyTotal
+          };
+        }
+
+        var targetSlots = [];
+        if (opts.mode === 'all' || opts.mode === 'full' || opts.returnAll === true) {
+          isReturnAll = true;
+          targetSlots = insideSlots.slice();
+        } else if (Array.isArray(opts.ticketIds) && opts.ticketIds.length > 0) {
+          var reqSet = {};
+          opts.ticketIds.forEach(function (tid) { reqSet[String(tid)] = true; });
+          var alreadyRetSlots = wristbands.filter(function (w) { return !!reqSet[String(w.ticket_id)] && w.return_status !== 'inside'; });
+          if (alreadyRetSlots.length > 0) {
+            return {
+              ok: false,
+              error: 'TICKET_ALREADY_RETURNED',
+              already_returned: alreadyRetSlots.map(function (w) { return w.ticket_id; }),
+              message: '선택하신 인원(팔찌) 중 이미 반납 처리된 팔찌가 포함되어 있어 다시 차감하지 않습니다.',
+              entry_id: entryId,
+              partyTotal: currentState.partyTotal,
+              issued_total: currentState.partyTotal,
+              insideCount: currentState.insideCount,
+              inside_count: currentState.insideCount,
+              returnedCount: currentState.returnedCount,
+              returned_total: currentState.returnedCount
+            };
+          }
+          targetSlots = insideSlots.filter(function (w) { return !!reqSet[String(w.ticket_id)]; });
+          if (targetSlots.length === 0) {
+            return {
+              ok: false,
+              error: 'ALREADY_RETURNED_TICKET',
+              message: '선택하신 인원(팔찌)은 이미 반납 처리되었습니다. 다시 차감하지 않습니다.',
+              entry_id: entryId,
+              partyTotal: currentState.partyTotal,
+              issued_total: currentState.partyTotal,
+              insideCount: currentState.insideCount,
+              inside_count: currentState.insideCount,
+              returnedCount: currentState.returnedCount,
+              returned_total: currentState.returnedCount
+            };
+          }
+        } else {
+          var reqCount = Math.round(Number(opts.count || opts.returnCount || 0));
+          if (!isFinite(reqCount) || reqCount <= 0) {
+            return { ok: false, error: 'INVALID_COUNT', message: '반납할 인원 수를 1명 이상 선택해 주세요.' };
+          }
+          if (reqCount > insideSlots.length) {
+            return {
+              ok: false,
+              error: 'EXCEEDS_INSIDE_COUNT',
+              message: '현재 체류 중인 인원(' + insideSlots.length + '명)보다 많은 인원(' + reqCount + '명)을 반납할 수 없습니다.',
+              entry_id: entryId,
+              partyTotal: currentState.partyTotal,
+              issued_total: currentState.partyTotal,
+              insideCount: insideSlots.length,
+              inside_count: insideSlots.length,
+              returnedCount: currentState.returnedCount,
+              returned_total: currentState.returnedCount
+            };
+          }
+          targetSlots = insideSlots.slice(0, reqCount);
+        }
+
+        newlyReturnedCount = targetSlots.length;
+        returnedIds = targetSlots.map(function (s) { return s.ticket_id; });
+
+        // 기존에 동일 대상으로 서버 확인 대기 중인 반납 요청이 있으면 같은 request_id를 자동 재사용한다.
+        if (existingPending && existingPending.request_id) {
+          var sameMode = Boolean(existingPending.return_all) === Boolean(isReturnAll);
+          var sameTickets = isReturnAll || (JSON.stringify((existingPending.ticket_ids || []).slice().sort()) === JSON.stringify(returnedIds.slice().sort()));
+          if (sameMode && sameTickets) {
+            reqKey = existingPending.request_id;
+          }
+        }
+      }
+
+      if (!reqKey) {
+        reqKey = generateRequestId('ret');
+      }
+
+      // =========================================================================
+      // [운영 모드] 원격 계약 RPC(return_visit_wristbands) 호출 — 로컬 임의 차감 금지
+      // =========================================================================
+      if (_isRemoteContractRpcActive(opts)) {
+        var pendingPayload = {
+          entry_id: entryId || targetId,
+          consent_id: consentId,
+          ticket_ids: isReturnAll ? null : returnedIds,
+          return_all: isReturnAll,
+          request_id: reqKey,
+          staff_id: opts.staffId || 'desk_staff',
+          status: 'pending_server_confirmation',
+          updated_at: new Date().toISOString()
+        };
+        savePendingReturnRequest(pendingPayload);
+
+        var rpcRes = await returnVisitWristbands({
+          entry_id: entryId || targetId,
+          ticket_ids: isReturnAll ? null : returnedIds,
+          return_all: isReturnAll,
+          request_id: reqKey,
+          staff_id: opts.staffId || 'desk_staff'
+        }, opts);
+
+        if (!rpcRes || !rpcRes.ok) {
+          if (rpcRes && (rpcRes.pending_server_confirmation || rpcRes.offline)) {
+            return {
+              ok: false,
+              pending_server_confirmation: true,
+              retryable: true,
+              status_label: '서버 확인 대기',
+              request_id: reqKey,
+              entry_id: entryId || targetId,
+              consent_id: consentId,
+              ticket_ids: isReturnAll ? null : returnedIds,
+              return_all: isReturnAll,
+              inside_count: currentState.insideCount,
+              returned_count: currentState.returnedCount,
+              issued_total: currentState.partyTotal,
+              error: rpcRes.error || 'SERVER_CONFIRMATION_PENDING',
+              message: rpcRes.message || '⏳ [서버 확인 대기] 반납 요청의 서버 응답을 확인하지 못했습니다. 로컬에서 임의 차감하지 않으며, 기존 요청 ID로 서버 결과를 확인해 주세요.'
+            };
+          }
+          clearPendingReturnRequest(entryId, consentId);
+          return Object.assign({}, rpcRes, {
+            entry_id: entryId,
+            consent_id: consentId,
+            inside_count: currentState.insideCount,
+            returned_count: currentState.returnedCount,
+            issued_total: currentState.partyTotal
+          });
+        }
+
+        // 서버 확정 완료 -> 대기 요청 해제 및 로컬 호환 캐시 동기화
+        clearPendingReturnRequest(rpcRes.entry_id || entryId, consentId);
+
+        if (!opts.retryPending && rpcRes.already_exited === true && !rpcRes.replayed) {
+          return {
+            ok: false,
+            error: 'ALREADY_EXITED',
+            already_exited: true,
+            message: '이미 전원 반납(퇴장 완료)된 팀입니다. 이미 반납한 인원은 다시 차감되지 않습니다.',
+            entry_id: rpcRes.entry_id || entryId,
+            partyTotal: Number(rpcRes.ticket_count != null ? rpcRes.ticket_count : currentState.partyTotal),
+            issued_total: Number(rpcRes.ticket_count != null ? rpcRes.ticket_count : currentState.partyTotal),
+            insideCount: 0,
+            inside_count: 0,
+            returnedCount: Number(rpcRes.returned_count != null ? rpcRes.returned_count : currentState.partyTotal),
+            returned_total: Number(rpcRes.returned_count != null ? rpcRes.returned_count : currentState.partyTotal)
+          };
+        }
+
+        var srvNow = rpcRes.exited_at || new Date().toISOString();
+        var srvTotal = Number(rpcRes.ticket_count != null ? rpcRes.ticket_count : currentState.partyTotal);
+        var srvInside = Number(rpcRes.inside_count != null ? rpcRes.inside_count : Math.max(0, currentState.insideCount - newlyReturnedCount));
+        var srvReturned = Number(rpcRes.returned_count != null ? rpcRes.returned_count : Math.max(0, srvTotal - srvInside));
+        var srvFullExit = (srvInside === 0 || rpcRes.status === 'exited');
+        var srvReturnedNowIds = Array.isArray(rpcRes.returned_now) ? rpcRes.returned_now : returnedIds;
+        var srvRetMap = {};
+        srvReturnedNowIds.forEach(function (id) { srvRetMap[id] = true; });
+
+        if (rec && cIdx >= 0) {
+          allTickets.forEach(function (t) {
+            if (t && t.consent_id === rec.id && t.status !== 'cancelled' && (srvFullExit || srvRetMap[t.ticket_id])) {
+              t.return_status = 'returned';
+              t.exited_at = t.exited_at || srvNow;
+            }
+          });
+          try { localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(allTickets)); } catch (e) {}
+
+          rec.entry_id = rpcRes.entry_id || rec.entry_id;
+          rec.returned_count = srvReturned;
+          rec.inside_count = srvInside;
+          rec.last_return_at = srvNow;
+          rec.exit_at = srvFullExit ? (rpcRes.exited_at || srvNow) : null;
+          rec.gate_status = srvFullExit ? 'exited' : 'partial_exit';
+          consents[cIdx] = rec;
+          try { localStorage.setItem('bongplay_safety_consents', JSON.stringify(consents)); } catch (e) {}
+        }
+
+        var dayStr0 = (rec && (rec.created_date || rec.createdDate)) || (matchedEntry && matchedEntry.business_date) || getActiveKstDateStr();
+        var srvRefundFollowups = Array.isArray(rpcRes.refund_followups) ? rpcRes.refund_followups : [];
+        var srvRefundCompleted = rpcRes.refund_completed !== undefined ? Boolean(rpcRes.refund_completed) : (srvRefundFollowups.length === 0);
+        return {
+          ok: true,
+          replayed: Boolean(rpcRes.replayed),
+          already_exited: Boolean(rpcRes.already_exited),
+          request_id: reqKey,
+          entry_id: rpcRes.entry_id || entryId,
+          consent_id: consentId,
+          guardian_name: (rec && (rec.guardianName || rec.guardian_name)) || (matchedEntry && matchedEntry.guardian_masked) || '방문객',
+          guardian_masked: (matchedEntry && matchedEntry.guardian_masked) || (rec ? maskGuardianName(rec.guardianName || rec.guardian_name || '방문객') : '고*'),
+          queue_label: (matchedEntry && matchedEntry.formatted_number) || (rec ? formatQueueBadge(rec, dayStr0) : '#---'),
+          newlyReturned: srvReturnedNowIds.length || newlyReturnedCount,
+          returned_now: srvReturnedNowIds,
+          ticket_count: srvTotal,
+          partyTotal: srvTotal,
+          issued_total: srvTotal,
+          insideCount: srvInside,
+          inside_count: srvInside,
+          returnedCount: srvReturned,
+          returned_count: srvReturned,
+          returned_total: srvReturned,
+          status: rpcRes.status || (srvFullExit ? 'exited' : (srvReturned > 0 ? 'partial' : 'inside')),
+          isFullExit: srvFullExit,
+          returnedTicketIds: srvReturnedNowIds,
+          exited_at: rpcRes.exited_at || null,
+          exit_at: rpcRes.exited_at || null,
+          refund_followups: srvRefundFollowups,
+          refund_completed: srvRefundCompleted,
+          attendance: getDailyAttendance(dayStr0, consents),
+          message: srvFullExit
+            ? ('전원 팔찌 반납 완료 (' + srvTotal + '명 모두 퇴장 · 현재 팀 체류 0명)' + (!srvRefundCompleted ? ' · ⚠️ 환불 잔액 후속 확인 필요' : '') + (rpcRes.replayed ? ' [기존 요청 ID 서버 결과 확인 완료]' : ''))
+            : ('팔찌 ' + (srvReturnedNowIds.length || newlyReturnedCount) + '명 일부 반납 완료 (누적 반납 ' + srvReturned + '명 · 잔여 체류 ' + srvInside + '명)' + (!srvRefundCompleted ? ' · ⚠️ 환불 잔액 후속 확인 필요' : '') + (rpcRes.replayed ? ' [기존 요청 ID 서버 결과 확인 완료]' : ''))
+        };
+      }
+
+      // =========================================================================
+      // [명시적 시험 모드 전용] 로컬 계약 엔진 처리
+      // =========================================================================
+      if (reqKey && _processedReturnKeys[reqKey]) {
+        return { ok: false, error: 'DUPLICATE_REQUEST', message: '이미 처리된 반납 요청입니다. 다시 차감되지 않습니다.' };
+      }
+
+      var now = new Date().toISOString();
+      var returnedIdMap = {};
+      returnedIds.forEach(function (id) { returnedIdMap[id] = true; });
+
+      // 1) ticket_ledger 업데이트
+      var updatedTicketRows = [];
+      if (rec) {
+        allTickets.forEach(function (t) {
+          if (t && t.consent_id === rec.id && t.status !== 'cancelled' && returnedIdMap[t.ticket_id]) {
+            t.return_status = 'returned';
+            t.exited_at = now;
+            updatedTicketRows.push(t);
+          }
+        });
+        try { localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(allTickets)); } catch (e) {}
+      }
+
+      // 2) 새 체류/반납 인원 산출
+      var newReturnedCount = Math.min(currentState.partyTotal, currentState.returnedCount + newlyReturnedCount);
+      var newInsideCount = Math.max(0, currentState.partyTotal - newReturnedCount);
+      var isFullExit = (newInsideCount === 0);
+
+      // 2-1) 계약 원장(visit_entries / visit_entry_tickets) 동기화
+      if (matchedEntry) {
+        var veTickets = readJsonList(STORAGE_KEYS.VISIT_ENTRY_TICKETS);
+        veTickets.forEach(function (vt) {
+          if (vt && vt.entry_id === matchedEntry.entry_id && returnedIdMap[vt.ticket_id] && vt.status === 'inside') {
+            vt.status = 'returned';
+            vt.returned_at = now;
+            vt.returned_by = opts.staffId || 'desk_staff';
+            vt.updated_at = now;
+          }
+        });
+        try { localStorage.setItem(STORAGE_KEYS.VISIT_ENTRY_TICKETS, JSON.stringify(veTickets)); } catch (e) {}
+
+        var eIdx = allEntries.findIndex(function (e) { return e && e.entry_id === matchedEntry.entry_id; });
+        if (eIdx >= 0) {
+          allEntries[eIdx].inside_count = newInsideCount;
+          allEntries[eIdx].returned_count = newReturnedCount;
+          allEntries[eIdx].status = isFullExit ? 'exited' : (newReturnedCount > 0 ? 'partial' : 'inside');
+          allEntries[eIdx].exited_at = isFullExit ? (allEntries[eIdx].exited_at || now) : null;
+          allEntries[eIdx].updated_at = now;
+          try { localStorage.setItem(STORAGE_KEYS.VISIT_ENTRIES, JSON.stringify(allEntries)); } catch (e) {}
+        }
+      }
+
+      if (rec && cIdx >= 0) {
+        rec.returned_count = newReturnedCount;
+        rec.inside_count = newInsideCount;
+        rec.last_return_at = now;
+        if (!Array.isArray(rec.return_history)) rec.return_history = [];
+        rec.return_history.push({
+          at: now,
+          returned_count: newlyReturnedCount,
+          remaining_inside: newInsideCount,
+          ticket_ids: returnedIds
+        });
+
+        if (isFullExit) {
+          rec.exit_at = now;
+          rec.gate_status = 'exited';
+          var entryBase = rec.entry_at || rec.ticket_issued_at || now;
+          var stayMins = Math.max(0, Math.round((new Date(now) - new Date(entryBase)) / 60000));
+          rec.stay_duration_minutes = isFinite(stayMins) ? stayMins : 0;
+        } else {
+          rec.exit_at = null;
+          rec.gate_status = 'partial_exit';
+        }
+
+        consents[cIdx] = rec;
+        try { localStorage.setItem('bongplay_safety_consents', JSON.stringify(consents)); } catch (e) {}
+      }
+
+      if (reqKey) {
+        _processedReturnKeys[reqKey] = now;
+      }
+
+      // 2-2) 환불 잔액(balance < 0, refund_due) 확인 및 정산 후속 확인(visit_settlement_followups) 생성
+      var v_balances_local = _computeVisitTicketOrderBalances(consentId, SITE_ID);
+      var refundFollowups = _openVisitFollowups(SITE_ID, entryId, consentId, 'return', v_balances_local, false, opts.staffId || 'desk_staff', reqKey, null, now);
+      var refundCompleted = refundFollowups.length === 0;
+
+      // 3) 동기화 반영
+      if (rec && global.BongplaySync && typeof global.BongplaySync.upsert === 'function') {
+        updatedTicketRows.forEach(function (tr) {
+          global.BongplaySync.upsert('ticket_ledger', {
+            ticket_id: tr.ticket_id,
+            exited_at: now
+          });
+        });
+        var consentPatch = {
+          id: rec.id,
+          inside_count: newInsideCount,
+          returned_count: newReturnedCount,
+          exit_at: rec.exit_at,
+          stay_duration_minutes: rec.stay_duration_minutes != null ? rec.stay_duration_minutes : null
+        };
+        global.BongplaySync.upsert('safety_consents', consentPatch);
+      }
+
+      var dayStr = (rec && (rec.created_date || rec.createdDate || (rec.arrival_at || '').slice(0, 10))) || (matchedEntry && matchedEntry.business_date) || getActiveKstDateStr();
+      var attendance = getDailyAttendance(dayStr, consents);
+
+      return {
+        ok: true,
+        request_id: reqKey,
+        entry_id: entryId,
+        consent_id: consentId,
+        guardian_name: (rec && (rec.guardianName || rec.guardian_name)) || (matchedEntry && matchedEntry.guardian_masked) || '방문객',
+        guardian_masked: matchedEntry ? matchedEntry.guardian_masked : maskGuardianName((rec && (rec.guardianName || rec.guardian_name)) || '방문객'),
+        queue_label: (matchedEntry && matchedEntry.formatted_number) || (rec ? formatQueueBadge(rec, dayStr) : '#---'),
+        newlyReturned: newlyReturnedCount,
+        returned_now: returnedIds,
+        ticket_count: currentState.partyTotal,
+        partyTotal: currentState.partyTotal,
+        issued_total: currentState.partyTotal,
+        insideCount: newInsideCount,
+        inside_count: newInsideCount,
+        returnedCount: newReturnedCount,
+        returned_count: newReturnedCount,
+        returned_total: newReturnedCount,
+        status: isFullExit ? 'exited' : (newReturnedCount > 0 ? 'partial' : 'inside'),
+        isFullExit: isFullExit,
+        returnedTicketIds: returnedIds,
+        exited_at: rec ? rec.exit_at : (isFullExit ? now : null),
+        exit_at: rec ? rec.exit_at : (isFullExit ? now : null),
+        refund_followups: refundFollowups,
+        refund_completed: refundCompleted,
+        attendance: attendance,
+        message: isFullExit
+          ? ('전원 팔찌 반납 완료 (' + currentState.partyTotal + '명 모두 퇴장 · 현재 팀 체류 0명)' + (!refundCompleted ? ' · ⚠️ 환불 잔액 후속 확인 필요' : ''))
+          : ('팔찌 ' + newlyReturnedCount + '명 일부 반납 완료 (누적 반납 ' + newReturnedCount + '명 · 잔여 체류 ' + newInsideCount + '명)' + (!refundCompleted ? ' · ⚠️ 환불 잔액 후속 확인 필요' : ''))
+      };
+    } finally {
+      _returnLockMap[lockKey] = false;
+    }
+  }
+
+  function formatParty(comp, short) {
+    if (!comp) return '-';
+    const base = '어른 ' + comp.adults + ' · 아이 ' + comp.kids;
+    if (short) return base;
+    return '총 ' + comp.total + '명 (' + base + (comp.infants ? ', 영유아 ' + comp.infants + ' 포함' : '') + ')';
+  }
+
+  // 장바구니·주문 품목 → 입장 인원 (입장권만 센다. 체험·짚코스터 단품은 입장 인원이 아님)
+  function partyFromCart(lines) {
+    const out = { adults: 0, kids: 0, children: 0, infants: 0, total: 0, source: 'cart' };
+    (lines || []).forEach(function (l) {
+      if (!l) return;
+      const p = PRODUCT_CATALOG.find(function (x) { return x.id === l.product_id; }) || getProduct(l.product_id) || {};
+      const cat = String(l.product_category || p.category || '');
+      if (cat.indexOf('ticket') !== 0) return;
+      const q = Math.max(0, Math.round(Number(l.quantity) || 0));
+      let who = p.customer;
+      if (!who) who = (l.product_id === 'tkt_guardian' || cat === 'ticket_adult') ? 'adult' : (l.product_id === 'tkt_infant_free' ? 'infant' : 'child');
+      if (who === 'adult') out.adults += q;
+      else if (who === 'infant') { out.kids += q; out.infants += q; }
+      else { out.kids += q; out.children += q; }
+    });
+    out.total = out.adults + out.kids;
+    return out;
+  }
+
+  // 유효 발권(ticket_ledger) → 입장 인원
+  function partyFromTickets(tickets) {
+    const out = { adults: 0, kids: 0, children: 0, infants: 0, total: 0, source: 'tickets' };
+    (tickets || []).forEach(function (t) {
+      if (!t || t.status === 'cancelled') return;
+      if (t.ticket_type === 'adult') out.adults++;
+      else if (t.ticket_type === 'infant') { out.kids++; out.infants++; }
+      else { out.kids++; out.children++; }
+    });
+    out.total = out.adults + out.kids;
+    return out;
+  }
+
+  // 매표 결제창 대사: 서약에서 신고한 인원 ↔ 장바구니 입장권
+  function comparePartyWithCart(consent, cartLines) {
+    const declared = getPartyComposition(Object.assign({}, consent || {}, { is_issued: false, isIssued: false }));
+    const cart = partyFromCart(cartLines);
+    const adultsDiff = cart.adults - declared.adults;
+    const kidsDiff = cart.kids - declared.kids;
+    return { declared: declared, cart: cart, adultsDiff: adultsDiff, kidsDiff: kidsDiff, mismatch: adultsDiff !== 0 || kidsDiff !== 0 };
+  }
+
+  const PARTY_ADJUST_REASONS = [
+    { id: 'onsite_extra_guardian', label: '현장에서 동반 보호자 추가' },
+    { id: 'onsite_fewer', label: '신청 인원 중 일부 미입장' },
+    { id: 'customer_input_error', label: '고객 입력 오류 정정' },
+    { id: 'other', label: '기타' }
+  ];
+
+  // 인원 조정 사유 기록 — operator_action_logs 의 실제 DB 열(id·site_id·operator_id·action_type·details·timestamp)만 쓴다.
+  // (recordOperatorAction 은 DB 에 없는 열을 보내 400 이 나므로 쓰지 않는다)
+  function recordPartyAdjustment(params) {
+    params = params || {};
+    const reason = PARTY_ADJUST_REASONS.find(function (r) { return r.id === params.reason; });
+    const record = {
+      id: 'act_party_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      site_id: SITE_ID,
+      operator_id: params.staff_id || null,
+      action_type: 'party_adjust',
+      details: {
+        consent_id: params.consent_id || null,
+        order_id: params.order_id || null,
+        reason: params.reason || 'other',
+        reason_label: reason ? reason.label : (params.reason || ''),
+        declared: params.declared || null,
+        issued: params.issued || null,
+        note: params.note || ''
+      },
+      timestamp: new Date().toISOString()
+    };
+    if (global.BongplaySync && typeof global.BongplaySync.upsert === 'function') {
+      global.BongplaySync.upsert('operator_action_logs', record);
+    }
+    return record;
+  }
+
+  function readJsonList(key) {
+    try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; }
+    catch (e) { return []; }
+  }
+  function upsertJsonList(key, pk, rows) {
+    try {
+      const list = readJsonList(key);
+      rows.forEach(function (row) {
+        const k = row[pk] || row.id;
+        const i = list.findIndex(function (x) { return (x[pk] || x.id) === k; });
+        if (i >= 0) list[i] = Object.assign({}, list[i], row); else list.unshift(row);
+      });
+      localStorage.setItem(key, JSON.stringify(list));
+    } catch (e) {}
+  }
+  async function fetchServerRows(table, query) {
+    try {
+      const sync = global.BongplaySync;
+      if (!sync || typeof sync.select !== 'function' || (typeof sync.isConfigured === 'function' && !sync.isConfigured())) return [];
+      const r = await sync.select(table, query);
+      return (r && r.ok && Array.isArray(r.data) && !r.from_local_cache) ? r.data : [];
+    } catch (e) { return []; }
+  }
+  function mergeRowsBy(a, b, pk) {
+    const m = {};
+    a.concat(b).forEach(function (x) { const k = x && (x[pk] || x.id); if (k) m[k] = Object.assign({}, m[k] || {}, x); });
+    return Object.keys(m).map(function (k) { return m[k]; });
+  }
+
+  // 서약 1건의 발권 이용권 (이 기기 기록 + 서버 기록 병합)
+  async function loadConsentTickets(consent) {
+    if (!consent || !consent.id) return [];
+    const local = readJsonList(STORAGE_KEYS.TICKETS).filter(function (t) { return t.consent_id === consent.id; });
+    const server = await fetchServerRows('ticket_ledger', '?consent_id=eq.' + encodeURIComponent(consent.id) + '&select=*');
+    return mergeRowsBy(local, server, 'ticket_id').sort(function (x, y) { return String(x.ticket_id).localeCompare(String(y.ticket_id)); });
+  }
+
+  // 이용권 1장만 취소 (CLAUDE-014). 원장은 지우지 않고 상태만 바꾸며, 환불은 음수 수납(status 'refunded')으로 남긴다.
+  //   · 품목: 수량 2 이상이면 1장을 '취소된 품목'으로 분리, 1이면 그 품목을 취소
+  //   · 수납: 해당 금액만큼 음수 기록 (카드는 결제단말에서 부분취소를 직원이 별도로 진행)
+  //   · 서약: 남은 유효 이용권 기준으로 인원·ticket_ids 갱신 → 게이트·비상·현황이 바로 반영
+  //   · 마지막 1장은 이 함수로 취소하지 않는다 (기존 [발권취소] 사용)
+  async function cancelSingleTicket(consent, ticketId, reason, opts) {
+    return { ok: false, error: 'ATOMIC_REFUND_REQUIRED',
+      message: '부분 취소는 원장 불일치 방지를 위해 일시 중지했습니다. 관리자에게 요청해 주세요. 아직 환불하거나 단말기를 취소하지 마세요.' };
+
+    opts = opts || {};
+    reason = String(reason || '').trim() || '현장 부분취소';
+    if (!consent || !consent.id) return { ok: false, error: 'NO_CONSENT', message: '서약 정보를 찾지 못했습니다.' };
+    const sync = global.BongplaySync;
+    const now = new Date().toISOString();
+    const tickets = await loadConsentTickets(consent);
+    const t = tickets.find(function (x) { return x.ticket_id === ticketId; });
+    if (!t) return { ok: false, error: 'TICKET_NOT_FOUND', message: '해당 이용권을 찾지 못했습니다.' };
+    if (t.status === 'cancelled') return { ok: false, error: 'ALREADY_CANCELLED', message: '이미 취소된 이용권입니다.' };
+    const active = tickets.filter(function (x) { return x.status !== 'cancelled'; });
+    if (active.length <= 1) return { ok: false, error: 'LAST_TICKET', message: '마지막 1장은 [발권취소](전체 취소)로 처리하세요.' };
+
+    // 1) 품목 원장
+    const localItems = readJsonList(STORAGE_KEYS.ORDER_ITEMS).filter(function (i) { return i.order_id === t.order_id; });
+    const serverItems = t.order_id ? await fetchServerRows('order_items', '?order_id=eq.' + encodeURIComponent(t.order_id) + '&select=*') : [];
+    const items = mergeRowsBy(localItems, serverItems, 'id');
+    const line = items.find(function (i) { return i.product_id === t.product_id && i.status !== 'cancelled' && (Number(i.quantity) || 1) >= 1; });
+    if (!line) return { ok: false, error: 'ORDER_LINE_NOT_FOUND', message: '이 이용권의 주문 품목을 찾지 못했습니다.' };
+    const unit = Math.max(0, Math.round(Number(t.price_paid) || 0));
+    const qty = Number(line.quantity) || 1;
+    const lineKey = line.id || line.item_id;
+    const cancelPatch = { status: 'cancelled', cancelled_at: now, cancel_reason: reason };
+    if (qty > 1) {
+      const listUnit = Math.round(Number(line.list_price) || unit);
+      const discUnit = Math.max(0, listUnit - unit);
+      const keep = {
+        quantity: qty - 1,
+        paid_amount: Math.max(0, Math.round(Number(line.paid_amount) || 0) - unit),
+        total_price: Math.max(0, Math.round(Number(line.paid_amount) || 0) - unit),
+        discount_amount: Math.max(0, Math.round(Number(line.discount_amount) || 0) - discUnit)
+      };
+      const splitId = lineKey + '_x' + String(ticketId).slice(-6);
+      const split = Object.assign({}, line, { id: splitId, item_id: splitId, quantity: 1, paid_amount: unit, total_price: unit, discount_amount: discUnit }, cancelPatch);
+      delete split.updated_at;
+      if (sync) { await sync.patch('order_items', lineKey, keep); await sync.upsert('order_items', split); }
+      upsertJsonList(STORAGE_KEYS.ORDER_ITEMS, 'id', [Object.assign({}, line, keep), split]);
+    } else {
+      if (sync) await sync.patch('order_items', lineKey, cancelPatch);
+      upsertJsonList(STORAGE_KEYS.ORDER_ITEMS, 'id', [Object.assign({}, line, cancelPatch)]);
+    }
+
+    // 2) 환불 수납 (무료 이용권은 없음)
+    let refund = null;
+    if (unit > 0) {
+      const localPays = readJsonList(STORAGE_KEYS.ORDER_PAYMENTS).filter(function (p) { return p.order_id === t.order_id; });
+      const serverPays = await fetchServerRows('order_payments', '?order_id=eq.' + encodeURIComponent(t.order_id) + '&select=*');
+      const pays = mergeRowsBy(localPays, serverPays, 'id').filter(function (p) { return p.status !== 'cancelled' && Number(p.amount) > 0; });
+      const main = opts.method ? { method: opts.method } : (pays.slice().sort(function (a, b) { return Number(b.amount) - Number(a.amount); })[0] || { method: t.payment_method || 'card' });
+      refund = {
+        id: t.order_id + '_refund_' + String(ticketId).slice(-6),
+        order_id: t.order_id, site_id: SITE_ID, consent_id: consent.id, visit_id: t.visit_id || consent.visit_id || null,
+        method: main.method, amount: -unit, approval_no: opts.approval_no || null, paid_at: now,
+        status: 'refunded', cancel_reason: reason, staff_id: opts.staff_id || null
+      };
+      if (sync) await sync.upsert('order_payments', refund);
+      upsertJsonList(STORAGE_KEYS.ORDER_PAYMENTS, 'id', [refund]);
+    }
+
+    // 3) 발권 원장
+    if (sync) await sync.patch('ticket_ledger', t.ticket_id, { status: 'cancelled', cancelled_at: now }, 'ticket_id');
+    upsertJsonList(STORAGE_KEYS.TICKETS, 'ticket_id', [Object.assign({}, t, { status: 'cancelled', cancelled_at: now })]);
+
+    // 4) 서약 인원 갱신 (남은 유효 이용권 기준)
+    const remaining = tickets.filter(function (x) { return x.status !== 'cancelled' && x.ticket_id !== ticketId; });
+    const party = partyFromTickets(remaining);
+    const consentPatch = { ticket_ids: remaining.map(function (x) { return x.ticket_id; }), adult_count: party.adults, child_count: party.kids, party_size: party.total };
+    if (sync) await sync.patch('safety_consents', consent.id, consentPatch);
+    return { ok: true, ticket_id: ticketId, refund_amount: unit, refund_method: refund ? refund.method : null, consentPatch: consentPatch, party: party };
   }
 
   // 짚코스터 탑승이 포함된 상품인지 (종합권·조조권도 짚코스터 1회 포함 → 강풍 시 함께 판매 중지)
@@ -3017,8 +7348,9 @@
     const catOf = (o) => o.product_category || o.category || '';
     const ticketSpend = orders.filter(o => catOf(o) === 'ticket').reduce((s, o) => s + paidOf(o), 0);
     const extraSpend = orders.filter(o => catOf(o) !== 'ticket').reduce((s, o) => s + paidOf(o), 0);
-    const childCount = Array.isArray(c.children) ? c.children.length : 0;
-    const adultCount = Number(c.adult_count) || 1;
+    const partyComp = getPartyComposition(c);   // 인원 SSOT (CLAUDE-014)
+    const childCount = partyComp.kids;
+    const adultCount = partyComp.adults;
     const stay = stayInfo(c);
     const survey = surveys[0] || null;
     const waitMinutes = queueSnapshots.reduce((s, q) => s + (Number(q.wait_minutes || q.estimated_wait_minutes) || 0), 0);
@@ -3030,9 +7362,18 @@
       nodes.push({ timestamp: ts, time_label: localHm(ts), stage_label: stage, title, description: desc || '', badge, badge_color: color, icon });
     };
     if (booking) add(booking.created_at || booking.booking_date, '예약', '사전 단체예약', booking.group_name || booking.org_name || '', '예약', 'blue', 'calendar-check');
-    add(c.arrival_at || c.created_at, '서약', '모바일 안전서약 접수', `보호자 1명 · 아이 ${childCount}명 · ${c.residence || '거주지 미입력'}`, pass || '서약', 'cyan', 'file-signature');
-    add(c.ticket_issued_at, '발권', '매표소 발권', ticketSpend ? `입장권 ${ticketSpend.toLocaleString()}원` : '', '발권', 'emerald', 'ticket');
-    add(c.entry_at, '입장', '게이트 입장', '', '입장', 'emerald', 'log-in');
+    add(c.arrival_at || c.created_at, '서약', '안전서약 및 대기번호 접수', `보호자 ${adultCount}명 · 아이 ${childCount}명 · ${c.residence || '거주지 미입력'}`, pass || '서약', 'cyan', 'file-signature');
+    add(c.ticket_issued_at, '발권', '매표소 발권 및 즉시 입장', ticketSpend ? `입장권 ${ticketSpend.toLocaleString()}원` : '', '발권·입장', 'emerald', 'ticket');
+    if (c.entry_at && c.entry_at !== c.ticket_issued_at) {
+      add(c.entry_at, '입장', '원내 입장 완료', '', '입장', 'emerald', 'log-in');
+    }
+    if (Array.isArray(c.return_history)) {
+      c.return_history.forEach(rh => {
+        if (rh && rh.at && rh.remaining_inside > 0) {
+          add(rh.at, '일부반납', `팔찌 ${rh.returned_count}명 일부 반납`, `잔여 체류 ${rh.remaining_inside}명`, '일부반납', 'amber', 'rotate-ccw');
+        }
+      });
+    }
     orders.filter(o => catOf(o) !== 'ticket').forEach(o => {
       add(o.purchased_at || o.created_at, '구매', o.product_name || '매점 구매',
         `${(o.quantity || 1)}개 · ${paidOf(o).toLocaleString()}원${o.discount_rule === 'store_member' ? ' (방문고객 할인)' : ''}`, '구매', 'amber', 'shopping-bag');
@@ -3040,7 +7381,7 @@
     facilityEvents.forEach(e => add(e.started_at || e.entered_at, '이용', e.facility_name || e.facility_id || '시설 이용', e.result || '', '이용', 'purple', 'activity'));
     incidents.forEach(i => add(i.created_at || i.incident_at || i.reported_at, '사고', i.title || i.incident_type || '사고 보고', i.description || '', '사고', 'rose', 'alert-triangle'));
     complaints.forEach(m => add(m.created_at || m.datetime, '민원', m.title || m.category || '민원 접수', m.content || m.description || '', '민원', 'rose', 'message-square-warning'));
-    add(c.exit_at, '퇴장', '게이트 퇴장', stay.minutes != null && !stay.live ? `체류 ${stay.label}` : '', '퇴장', 'purple', 'log-out');
+    add(c.exit_at, '퇴장', '팔찌 반납 · 전원 퇴장 완료', stay.minutes != null && !stay.live ? `체류 ${stay.label}` : '', '퇴장', 'purple', 'log-out');
     if (survey) {
       const sat = survey.satisfaction_score != null ? survey.satisfaction_score : survey.score;
       add(survey.submitted_at || survey.created_at, '설문', `만족도 ${sat != null ? sat + '/5' : '-'}`, survey.notes || survey.comment || '', survey.survey_channel === 'exit_tablet' ? '태블릿' : '모바일', 'blue', 'star');
@@ -3126,7 +7467,7 @@
           guardian_name: c.guardianName || c.guardian_name || '익명',
           phone_masked: String(c.guardianPhone || c.guardian_phone || '').replace(/(\d{3})-?\d{3,4}-?(\d{4})/, '$1-****-$2'),
           residence: c.residence || c.residence_region || '-',
-          party_size: (Array.isArray(c.children) ? c.children.length : 0) + (Number(c.adult_count) || 1),
+          party_size: getPartyComposition(c).total,
           date: c.created_date || c.createdDate || (c.arrival_at || '').slice(0, 10),
           arrival_time: localHm(c.arrival_at || c.created_at) || '-',
           exit_time: localHm(c.exit_at) || '-',
@@ -3243,9 +7584,9 @@
           },
           demographics: {
             residence_region: c.residence_region || c.residence || '관외(영주/안동)',
-            party_size: c.party_size || ((c.children ? c.children.length : 0) + 1),
-            child_count: c.child_count || (c.children ? c.children.length : 0),
-            adult_count: c.adult_count || 1,
+            party_size: getPartyComposition(c).total,
+            child_count: getPartyComposition(c).kids,
+            adult_count: getPartyComposition(c).adults,
             visit_type: c.visit_type || (c.booking_id ? 'group_booking' : 'walkin'),
             first_or_repeat: c.first_or_repeat || 'first',
             consent_marketing: c.consent_marketing === true
@@ -3527,6 +7868,7 @@
     markVisitEntry: markVisitEntry,
     markVisitExit: markVisitExit,
     createOrder: createOrder,
+    createOrderAsync: createOrderAsync,
     isDeprecatedProduct: isDeprecatedProduct,
     recordFacilityEvent: recordFacilityEvent,
     recordCongestionTelemetry: recordCongestionTelemetry,
@@ -3570,10 +7912,60 @@
     PRODUCT_CATALOG: PRODUCT_CATALOG,
     POS_CATEGORIES: POS_CATEGORIES,
     DISCOUNT_RULES: DISCOUNT_RULES,
+    DESK_ALLOWED_TICKET_IDS: DESK_ALLOWED_TICKET_IDS,
+    DESK_ALLOWED_ADDON_IDS: DESK_ALLOWED_ADDON_IDS,
+    DESK_ALLOWED_SOCKS_ID: DESK_ALLOWED_SOCKS_ID,
+    SOCKS_UNIT_PRICE: SOCKS_UNIT_PRICE,
+    visitDeskItemKind: visitDeskItemKind,
+    getDeskTicketingAddonProducts: getDeskTicketingAddonProducts,
+    buildVisitOrderSummary: _buildVisitOrderSummary,
     getProductsList: getProductsList,
     getPosCategories: getPosCategories,
     computeCartPricing: computeCartPricing,
+    isSoftOpenActive: isSoftOpenActive,
     recommendCartForConsent: recommendCartForConsent,
+    getPartyComposition: getPartyComposition,
+    getConsentInsideState: getConsentInsideState,
+    getDailyAttendance: getDailyAttendance,
+    isThursdayClosed: isThursdayClosed,
+    checkOperatingInterlock: checkOperatingInterlock,
+    EntryExitContractAdapter: EntryExitContractAdapter,
+    isExplicitTestMode: _isExplicitTestMode,
+    generateRequestId: generateRequestId,
+    verifyVisitGuardianLast4: verifyVisitGuardianLast4,
+    confirmVisitEntry: confirmVisitEntry,
+    searchVisitEntries: searchVisitEntries,
+    getVisitEntry: getVisitEntry,
+    returnVisitWristbands: returnVisitWristbands,
+    getVisitOccupancy: getVisitOccupancy,
+    getVisitFollowups: getVisitFollowups,
+    resolveVisitFollowup: resolveVisitFollowup,
+    recordEmergencyEvacuation: recordEmergencyEvacuation,
+    getVisitEvacuation: getVisitEvacuation,
+    computeVisitTicketOrderBalances: _computeVisitTicketOrderBalances,
+    computeVisitSettlementSummary: _computeVisitSettlementSummary,
+    getQueueCallNotifications: getQueueCallNotifications,
+    getPendingReturnRequest: getPendingReturnRequest,
+    savePendingReturnRequest: savePendingReturnRequest,
+    clearPendingReturnRequest: clearPendingReturnRequest,
+    maskGuardianName: maskGuardianName,
+    extractPhoneLast4: extractPhoneLast4,
+    formatQueueBadge: formatQueueBadge,
+    findWaitingTeamsByPhoneLast4: findWaitingTeamsByPhoneLast4,
+    getConsentWristbandTickets: getConsentWristbandTickets,
+    getUnsettledForConsent: getUnsettledForConsent,
+    setUnsettledCharge: setUnsettledCharge,
+    clearUnsettledCharge: clearUnsettledCharge,
+    findStayTeamsByPhoneLast4: findStayTeamsByPhoneLast4,
+    processWristbandReturn: processWristbandReturn,
+    formatParty: formatParty,
+    partyFromCart: partyFromCart,
+    partyFromTickets: partyFromTickets,
+    comparePartyWithCart: comparePartyWithCart,
+    PARTY_ADJUST_REASONS: PARTY_ADJUST_REASONS,
+    recordPartyAdjustment: recordPartyAdjustment,
+    loadConsentTickets: loadConsentTickets,
+    cancelSingleTicket: cancelSingleTicket,
     defaultChildTicketId: defaultChildTicketId,
     CHILD_TICKET_IDS: CHILD_TICKET_IDS,
     isInfant: isInfant,

@@ -8,9 +8,9 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "./assets/images/apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png"
+      "src": "./assets/images/bongplay-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
     }
   ]
 }

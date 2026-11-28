@@ -43,7 +43,7 @@
       previous_state: typeof params.previous_state === 'object' ? params.previous_state : { desc: params.previous_state },
       new_state: typeof params.new_state === 'object' ? params.new_state : { desc: params.new_state },
       reason_code: params.reason_code || 'manual_intervention',
-      decided_by: params.decided_by || '김주성 매니저',
+      decided_by: params.decided_by || '김주성 COO',
       expected_effect: params.expected_effect || '대기시간 단축 및 안전 확보',
       created_at: now.toISOString()
     };
@@ -961,14 +961,14 @@
       });
     }
 
-    // 4. 게이트 입장
-    const entryTime = (consent && consent.entry_at) || `${baseDate}T10:12:00.000Z`;
+    // 4. 매표소 발권·즉시입장
+    const entryTime = (consent && (consent.entry_at || consent.ticket_issued_at)) || `${baseDate}T10:12:00.000Z`;
     timeline.push({
       timestamp: entryTime,
       stage: 'entry',
-      stage_label: '4. 메인 게이트 통과',
-      title: '놀이터 메인 게이트 QR 체크인',
-      description: '어린이 및 보호자 밴드/QR 스캔 후 안전입장 완료',
+      stage_label: '4. 매표소 발권·즉시입장',
+      title: '매표소 뒷번호 4자리 확인 및 발권·즉시입장',
+      description: '어린이 및 보호자 팔찌 교부 및 발권과 동시에 안전입장 완료',
       icon: 'door-open',
       badge: '입장확인',
       badge_color: 'emerald',
@@ -1067,13 +1067,13 @@
       });
     });
 
-    // 10. 퇴장
-    const exitTime = (consent && consent.exit_at) || `${baseDate}T12:45:00.000Z`;
+    // 10. 팔찌 반납 · 퇴장
+    const exitTime = (consent && (consent.exited_at || consent.exit_at)) || `${baseDate}T12:45:00.000Z`;
     timeline.push({
       timestamp: exitTime,
       stage: 'exit',
-      stage_label: '9. 출구 퇴장',
-      title: '출구 게이트 퇴장 완료',
+      stage_label: '9. 팔찌 반납 · 퇴장',
+      title: '데스크 팔찌 반납 및 퇴장 완료',
       description: `총 체류시간: ${consent && consent.stay_duration_minutes ? consent.stay_duration_minutes : 150}분 | 여정 완료`,
       icon: 'log-out',
       badge: '퇴장완료',
@@ -1284,7 +1284,7 @@
       product_name: '종합이용권 (짚코스터 포함)',
       product_category: 'ticket',
       quantity: 2,
-      list_price: 21000,
+      list_price: 24000,
       discount_amount: 0,
       paid_amount: 42000,
       payment_method: 'card',

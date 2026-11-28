@@ -6,14 +6,12 @@
   <meta name="theme-color" content="#020617">
   <title>리틀포레스트 봉플레이 - 모바일 안전이용동의서</title>
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind CSS -->
+  <script src="/assets/vendor/tailwind-3.4.17.js"></script>
   <!-- Lucide Icons -->
-  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
-  <!-- QRCode.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <!-- Pretendard (한글 웹폰트) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+  <script src="/assets/vendor/lucide-0.468.0.js"></script>
+  
+  
 
   <script>
     tailwind.config = {
@@ -65,6 +63,14 @@
     }
     .field::placeholder { color: #64748b; }
     .field:focus { border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .18); }
+    /* 입장 어른 수 선택 (CLAUDE-014) */
+    .adult-btn {
+      padding: .7rem 0; border-radius: 1rem; border: 2px solid #334155; background: #020617;
+      color: #e2e8f0; font-weight: 900; font-size: .95rem; transition: all .15s;
+    }
+    .adult-btn[aria-checked="true"] { border-color: #22c55e; background: #14532d; color: #fff; box-shadow: 0 0 0 3px rgba(34,197,94,.25); }
+    .needs-attention { border-color: #f43f5e !important; animation: bp-shake .35s ease-in-out 2; }
+    @keyframes bp-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
     .step-no {
       width: 1.6rem; height: 1.6rem; border-radius: 999px;
       display: inline-flex; align-items: center; justify-content: center;
@@ -79,25 +85,30 @@
     // [보안 핵심] 순수 손님 모바일 화면: 타 고객 개인정보 PULL 및 Realtime 다운로드 원천 차단
     window.BONGPLAY_GUEST_MODE = true;
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/vendor/supabase-2.49.1.js"></script>
   <script src="../assets/bongplay-site.js"></script>
-  <script src="../assets/config.js"></script>
+  <script src="/assets/bongplay-season-plan.js"></script>
+<script src="../assets/config.js"></script>
+<script src="/assets/bongplay-finance.js"></script>
   <script src="../assets/bongplay-sync.js"></script>
   <script src="../assets/bongplay-id.js"></script>
-</head>
+  <script src="../assets/bongplay-queue.js"></script>
+<link rel="stylesheet" href="../assets/bongplay-consent-wizard.css"><style>#familyRecall,#repeatFamilyBox,#familyDialog,#btnVoucherSurvey,#personalCaptureHint,#btnToggleDeviceMode{display:none!important}</style></head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased">
 
   <!-- ================================================================= -->
-  <!-- TOP HEADER (순수 고객용 — 직원용 동기화 배지는 노출하지 않음)          -->
+  <!-- TOP HEADER (순수 고객용 — 개인 휴대전화 / 공용 태블릿 모드 전환 지원) -->
   <!-- ================================================================= -->
   <header class="bg-slate-950/90 border-b border-slate-800/80 sticky top-0 z-40 backdrop-blur-md px-4 py-3" style="padding-top: max(0.75rem, env(safe-area-inset-top));">
-    <div class="max-w-xl mx-auto flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center shadow-md shadow-brand-600/30 shrink-0">
-        <i data-lucide="trees" class="w-5 h-5 text-white"></i>
-      </div>
-      <div class="min-w-0">
-        <h1 class="text-[15px] font-black tracking-tight text-white truncate" data-site="facility.name">리틀포레스트 봉플레이</h1>
-        <p class="text-xs text-slate-400">모바일 안전이용 서약</p>
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center shadow-md shadow-brand-600/30 shrink-0">
+          <i data-lucide="trees" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-[15px] font-black tracking-tight text-white truncate" data-site="facility.name">리틀포레스트 봉플레이</h1>
+          <p id="headerModeSubText" class="text-xs text-slate-400">안전이용 서약 · 대기번호 접수</p>
+        </div>
       </div>
     </div>
   </header>
@@ -120,8 +131,8 @@
           입장 전<br><span class="text-brand-400">보호자 안전서약</span>을 해주세요
         </h2>
         <p class="mt-2 text-sm leading-relaxed text-slate-300">
-          서약을 마치면 <b class="text-white">입장 QR</b>이 바로 나옵니다.<br>
-          매표소에 보여주시면 빠르게 발권해 드려요.
+          서약을 마치면 <b class="text-white">대기번호</b>가 바로 발급됩니다.<br>
+          호출되면 매표 창구에서 <b class="text-brand-300">휴대전화 뒤 4자리</b>를 눌러 발권·입장하세요.
         </p>
       </section>
 
@@ -136,16 +147,19 @@
           </div>
 
           <div class="space-y-3">
-            <div>
-              <label for="guardianName" class="block text-sm font-bold text-slate-300 mb-1.5">성명 <span class="text-rose-400">*</span></label>
-              <input type="text" id="guardianName" required placeholder="홍길동" autocomplete="name" class="field">
-            </div>
+            
             <div>
               <label for="guardianPhone" class="block text-sm font-bold text-slate-300 mb-1.5">휴대전화 <span class="text-rose-400">*</span></label>
-              <input type="tel" id="guardianPhone" required placeholder="010-0000-0000" maxlength="13" inputmode="numeric" autocomplete="tel"
+              <input readonly type="tel" id="guardianPhone" required placeholder="010-0000-0000" maxlength="13" inputmode="none" autocomplete="tel"
                 oninput="autoHyphenPhone(this)" class="field font-mono tracking-wide">
             </div>
             <!-- 재방문 고객 자녀 정보 자동불러오기 편의 배너 (QR 발급 프로세스 내 제공) -->
+            <div class="space-y-2 text-sm" id="familyRecall">
+              <label><input id="familyRemember" type="checkbox"> 다음 방문을 위해 내 휴대전화에 가족 정보 저장</label>
+              <p>개인 기기에서만 선택해 주세요. 보호자 이름·거주지와 자녀 정보를 암호화해 90일 동안 다시 사용할 수 있어요.</p>
+              <dialog id="familyDialog" class="rounded-2xl p-5"><strong>이전 방문 정보를 불러올까요?</strong><p>보호자와 자녀 정보를 입력한 뒤 오늘 기준으로 수정할 수 있어요.</p><button type="button" onclick="chooseFamily(true)">불러오기</button>　<button type="button" onclick="chooseFamily(false)">직접 입력</button></dialog>
+              <button type="button" onclick="forgetFamily()" class="underline">저장 정보 삭제</button>
+              <p id="familyMessage" role="status"></p></div>
             <div id="repeatFamilyBox" class="hidden"></div>
           </div>
 
@@ -156,7 +170,7 @@
                 <input type="radio" name="residenceType" value="봉화군민" class="check mt-0.5">
                 <span>
                   <span class="block text-sm font-bold text-white">봉화군민</span>
-                  <span class="block text-xs text-slate-400 mt-0.5">30% 할인 (신분증)</span>
+                  <span class="block text-xs text-slate-400 mt-0.5">20% 할인 (신분증)</span>
                 </span>
               </label>
               <label class="cursor-pointer rounded-2xl border border-slate-700 bg-slate-950 p-3 flex items-start gap-2.5 transition has-[:checked]:border-brand-500 has-[:checked]:bg-brand-950/60">
@@ -188,9 +202,27 @@
         <section class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
           <div class="flex items-center gap-2.5">
             <span class="step-no">2</span>
-            <h3 class="text-base font-black text-white">함께 온 아이</h3>
+            <h3 class="text-base font-black text-white">오늘 입장하는 인원</h3>
           </div>
 
+          <!-- 입장 어른 수 (CLAUDE-014): 기본값 없음 — 직접 골라야 제출할 수 있다 -->
+          <div id="adultCountBox" class="rounded-2xl border-2 border-dashed border-brand-700/70 bg-slate-950 p-3.5 space-y-2.5 scroll-mt-24">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-black text-white">함께 입장하는 어른(보호자) <span class="text-rose-400">*</span></span>
+              <span class="text-[11px] text-slate-400 shrink-0">서명은 대표 한 분만</span>
+            </div>
+            <div class="grid grid-cols-6 gap-1.5" role="radiogroup" aria-label="함께 입장하는 어른 수">
+              <button type="button" class="adult-btn" data-adult="1" role="radio" aria-checked="false" onclick="setAdultCount(1)">1명</button>
+              <button type="button" class="adult-btn" data-adult="2" role="radio" aria-checked="false" onclick="setAdultCount(2)">2명</button>
+              <button type="button" class="adult-btn" data-adult="3" role="radio" aria-checked="false" onclick="setAdultCount(3)">3명</button>
+              <button type="button" class="adult-btn" data-adult="4" role="radio" aria-checked="false" onclick="setAdultCount(4)">4명</button>
+              <button type="button" class="adult-btn" data-adult="5" role="radio" aria-checked="false" onclick="setAdultCount(5)">5명</button>
+              <button type="button" class="adult-btn" data-adult="6" role="radio" aria-checked="false" onclick="setAdultCount(6)">6명</button>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">엄마·아빠 두 분이 함께 들어오시면 <b class="text-brand-300">2명</b>을 눌러 주세요. 매표소에서 이 인원으로 발권됩니다.</p>
+          </div>
+
+          <p class="text-sm font-black text-white pt-1">함께 온 아이 <span class="text-rose-400">*</span></p>
           <div class="flex gap-2 rounded-2xl bg-amber-500/10 border border-amber-500/30 p-3 text-xs leading-relaxed text-amber-100">
             <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
             <span>짚코스터는 <b>키 100cm 이상 · 몸무게 85kg 이하</b>만 탈 수 있어요. 안전을 위해 정확히 적어주세요.</span>
@@ -203,7 +235,23 @@
             <i data-lucide="plus" class="w-4 h-4"></i>
             아이 추가
           </button>
+
+          <!-- 입장 인원 요약 (실시간) -->
+          <div id="partySummary" class="rounded-2xl bg-slate-950 border border-slate-700 px-3.5 py-3 text-sm font-black text-slate-400" aria-live="polite">어른 수를 선택해 주세요</div>
         </section>
+
+        <!-- 입장 인원 최종 확인 시트 (CLAUDE-014): 확인해야만 제출된다 -->
+        <div id="partyConfirmSheet" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-3" role="dialog" aria-modal="true" aria-labelledby="partyConfirmTitle">
+          <div class="w-full max-w-md bg-slate-900 border border-brand-700 rounded-3xl p-5 space-y-4 shadow-2xl">
+            <h3 id="partyConfirmTitle" class="text-lg font-black text-white">입장 인원이 맞나요?</h3>
+            <div id="partyConfirmBody" class="rounded-2xl bg-slate-950 border border-slate-800 p-4 text-center"></div>
+            <p class="text-xs text-slate-400 leading-relaxed">매표소에서 이 인원으로 이용권이 발권됩니다. 인원이 다르면 매표소에서 다시 확인하느라 입장이 늦어질 수 있어요.</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="closePartyConfirm()" class="py-3.5 rounded-2xl bg-slate-800 text-slate-100 font-bold">인원 수정</button>
+              <button type="button" id="partyConfirmOk" onclick="confirmPartyAndSubmit()" class="py-3.5 rounded-2xl bg-brand-600 text-white font-black">맞아요, 제출</button>
+            </div>
+          </div>
+        </div>
 
         <!-- STEP 3: TERMS -->
         <section class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-3">
@@ -265,12 +313,12 @@
         <!-- SUBMIT BUTTON -->
         <button type="submit" id="btnSubmitConsent" class="w-full py-4 bg-brand-600 active:bg-brand-700 active:scale-[0.99] text-white font-black text-base rounded-2xl shadow-lg shadow-brand-600/30 transition flex items-center justify-center gap-2 disabled:opacity-60">
           <i data-lucide="shield-check" class="w-5 h-5"></i>
-          <span>서약 완료하고 입장 QR 받기</span>
+          <span id="btnSubmitConsentLabel">서약 완료하고 대기번호 받기</span>
         </button>
       </form>
     </div>
 
-    <!-- ── 2. VOUCHER VIEW (서약 완료 시 노출) ── -->
+    <!-- ── 2. VOUCHER / QUEUE COMPLETION VIEW (서약 완료 시 노출 — 입장 바우처 QR 제거, 대기번호 중심) ── -->
     <div id="voucherSection" class="hidden w-full space-y-4 text-center animate-fadeIn">
 
       <div class="bg-gradient-to-b from-brand-950 to-slate-900 border border-brand-600/50 rounded-3xl p-6 space-y-5">
@@ -278,36 +326,85 @@
           <div class="w-14 h-14 rounded-full bg-brand-500/20 text-brand-400 mx-auto flex items-center justify-center">
             <i data-lucide="check" class="w-8 h-8"></i>
           </div>
-          <h3 class="text-xl font-black text-white mt-3">서약이 완료되었습니다</h3>
-          <p class="text-sm text-slate-300 mt-1">매표소에서 이 화면을 보여주세요.</p>
+          <h3 id="voucherTitleText" class="text-xl font-black text-white mt-3">서약 및 대기접수가 완료되었습니다</h3>
+          <p id="voucherSubTitleText" class="text-sm text-slate-300 mt-1">호출되면 매표 창구 화면에 휴대전화 뒤 4자리를 눌러주세요.</p>
         </div>
 
-        <!-- Big QR Code Container -->
-        <div class="bg-white p-4 rounded-3xl inline-block mx-auto">
-          <div id="voucherQrCode" class="w-56 h-56 flex items-center justify-center"></div>
+        <!-- Real-time Queue Number & Waiting Status (초대형 표시) -->
+        <div id="voucherQueueBox" class="rounded-3xl border-2 border-brand-500/70 bg-brand-950/90 p-6 space-y-3 text-center shadow-xl shadow-brand-950/60">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-brand-300 flex items-center gap-1.5">
+              <i data-lucide="ticket" class="w-4 h-4 text-brand-400"></i>
+              매표소 발권 대기번호
+            </span>
+            <span id="voucherQueueStatusBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-brand-900 text-brand-200 border border-brand-700">대기 중</span>
+          </div>
+
+          <div class="py-3">
+            <h4 id="voucherQueueNumberText" class="text-6xl sm:text-7xl font-black text-white tracking-tight">#---</h4>
+            <p id="voucherQueueSubText" class="text-xs text-slate-300 mt-2">
+              내 앞선 대기: <b id="voucherAheadCountText" class="text-brand-300">- 팀</b> · 예상 대기시간: <b id="voucherWaitTimeText" class="text-amber-300">집계 중</b>
+            </p>
+          </div>
+
+          <div id="voucherQueueOfflineAlert" class="hidden text-xs text-amber-300 bg-amber-950/70 p-2.5 rounded-xl border border-amber-800 text-left leading-snug space-y-2">
+            <div>
+              ⚠️ <b>네트워크 연결 대기 중 (오프라인)</b><br>서버 연결 확인 후 공식 대기번호가 발급됩니다.
+            </div>
+            <button type="button" id="btnRetryQueueEnqueue" onclick="retryQueueEnqueue()" class="w-full py-2 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-lg text-xs flex items-center justify-center gap-1 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>대기번호 발급 재시도</span>
+            </button>
+          </div>
         </div>
 
-        <!-- Pass Code Display -->
-        <div>
-          <span class="text-xs text-slate-400 font-bold block">서약 번호</span>
-          <span id="voucherCodeText" class="text-2xl font-black font-mono text-brand-400 tracking-wider">BP-XXXXXX</span>
+        <a id="btnOpenQueueStatusPage" class="hidden w-full min-h-[60px] px-4 py-3.5 bg-brand-600 hover:bg-brand-500 text-white text-base font-black rounded-2xl flex items-center justify-center gap-2">
+          <i data-lucide="bell" class="w-5 h-5"></i> 실시간 대기 순서 및 호출 창구 보기 →
+        </a>
+
+        <!-- 매표·입장·반납 동선 안내 (QR 없이 뒷번호 4자리로 진행) -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-950/80 p-4 text-left space-y-2">
+          <div class="text-xs font-black text-brand-300 flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            매표 및 입장 안내
+          </div>
+          <ol class="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+            <li>전광판 또는 화면에서 <b class="text-white">대기번호와 창구</b>가 호출되면 매표 창구로 이동해 주세요.</li>
+            <li>창구 고객 화면에 <b class="text-brand-300">접수할 때 입력한 휴대전화 뒤 4자리</b>를 눌러주세요.</li>
+            <li>결제·팔찌 발권과 동시에 <b class="text-white">바로 입장 완료</b>됩니다. 퇴장 시 데스크에 팔찌를 반납해 주세요.</li>
+          </ol>
         </div>
 
-        <!-- Summary Info -->
-        <div class="grid grid-cols-2 gap-2 text-left">
+        <!-- Summary Info & Pass Code -->
+        <div class="grid grid-cols-3 gap-2 text-left">
           <div class="bg-slate-950/70 rounded-2xl border border-slate-800 p-3">
-            <span class="text-slate-500 text-xs block">보호자</span>
-            <span id="voucherGuardianText" class="font-bold text-white">-</span>
+            <span class="text-slate-500 text-[11px] block">보호자</span>
+            <span id="voucherGuardianText" class="font-bold text-sm text-white">-</span>
           </div>
           <div class="bg-slate-950/70 rounded-2xl border border-slate-800 p-3">
-            <span class="text-slate-500 text-xs block">인원</span>
-            <span id="voucherPeopleCountText" class="font-bold text-brand-300">-</span>
+            <span class="text-slate-500 text-[11px] block">인원</span>
+            <span id="voucherPeopleCountText" class="font-bold text-sm text-brand-300">-</span>
+          </div>
+          <div class="bg-slate-950/70 rounded-2xl border border-slate-800 p-3">
+            <span class="text-slate-500 text-[11px] block">접수번호</span>
+            <span id="voucherCodeText" class="font-bold text-xs font-mono text-slate-300">BP-XXXXXX</span>
           </div>
         </div>
 
-        <p class="flex items-center justify-center gap-1.5 text-xs text-slate-400">
+        <!-- 공용 태블릿 전용 안내 박스 -->
+        <div id="tabletVoucherNotice" class="hidden rounded-2xl border border-cyan-500/50 bg-cyan-950/70 p-4 text-left space-y-2">
+          <div class="text-sm font-black text-cyan-200 flex items-center justify-between">
+            <span>🖥️ 현장 공용 태블릿 안내</span>
+            <span id="tabletAutoResetCountdown" class="text-xs font-mono text-cyan-300"></span>
+          </div>
+          <p class="text-xs text-cyan-100 leading-relaxed">
+            위 <b>대기번호</b>를 꼭 기억하신 뒤, 다음 고객을 위해 아래 <b>[다음 고객 접수 시작하기]</b> 버튼을 눌러 화면을 비워주세요.
+          </p>
+        </div>
+
+        <p id="personalCaptureHint" class="flex items-center justify-center gap-1.5 text-xs text-slate-400">
           <i data-lucide="camera" class="w-3.5 h-3.5"></i>
-          화면을 캡처해 두시면 편해요
+          대기번호 화면을 캡처해 두시면 편해요
         </p>
       </div>
 
@@ -316,9 +413,9 @@
         <span id="btnVoucherSurveyLabel">다 놀고 나가실 때 만족도 남기기</span>
       </button>
 
-      <button type="button" onclick="resetForNewGuest()" class="w-full py-3.5 bg-slate-800 active:bg-slate-700 text-slate-200 font-bold text-sm rounded-2xl transition flex items-center justify-center gap-1.5">
-        <i data-lucide="user-plus" class="w-4 h-4"></i>
-        다른 일행 서약하기
+      <button type="button" id="btnResetForNewGuest" onclick="resetForNewGuest()" class="w-full py-4 bg-slate-800 hover:bg-slate-700 active:bg-slate-700 text-white font-black text-base rounded-2xl transition flex items-center justify-center gap-2 border border-slate-700">
+        <i data-lucide="user-plus" class="w-5 h-5"></i>
+        <span id="btnResetForNewGuestLabel">다음 고객 접수 시작하기 (화면 초기화)</span>
       </button>
     </div>
 
@@ -375,28 +472,190 @@
   </main>
 
   <!-- ================================================================= -->
-  <!-- SCRIPT: CANVAS, FORM VALIDATION, NO PULL ALL                      -->
+  <!-- SCRIPT: CANVAS, FORM VALIDATION, DEVICE MODE (PERSONAL vs TABLET) -->
   <!-- ================================================================= -->
   <script>
     let sigCanvas, sigCtx, isDrawing = false, hasSignature = false;
     let currentVoucherCode = null;
     let selectedSurveyScore = 5;
+    let deviceMode = 'tablet'; // 'personal' | 'tablet'
+    let tabletResetTimer = null;
+    let tabletCountdownInterval = null;
+    let hasBeenResetForNewGuest = false;
+    const DEVICE_MODE_KEY = 'bongplay_consent_device_mode';
+
+    function detectInitialDeviceMode() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const modeParam = (params.get('mode') || '').toLowerCase();
+        if (modeParam === 'tablet' || modeParam === 'kiosk' || params.get('kiosk') === '1' || params.get('tablet') === '1') {
+          localStorage.setItem(DEVICE_MODE_KEY, 'tablet');
+          return 'tablet';
+        }
+        if (modeParam === 'personal' || modeParam === 'mobile' || modeParam === 'phone') {
+          localStorage.setItem(DEVICE_MODE_KEY, 'personal');
+          return 'personal';
+        }
+        const saved = localStorage.getItem(DEVICE_MODE_KEY);
+        if (saved === 'tablet') return 'tablet';
+      } catch (e) {}
+      return 'personal';
+    }
+
+    function isTabletMode() {
+      return deviceMode === 'tablet';
+    }
+
+    function purgeAllGuestStorageForTablet() {
+      try {
+        localStorage.removeItem('bongplay_personal_family_v2');
+        localStorage.removeItem('bongplay_personal_family_v2_key');
+        localStorage.removeItem('bongplay_private_family_v1');
+        localStorage.removeItem('bongplay_my_voucher');
+        localStorage.removeItem('bongplay_active_consent_draft');
+        localStorage.removeItem('bongplay_my_queue_id');
+        localStorage.removeItem('bongplay_my_queue_token');
+      } catch (e) {}
+    }
+
+    function clearTabletAutoResetTimer() {
+      if (tabletResetTimer) { clearTimeout(tabletResetTimer); tabletResetTimer = null; }
+      if (tabletCountdownInterval) { clearInterval(tabletCountdownInterval); tabletCountdownInterval = null; }
+      const cdEl = document.getElementById('tabletAutoResetCountdown');
+      if (cdEl) cdEl.textContent = '';
+    }
+
+    function startTabletAutoResetTimer(seconds = 60) {
+      clearTabletAutoResetTimer();
+      if (!isTabletMode()) return;
+      let remain = seconds;
+      const cdEl = document.getElementById('tabletAutoResetCountdown');
+      if (cdEl) cdEl.textContent = `${remain}초 후 자동 초기화`;
+      tabletCountdownInterval = setInterval(() => {
+        remain -= 1;
+        if (cdEl && remain > 0) cdEl.textContent = `${remain}초 후 자동 초기화`;
+      }, 1000);
+      tabletResetTimer = setTimeout(() => {
+        resetForNewGuest({ reason: 'tablet_timeout' });
+      }, seconds * 1000);
+    }
+
+    function applyDeviceModeUI() {
+      const isTab = isTabletMode();
+      const dot = document.getElementById('deviceModeBadgeDot');
+      const txt = document.getElementById('deviceModeBadgeText');
+      const subTxt = document.getElementById('headerModeSubText');
+      const tabBanner = document.getElementById('tabletModeBanner');
+      const familyRecall = document.getElementById('familyRecall');
+      const repeatBox = document.getElementById('repeatFamilyBox');
+      const familyDialog = document.getElementById('familyDialog');
+      const nameInput = document.getElementById('guardianName');
+      const phoneInput = document.getElementById('guardianPhone');
+      const tabVoucherNotice = document.getElementById('tabletVoucherNotice');
+      const personalCaptureHint = document.getElementById('personalCaptureHint');
+      const btnSurvey = document.getElementById('btnVoucherSurvey');
+      const btnResetLabel = document.getElementById('btnResetForNewGuestLabel');
+      const btnReset = document.getElementById('btnResetForNewGuest');
+
+      if (dot) dot.className = isTab ? 'w-2 h-2 rounded-full bg-cyan-400' : 'w-2 h-2 rounded-full bg-brand-400';
+      if (txt) txt.textContent = isTab ? '공용 태블릿 모드' : '개인 휴대전화';
+      if (subTxt) subTxt.textContent = '안전이용 서약 · 대기번호 접수';
+      if (tabBanner) tabBanner.classList.toggle('hidden', !isTab);
+
+      if (isTab) {
+        if (familyDialog && familyDialog.open) familyDialog.close();
+        if (familyRecall) familyRecall.classList.add('hidden');
+        if (repeatBox) { repeatBox.classList.add('hidden'); repeatBox.innerHTML = ''; }
+        const remCb = document.getElementById('familyRemember');
+        if (remCb) remCb.checked = false;
+        if (nameInput) nameInput.setAttribute('autocomplete', 'off');
+        if (phoneInput) phoneInput.setAttribute('autocomplete', 'off');
+        if (tabVoucherNotice) tabVoucherNotice.classList.remove('hidden');
+        if (personalCaptureHint) personalCaptureHint.classList.add('hidden');
+        if (btnSurvey) btnSurvey.classList.add('hidden');
+        if (btnResetLabel) btnResetLabel.textContent = '다음 고객 접수 시작하기 (이전 고객 정보 완전 삭제)';
+        if (btnReset) btnReset.className = 'w-full py-4 bg-cyan-600 hover:bg-cyan-500 active:bg-cyan-700 text-white font-black text-base rounded-2xl transition flex items-center justify-center gap-2 shadow-lg shadow-cyan-600/30';
+        purgeAllGuestStorageForTablet();
+      } else {
+        if (familyRecall) familyRecall.classList.remove('hidden');
+        if (nameInput) nameInput.setAttribute('autocomplete', 'name');
+        if (phoneInput) phoneInput.setAttribute('autocomplete', 'tel');
+        if (tabVoucherNotice) tabVoucherNotice.classList.add('hidden');
+        if (personalCaptureHint) personalCaptureHint.classList.remove('hidden');
+        if (btnSurvey) btnSurvey.classList.remove('hidden');
+        if (btnResetLabel) btnResetLabel.textContent = '다른 일행 서약하기';
+        if (btnReset) btnReset.className = 'w-full py-3.5 bg-slate-800 active:bg-slate-700 text-slate-200 font-bold text-sm rounded-2xl transition flex items-center justify-center gap-1.5';
+        clearTabletAutoResetTimer();
+      }
+    }
+
+    function setDeviceMode(mode, opts = {}) {
+      deviceMode = mode === 'tablet' ? 'tablet' : 'personal';
+      try {
+        localStorage.setItem(DEVICE_MODE_KEY, deviceMode);
+        const url = new URL(window.location.href);
+        if (deviceMode === 'tablet') url.searchParams.set('mode', 'tablet');
+        else url.searchParams.delete('mode');
+        window.history.replaceState({ bongplayClean: true, mode: deviceMode, ts: Date.now() }, '', url.pathname + url.search);
+      } catch (e) {}
+      if (deviceMode === 'tablet' && !opts.skipReset) {
+        resetForNewGuest({ fromModeSwitch: true });
+      }
+      applyDeviceModeUI();
+    }
+
+    function toggleDeviceMode() {
+      setDeviceMode(deviceMode === 'tablet' ? 'personal' : 'tablet');
+    }
 
     document.addEventListener('DOMContentLoaded', function () {
+      deviceMode = detectInitialDeviceMode();
       addChildRow();
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
       initSignatureCanvas();
+      applyDeviceModeUI();
+      // 아이 이름을 입력·삭제할 때 입장 인원 요약을 바로 갱신
+      document.getElementById('childrenContainer').addEventListener('input', renderPartySummary);
 
-      // 오늘 이 폰에서 이미 서약했다면 바우처(QR·설문 버튼) 화면을 다시 보여준다
-      const mine = loadMyVoucher();
-      if (mine) showVoucher(mine);
+      // 브라우저 뒤로 가기(popstate) 및 BFCache 복원(pageshow) 시 타 가족 정보 노출 원천 차단
+      try {
+        window.history.replaceState({ bongplayClean: true, mode: deviceMode, ts: Date.now() }, '', window.location.pathname + window.location.search);
+      } catch (e) {}
 
-      // 퇴장 게이트 QR 등으로 들어온 설문 (?survey=BP-xxx or ?pass=BP-xxx)
+      window.addEventListener('popstate', function () {
+        if (isTabletMode() || hasBeenResetForNewGuest) {
+          resetForNewGuest({ fromHistory: true });
+        }
+      });
+
+      window.addEventListener('pageshow', function (ev) {
+        if (isTabletMode() || (ev && ev.persisted && hasBeenResetForNewGuest)) {
+          resetForNewGuest({ fromHistory: true });
+        }
+      });
+
+      // 개인 휴대전화 모드에서만 당일 본인 바우처/대기번호 화면 자동 복원 (공용 태블릿은 자동 복원 금지)
+      if (!isTabletMode()) {
+        const mine = loadMyVoucher();
+        if (mine) {
+          showVoucher(mine);
+          if (mine.queueOffline || (!mine.queueNumber && !mine.queueId)) {
+            if (!mine.consentConfirmed) {
+              startConsentConfirmationWatcher(mine);
+            } else {
+              startAutoEnqueueWithRetry(mine, false);
+            }
+          }
+        }
+      } else {
+        resetForNewGuest({ fromInit: true });
+      }
+
+      // 퇴장 설문 QR 등으로 들어온 설문 (?survey=BP-xxx or ?pass=BP-xxx)
       try {
         const params = new URLSearchParams(window.location.search);
         const pass = params.get('survey') || params.get('pass');
         if (pass) {
-          // 예전에 인쇄·배포된 설문 링크(?survey=)는 새 후기 설문 페이지로 넘긴다
           openFullSurveyPage(pass);
           return;
         }
@@ -412,6 +671,82 @@
       document.getElementById('agreeAllToggle').checked = all;
     }
 
+    // 1-1. 입장 인원 (CLAUDE-014) — 어른 수는 기본값 없이 고객이 직접 고른다
+    let selectedAdultCount = null;
+    let partyConfirmed = false;
+
+    function filledChildCount() {
+      return Array.from(document.querySelectorAll('#childrenContainer input[name="childBirth[]"]')).filter(i => i.value.trim()).length;
+    }
+
+    function setAdultCount(n) {
+      selectedAdultCount = n;
+      partyConfirmed = false;
+      document.querySelectorAll('#adultCountBox .adult-btn').forEach(b => {
+        b.setAttribute('aria-checked', Number(b.dataset.adult) === n ? 'true' : 'false');
+      });
+      const box = document.getElementById('adultCountBox');
+      if (box) {
+        box.classList.remove('needs-attention', 'border-dashed', 'border-brand-700/70');
+        box.classList.toggle('border-brand-500', !!n);
+      }
+      renderPartySummary();
+    }
+
+    function resetAdultCount() {
+      selectedAdultCount = null;
+      partyConfirmed = false;
+      document.querySelectorAll('#adultCountBox .adult-btn').forEach(b => b.setAttribute('aria-checked', 'false'));
+      const box = document.getElementById('adultCountBox');
+      if (box) {
+        box.classList.remove('needs-attention', 'border-brand-500');
+        box.classList.add('border-dashed', 'border-brand-700/70');
+      }
+      renderPartySummary();
+    }
+
+    function renderPartySummary() {
+      partyConfirmed = false;
+      const el = document.getElementById('partySummary');
+      if (!el) return;
+      const kids = filledChildCount();
+      if (!selectedAdultCount) {
+        el.textContent = `어른 수를 선택해 주세요 · 아이 ${kids}명`;
+        el.className = 'rounded-2xl bg-slate-950 border border-slate-700 px-3.5 py-3 text-sm font-black text-slate-400';
+        return;
+      }
+      el.textContent = `오늘 입장: 총 ${selectedAdultCount + kids}명 (어른 ${selectedAdultCount} · 아이 ${kids})`;
+      el.className = 'rounded-2xl bg-brand-950/70 border border-brand-700 px-3.5 py-3 text-sm font-black text-brand-200';
+    }
+
+    function openPartyConfirm() {
+      const kids = filledChildCount();
+      const adults = selectedAdultCount || 1;
+      document.getElementById('partyConfirmBody').innerHTML = `
+        <div class="text-4xl font-black text-white">총 ${adults + kids}명</div>
+        <div class="mt-2 flex items-center justify-center gap-2 text-base font-black">
+          <span class="px-3 py-1 rounded-xl bg-slate-800 text-slate-100">어른 ${adults}명</span>
+          <span class="px-3 py-1 rounded-xl bg-brand-900 text-brand-100">아이 ${kids}명</span>
+        </div>`;
+      document.getElementById('partyConfirmSheet').classList.remove('hidden');
+      setTimeout(() => { const ok = document.getElementById('partyConfirmOk'); if (ok) ok.focus(); }, 50);
+    }
+
+    function closePartyConfirm() {
+      document.getElementById('partyConfirmSheet').classList.add('hidden');
+      const box = document.getElementById('adultCountBox');
+      if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function confirmPartyAndSubmit() {
+      if (document.getElementById('partyConfirmSheet').classList.contains('hidden')) return;   // 시트가 열려 있을 때만
+      partyConfirmed = true;
+      document.getElementById('partyConfirmSheet').classList.add('hidden');
+      const form = document.getElementById('consentForm');
+      if (form.requestSubmit) form.requestSubmit();
+      else handleConsentSubmit({ preventDefault() {} });
+    }
+
     // 2. Add / Remove Child
     function renumberChildren() {
       document.querySelectorAll('#childrenContainer .child-row').forEach((row, i) => {
@@ -419,6 +754,7 @@
         const del = row.querySelector('[data-child-del]');
         if (del) del.style.visibility = i === 0 ? 'hidden' : 'visible';
       });
+      renderPartySummary();
     }
 
     function removeChildRow(btn) {
@@ -444,22 +780,21 @@
           </span>
           <button type="button" data-child-del onclick="removeChildRow(this)" class="text-sm font-bold text-rose-400 px-2 py-1 rounded-lg active:bg-rose-500/10">삭제</button>
         </div>
-        <input type="text" name="childName[]" required placeholder="이름" autocomplete="off" class="field">
-        <input type="text" name="childBirth[]" placeholder="생년월일 8자리 (예: 20180501)" maxlength="8" inputmode="numeric" autocomplete="off" class="field font-mono">
+        <input readonly type="text" name="childBirth[]" placeholder="생년월일 8자리 (예: 20180501)" maxlength="8" inputmode="none" autocomplete="off" class="field font-mono">
         <div class="grid grid-cols-2 gap-2">
           <div class="relative">
-            <input type="number" name="childHeight[]" placeholder="키" min="50" max="200" inputmode="decimal" class="field font-mono pr-12">
+            <input readonly type="number" name="childHeight[]" placeholder="키" min="50" max="200" inputmode="none" class="field font-mono pr-12">
             <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-500 font-bold">cm</span>
           </div>
           <div class="relative">
-            <input type="number" name="childWeight[]" placeholder="몸무게" min="10" max="150" inputmode="decimal" class="field font-mono pr-12">
+            <input readonly type="number" name="childWeight[]" placeholder="몸무게" min="10" max="150" inputmode="none" class="field font-mono pr-12">
             <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-500 font-bold">kg</span>
           </div>
         </div>
       `;
       container.appendChild(div);
       renumberChildren();
-      if (count > 1) div.querySelector('input[name="childName[]"]').focus();
+      if (count > 1) div.querySelector('input[name="childBirth[]"]').focus();
     }
 
     // 3. Signature Canvas
@@ -564,60 +899,61 @@
     }
 
     let cachedFamily = null;
-    async function checkRepeatFamily(digits) {
-      const box = document.getElementById('repeatFamilyBox');
-      if (!box) return;
-      if (digits.length !== 11) {
-        box.classList.add('hidden');
-        box.innerHTML = '';
-        cachedFamily = null;
-        return;
-      }
-
-      // 1. 해당 기기에서 동일 휴대전화로 서약했던 가구 로컬 캐시 조회
-      let fam = null;
-      try {
-        const raw = localStorage.getItem('bongplay_family_' + digits);
-        if (raw) fam = JSON.parse(raw);
-      } catch (e) {}
-
-      // 3. Supabase RPC 보안 함수 조회 (서버에 이전 방문 이력이 있는 경우)
-      if (!fam && window.BongplaySync && typeof BongplaySync.rpc === 'function') {
-        try {
-          const res = await BongplaySync.rpc('lookup_family_children', { p_phone: digits });
-          if (res && res.ok && res.data) {
-            fam = res.data;
-          }
-        } catch (e) {}
-      }
-
-      if (fam && Array.isArray(fam.children) && fam.children.length > 0) {
-        cachedFamily = fam;
-        const childNames = fam.children.map(c => c.name).filter(Boolean).join(', ');
-        box.className = 'rounded-2xl border border-brand-500/50 bg-brand-950/80 p-3.5 space-y-2 animate-fadeIn';
-        box.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-brand-300 flex items-center gap-1.5">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-400"></i>
-              이전 방문 자녀 기록 발견 (${fam.children.length}명)
-            </span>
-            <span class="text-[11px] text-slate-400">QR 발급 간편 입력</span>
-          </div>
-          <p class="text-xs text-slate-200 leading-snug">
-            등록된 자녀 <b>${escapeHtml(childNames)}</b> 님의 이전 정보를 불러올까요?
-          </p>
-          <button type="button" onclick="applyRecentFamily()" class="w-full py-2.5 bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white text-xs font-black rounded-xl shadow transition flex items-center justify-center gap-1.5">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            자녀 정보 불러오기 (오늘 키·몸무게 확인 필요)
-          </button>
-        `;
-        box.classList.remove('hidden');
-        if (window.lucide) lucide.createIcons();
-      } else {
-        box.classList.add('hidden');
-        box.innerHTML = '';
-        cachedFamily = null;
-      }
+    const familyKey='bongplay_personal_family_v2';
+    const phoneDigits=()=>document.getElementById('guardianPhone').value.replace(/\D/g,'');
+    const familyName=()=>''.normalize('NFC');
+    const message=text=>document.getElementById('familyMessage').textContent=text;
+    const familySignature=()=>JSON.stringify([familyName(),phoneDigits()]);
+    const encodeBytes=bytes=>btoa(Array.from(new Uint8Array(bytes),v=>String.fromCharCode(v)).join(''));
+    const decodeBytes=text=>Uint8Array.from(atob(text),v=>v.charCodeAt(0));
+    async function localFamilyKey(create=false){
+      let value=localStorage.getItem(familyKey+'_key');
+      if(!value && create){value=encodeBytes(crypto.getRandomValues(new Uint8Array(32)));localStorage.setItem(familyKey+'_key',value);}
+      if(!value)return null;
+      return crypto.subtle.importKey('raw',decodeBytes(value),'AES-GCM',false,['encrypt','decrypt']);
+    }
+    let familySequence=0,offeredFamily='';
+    async function checkRepeatFamily(){ return;
+      if (isTabletMode()) return; // 공용 태블릿 모드에서는 가족 정보 자동 복원 비활성화
+      const seq=++familySequence,signature=familySignature();
+      if(offeredFamily===signature)return;
+      offeredFamily='';cachedFamily=null;
+      const dialog=document.getElementById('familyDialog');
+      if(dialog && dialog.open)dialog.close();
+      if(!familyName()||!/^0\d{9,10}$/.test(phoneDigits()))return;
+      try{
+        const rec=JSON.parse(localStorage.getItem(familyKey)||'null');
+        if(!rec)return;
+        if(rec.until<=Date.now()){forgetFamily();return;}
+        const key=await localFamilyKey();if(!key)return;
+        const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:decodeBytes(rec.iv)},key,decodeBytes(rec.data));
+        const item=JSON.parse(new TextDecoder().decode(bytes));
+        if(seq!==familySequence||signature!==familySignature()||item.signature!==signature)return;
+        offeredFamily=signature;cachedFamily=item.profile;if(dialog)dialog.showModal();
+      }catch{ /* 저장 이력이 없어도 서약은 계속 작성할 수 있다. */ }
+    }
+    function chooseFamily(use){
+      const dialog=document.getElementById('familyDialog');
+      if(dialog && dialog.open)dialog.close();
+      if(!isTabletMode() && use && offeredFamily===familySignature() && cachedFamily)applyRecentFamily();
+      cachedFamily=null;
+    }
+    function forgetFamily(){
+      localStorage.removeItem(familyKey);localStorage.removeItem(familyKey+'_key');
+      localStorage.removeItem('bongplay_private_family_v1');
+      offeredFamily='';cachedFamily=null;++familySequence;
+      const rem = document.getElementById('familyRemember');
+      if (rem) rem.checked=false;
+      message('저장 정보를 삭제했어요.');
+    }
+    async function savePersonalFamily(phone,profile){
+      if (isTabletMode()) return; // 공용 태블릿 모드에서는 가족 정보 저장 원천 차단
+      const rem = document.getElementById('familyRemember');
+      if(!rem || !rem.checked)return;
+      const iv=crypto.getRandomValues(new Uint8Array(12)),key=await localFamilyKey(true);
+      const item={signature:JSON.stringify([profile.guardianName.trim().normalize('NFC'),phone]),profile};
+      const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(item)));
+      localStorage.setItem(familyKey,JSON.stringify({iv:encodeBytes(iv),data:encodeBytes(data),until:Date.now()+90*86400000}));
     }
 
     function applyRecentFamily() {
@@ -626,7 +962,7 @@
 
       // 1. 보호자 성명이 비어있으면 자동 입력
       const nameInput = document.getElementById('guardianName');
-      if (fam.guardianName && !nameInput.value.trim()) {
+      if (nameInput && fam.guardianName && !nameInput.value.trim()) {
         nameInput.value = fam.guardianName;
       }
 
@@ -645,7 +981,7 @@
         const rows = container.querySelectorAll('.child-row');
         const lastRow = rows[rows.length - 1];
         if (lastRow) {
-          const nameEl = lastRow.querySelector('input[name="childName[]"]');
+          const nameEl = lastRow.querySelector('input[name="childBirth[]"]');
           const birthEl = lastRow.querySelector('input[name="childBirth[]"]');
           const hEl = lastRow.querySelector('input[name="childHeight[]"]');
           const wEl = lastRow.querySelector('input[name="childWeight[]"]');
@@ -690,14 +1026,22 @@
 
     function validateForm() {
       document.getElementById('formError').classList.add('hidden');
-      const name = document.getElementById('guardianName');
-      if (!name.value.trim()) return showFormError('보호자 성명을 입력해 주세요.', name);
+      
       const phone = document.getElementById('guardianPhone');
       const digits = phone.value.replace(/[^0-9]/g, '');
-      if (digits.length < 10) return showFormError('휴대전화 번호를 정확히 입력해 주세요.', phone);
-      const firstChild = document.querySelector('#childrenContainer input[name="childName[]"]');
-      const anyChild = Array.from(document.querySelectorAll('#childrenContainer input[name="childName[]"]')).some(i => i.value.trim());
-      if (!anyChild) return showFormError('함께 온 아이 이름을 한 명 이상 입력해 주세요.', firstChild);
+      if (!/^01[016789]\d{7,8}$/.test(digits)) return showFormError('휴대전화 번호를 정확히 입력해 주세요.', phone);
+      const firstChild = document.querySelector('#childrenContainer input[name="childBirth[]"]');
+      const anyChild = Array.from(document.querySelectorAll('#childrenContainer input[name="childBirth[]"]')).some(i => i.value.trim());
+      if (!anyChild) return showFormError('함께 온 아이의 생년월일을 입력해 주세요.', firstChild);
+      for (const input of document.querySelectorAll('input[name="childBirth[]"]')) {
+        const v = input.value, y = +v.slice(0,4), m = +v.slice(4,6), d = +v.slice(6,8), date = new Date(y,m-1,d);
+        if (!/^\d{8}$/.test(v) || y < 1900 || date.getFullYear() !== y || date.getMonth() !== m-1 || date.getDate() !== d || date > new Date()) return showFormError('아이 생년월일을 확인해 주세요. 6자리로 입력한 날짜가 올바른지 확인해 주세요.', input);
+      }
+      if (!selectedAdultCount) {
+        const box = document.getElementById('adultCountBox');
+        if (box) { box.classList.remove('needs-attention'); void box.offsetWidth; box.classList.add('needs-attention'); }
+        return showFormError('함께 입장하는 어른 수를 선택해 주세요.', box);
+      }
       for (const id of ['agreeRules', 'agreeGuardian', 'agreePrivacy']) {
         const cb = document.getElementById(id);
         if (!cb.checked) return showFormError('필수 항목에 모두 동의해 주세요.', cb.closest('label'));
@@ -706,16 +1050,38 @@
       return true;
     }
 
-    // 4. Form Submit Handler
+    // 4. Form Submit Handler (벤 지시: 접수 실패 후 동일 접수 ID·멱등키·인자로 안전하게 재시도)
+    let currentConsentDraftId = null;
+    let currentConsentVisitId = null;
+    let currentConsentPassCode = null;
+    let currentConsentIdempotencyKey = null;
+
+    function safeHashPhone(phone) {
+      if (window.BongplayID && typeof BongplayID.generateHouseholdId === 'function') {
+        return BongplayID.generateHouseholdId(phone);
+      }
+      const clean = (phone || '').replace(/[^0-9]/g, '');
+      let hash = 2166136261;
+      for (let i = 0; i < clean.length; i++) {
+        hash ^= clean.charCodeAt(i);
+        hash += (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24);
+      }
+      return 'hh_' + (hash >>> 0).toString(16);
+    }
+
     async function handleConsentSubmit(e) {
       e.preventDefault();
+
       if (!validateForm()) return;
+      // 입장 인원 최종 확인을 거쳐야만 제출 (CLAUDE-014)
+      if (!partyConfirmed) { openPartyConfirm(); return; }
+      partyConfirmed = false;   // 확인은 이번 제출 1회에만 쓴다 (실패 후 재제출 시 다시 확인)
 
       const submitBtn = document.getElementById('btnSubmitConsent');
       submitBtn.disabled = true;
 
       try {
-        const guardianName = document.getElementById('guardianName').value.trim();
+        const guardianName = '';
         const guardianPhone = document.getElementById('guardianPhone').value.trim();
         const residenceType = document.querySelector('input[name="residenceType"]:checked')?.value || '수도권·기타';
         const agreeMarketing = document.getElementById('agreeMarketing').checked;
@@ -724,24 +1090,70 @@
         const chRows = document.querySelectorAll('.child-row');
         const children = [];
         chRows.forEach(row => {
-          const name = row.querySelector('input[name="childName[]"]')?.value.trim();
+          
           const birth = row.querySelector('input[name="childBirth[]"]')?.value.trim() || '';
           const height = row.querySelector('input[name="childHeight[]"]')?.value.trim() || '';
           const weight = row.querySelector('input[name="childWeight[]"]')?.value.trim() || '';
-          if (name) children.push({ name, birth, height, weight });
+          if (birth) children.push({ birth, height, weight });
         });
 
-        // Generate IDs
+        // 입장 인원 (CLAUDE-014) — 서약 기록·대기열·바우처가 모두 같은 값을 쓴다
+        const adultCount = selectedAdultCount || 1;
+        const partyTotal = adultCount + children.length;
+
+        // Generate IDs (재시도 및 새로고침 시 동일 접수 ID 및 멱등키 보장)
         const now = new Date();
         const dateStr = BongplaySync.toLocalDateStr(now);
-        const visitId = BongplayID ? BongplayID.generateVisitId(now) : ('vst_' + Date.now());
-        const householdId = BongplayID ? BongplayID.generateHouseholdId(guardianPhone) : ('hh_' + guardianPhone.replace(/[^0-9]/g, ''));
-        const passSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
-        const passCode = `BP-${dateStr.replace(/-/g, '').slice(2)}-${passSuffix}`;
+
+        let activeDraft = null;
+        try {
+          const rawDraft = localStorage.getItem('bongplay_active_consent_draft');
+          if (rawDraft) {
+            const parsed = JSON.parse(rawDraft);
+            if (parsed && parsed.created_date === dateStr) activeDraft = parsed;
+          }
+        } catch (e) {}
+
+        if (activeDraft) {
+          currentConsentDraftId = activeDraft.id;
+          currentConsentVisitId = activeDraft.visit_id;
+          currentConsentPassCode = activeDraft.pass_code;
+          currentConsentIdempotencyKey = activeDraft.idempotency_key;
+        } else if (!currentConsentDraftId) {
+          currentConsentDraftId = 'cst_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+          currentConsentVisitId = BongplayID ? BongplayID.generateVisitId(now) : ('vst_' + dateStr.replace(/-/g, '') + '_' + Math.random().toString(36).slice(2, 7));
+          const passSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
+          currentConsentPassCode = `BP-${dateStr.replace(/-/g, '').slice(2)}-${passSuffix}`;
+          currentConsentIdempotencyKey = (window.BongplayQueue && BongplayQueue.generateIdempotencyKey)
+            ? BongplayQueue.generateIdempotencyKey(dateStr, currentConsentDraftId, guardianPhone)
+            : (dateStr + '_' + currentConsentDraftId + '_' + guardianPhone.replace(/[^0-9]/g, '').slice(-4));
+        }
+
+        const visitId = currentConsentVisitId;
+        const householdId = safeHashPhone(guardianPhone); // 평문 전화번호 사용 금지
+        const passCode = currentConsentPassCode;
+        const idempotencyKey = currentConsentIdempotencyKey;
         currentVoucherCode = passCode;
 
-        const recordId = 'cst_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        const recordId = currentConsentDraftId;
         const sigData = sigCanvas.toDataURL('image/png');
+
+        // 최소한의 복구용 초안 로컬 저장 (접수 재시도 및 새로고침 복구용)
+        try {
+          localStorage.setItem('bongplay_active_consent_draft', JSON.stringify({
+            id: recordId,
+            visit_id: visitId,
+            pass_code: passCode,
+            household_id: householdId,
+            idempotency_key: idempotencyKey,
+            guardian_name: guardianName,
+            guardian_phone: guardianPhone,
+            party_size: partyTotal,
+            adult_count: adultCount,
+            created_date: dateStr,
+            consent_confirmed: false
+          }));
+        } catch (e) {}
 
         const consentRecord = {
           id: recordId,
@@ -753,6 +1165,9 @@
           guardian_phone: guardianPhone,
           residence: residenceType,
           children: children,
+          adult_count: adultCount,
+          child_count: children.length,
+          party_size: partyTotal,
           signature_data: sigData,
           consent_marketing: agreeMarketing,
           is_issued: false,
@@ -761,33 +1176,111 @@
           timestamp_text: BongplaySync.toLocalDatetimeLocalStr(now)
         };
 
-        // Save via BongplaySync (offline resilient outbox)
-        await BongplaySync.upsert('safety_consents', consentRecord);
+        // 1. 서약서 원장 저장 (BongplaySync.upsert)
+        const consentSaveRes = await BongplaySync.upsert('safety_consents', consentRecord);
+        // ok === true && !queued 인 경우만 서버 저장 확정으로 판단 (전송 대기/아웃박스는 미확정)
+        const isConsentServerConfirmed = Boolean(consentSaveRes && consentSaveRes.ok === true && !consentSaveRes.queued);
+
+        // 2. 동의서 서버 저장 확인 후 대기열 접수 진행 (미확정 시 대기열 접수 차단)
+        let queueItem = null;
+        let queueOffline = false;
+
+        if (isConsentServerConfirmed) {
+          try {
+            const rawDraft = localStorage.getItem('bongplay_active_consent_draft');
+            if (rawDraft) {
+              const d = JSON.parse(rawDraft);
+              d.consent_confirmed = true;
+              localStorage.setItem('bongplay_active_consent_draft', JSON.stringify(d));
+            }
+          } catch (e) {}
+
+          try {
+            if (window.BongplayQueue) {
+              const qRes = await BongplayQueue.enqueueConsent({
+                id: recordId,
+                site_id: 'bongplay_bonghwa',
+                idempotency_key: idempotencyKey,
+                guardian_name: guardianName,
+                guardian_phone: guardianPhone,
+                party_size: partyTotal
+              });
+              if (qRes && qRes.ok && qRes.item) {
+                queueItem = qRes.item;
+                window.BongplayJourney?.record('submitted');
+                consentRecord.queue_id = queueItem.id;
+                consentRecord.queue_number = queueItem.queue_number;
+                consentRecord.formatted_queue_number = queueItem.formatted_number || ('#' + queueItem.queue_number);
+                try { await BongplaySync.upsert('safety_consents', consentRecord); } catch (e) {}
+                try {
+                  if (!isTabletMode()) {
+                    localStorage.setItem('bongplay_my_queue_id', queueItem.id);
+                    if (queueItem.customer_token) {
+                      localStorage.setItem('bongplay_my_queue_token', queueItem.customer_token);
+                    }
+                  }
+                  // 공식 발급 완료 시 임시 접수 초안 정리 (개인정보 최소화)
+                  localStorage.removeItem('bongplay_active_consent_draft');
+                } catch (e) {}
+              } else {
+                queueOffline = true;
+              }
+            }
+          } catch (qErr) {
+            console.warn('Queue enqueue error:', qErr);
+            queueOffline = true;
+          }
+        } else {
+          // 서약서 전송 대기/실패 상태: 대기열 접수 차단
+          queueOffline = true;
+        }
 
         const voucher = {
           passCode,
           consentId: recordId,
           visitId,
           householdId,
+          idempotencyKey,
           guardianName,
-          peopleText: `${children.length + 1}명 (성인 1 · 아이 ${children.length})`,
-          date: dateStr
+          peopleText: `${partyTotal}명 (어른 ${adultCount} · 아이 ${children.length})`,
+          partySize: partyTotal,
+          date: dateStr,
+          consentConfirmed: isConsentServerConfirmed,
+          queueId: queueItem ? queueItem.id : null,
+          customerToken: queueItem ? queueItem.customer_token : null,
+          queueNumber: queueItem ? queueItem.queue_number : null,
+          formattedQueueNumber: queueItem ? (queueItem.formatted_number || ('#' + queueItem.queue_number)) : null,
+          queueOffline: queueOffline || (!queueItem),
+          queueExhausted: false
         };
-        // 손님 본인 폰에만 당일 바우처를 보관 → 창을 닫았다 다시 열어도 QR·설문 버튼 유지
-        try { localStorage.setItem(MY_VOUCHER_KEY, JSON.stringify(voucher)); } catch (e) {}
 
-        // 재방문 시 QR 발급 과정 내 빠른 자녀 정보 채움을 위한 가구 프로필 캐시
-        try {
-          const cleanDigits = guardianPhone.replace(/[^0-9]/g, '');
-          if (cleanDigits.length >= 10) {
-            localStorage.setItem('bongplay_family_' + cleanDigits, JSON.stringify({
-              guardianName,
-              residence: residenceType,
-              children: children.map(c => ({ name: c.name, birth: c.birth, height: c.height, weight: c.weight }))
-            }));
-          }
-        } catch (e) {}
+        // 공식 번호 발급 전에는 재시도에 필요한 인자를 최소한으로 보존하고 완료 시 제거
+        if (!queueItem) {
+          voucher.guardianPhone = guardianPhone;
+        }
+
+        // 개인 휴대전화 모드이거나 오프라인 재시도 대기 중일 때만 로컬 보관 (공용 태블릿 완료 시 미보관)
+        if (!isTabletMode() || !queueItem) {
+          try { localStorage.setItem(MY_VOUCHER_KEY, JSON.stringify(voucher)); } catch (e) {}
+        } else {
+          purgeAllGuestStorageForTablet();
+        }
+
+        if (!isTabletMode()) {
+          try { await savePersonalFamily(guardianPhone.replace(/\D/g,''), {guardianName,residence:residenceType,children:children.map(({name,birth,height,weight})=>({name,birth,height,weight}))}); }
+          catch { alert('서약은 접수했지만 이 기기에 가족 정보를 저장하지 못했어요.'); }
+        }
+        hasBeenResetForNewGuest = false;
         showVoucher(voucher);
+
+        // [C1, C3, C4 / 벤 지시] 미발급 상태 시 백그라운드 자동 확정/재시도 시작
+        if (!queueItem) {
+          if (!isConsentServerConfirmed) {
+            startConsentConfirmationWatcher(voucher);
+          } else {
+            startAutoEnqueueWithRetry(voucher, false);
+          }
+        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } finally {
         submitBtn.disabled = false;
@@ -804,31 +1297,96 @@
       return null;
     }
 
+    async function updateVoucherQueueView(v) {
+      const qNumEl = document.getElementById('voucherQueueNumberText');
+      const qBadgeEl = document.getElementById('voucherQueueStatusBadge');
+      const qAlertEl = document.getElementById('voucherQueueOfflineAlert');
+      const qSubText = document.getElementById('voucherQueueSubText');
+      const btnStatus = document.getElementById('btnOpenQueueStatusPage');
+      const titleEl = document.getElementById('voucherTitleText');
+      const subTitleEl = document.getElementById('voucherSubTitleText');
+      if (!qNumEl) return;
+
+      if (v.queueExhausted) {
+        if (titleEl) titleEl.textContent = '대기열 접수 미완료';
+        if (subTitleEl) subTitleEl.textContent = '매표소 직원에게 문의해 주십시오.';
+        qNumEl.textContent = '접수 미완료 — 매표소 문의';
+        qBadgeEl.textContent = '접수 미완료';
+        qBadgeEl.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-red-950 text-red-300 border border-red-700';
+        qAlertEl.classList.remove('hidden');
+        const alertMsg = qAlertEl.querySelector('div');
+        if (alertMsg) {
+          alertMsg.innerHTML = '⚠️ <b>접수 미완료 — 매표소 문의</b><br>서버 연결 재시도가 모두 소진되었습니다. 매표소에 문의해 주세요.';
+        }
+        qSubText.classList.add('hidden');
+        btnStatus.classList.add('hidden');
+        return;
+      }
+
+      if (v.queueOffline || (!v.queueNumber && !v.queueId)) {
+        if (titleEl) titleEl.textContent = (!v.consentConfirmed ? '서약 접수 대기 중 (전송 대기)' : '서약 접수 대기 중 (오프라인)');
+        if (subTitleEl) subTitleEl.textContent = (!v.consentConfirmed ? '네트워크 연결 후 서버로 자동 전송됩니다.' : '서버 연결 확인 후 공식 대기번호가 발급됩니다.');
+        qNumEl.textContent = '접수 대기 중';
+        qBadgeEl.textContent = '오프라인';
+        qBadgeEl.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-amber-950 text-amber-300 border border-amber-700';
+        qAlertEl.classList.remove('hidden');
+        const alertMsg = qAlertEl.querySelector('div');
+        if (alertMsg) {
+          if (!v.consentConfirmed) {
+            alertMsg.innerHTML = '⚠️ <b>서약서 전송 대기 중 (오프라인)</b><br>서버 저장 확정 후 공식 대기번호가 발급됩니다.';
+          } else {
+            alertMsg.innerHTML = '⚠️ <b>네트워크 연결 대기 중 (오프라인)</b><br>서버 연결 확인 후 공식 대기번호가 발급됩니다.';
+          }
+        }
+        qSubText.classList.add('hidden');
+        btnStatus.classList.add('hidden');
+        return;
+      }
+
+      if (titleEl) titleEl.textContent = '서약 및 대기접수가 완료되었습니다';
+      if (subTitleEl) subTitleEl.textContent = '호출되면 매표 창구 화면에 휴대전화 뒤 4자리를 눌러주세요.';
+      qNumEl.textContent = v.formattedQueueNumber || ('#' + v.queueNumber);
+      qBadgeEl.textContent = '대기 중';
+      qBadgeEl.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-brand-900 text-brand-200 border border-brand-700';
+      qAlertEl.classList.add('hidden');
+      qSubText.classList.remove('hidden');
+      btnStatus.classList.toggle('hidden', isTabletMode() || !v.customerToken);
+      btnStatus.removeAttribute('href');
+      if (!isTabletMode() && v.customerToken) {
+        btnStatus.href = 'queue-status.html?token=' + encodeURIComponent(v.customerToken);
+      }
+
+      if (window.BongplayQueue && v.customerToken) {
+        try {
+          const res = await BongplayQueue.getCustomerStatus(v.customerToken);
+          if (res && res.ok && res.item) {
+            document.getElementById('voucherAheadCountText').textContent = (res.item.ahead_count || 0) + ' 팀';
+            if (res.item.wait_time) {
+              document.getElementById('voucherWaitTimeText').textContent = res.item.wait_time.text || '집계 중';
+            }
+          }
+        } catch (e) {}
+      }
+    }
+
     function showVoucher(v) {
       currentVoucherCode = v.passCode;
       document.getElementById('voucherCodeText').textContent = v.passCode;
-      document.getElementById('voucherGuardianText').textContent = v.guardianName;
+      document.getElementById('voucherGuardianText').textContent = '접수 고객';
       document.getElementById('voucherPeopleCountText').textContent = v.peopleText;
 
-      const qrEl = document.getElementById('voucherQrCode');
-      qrEl.innerHTML = '';
-      // 같은 폴더 기준으로 주소 계산 ('.html' 없는 주소로 열려도 정확)
-      const gateUrlObj = new URL('gate.html', window.location.href);
-      gateUrlObj.searchParams.set('pass', v.passCode);
-      const gateUrl = gateUrlObj.href;
-      new QRCode(qrEl, {
-        text: gateUrl,
-        width: 224,
-        height: 224,
-        colorDark: '#022c22',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M
-      });
-
+      updateVoucherQueueView(v);
       refreshVoucherSurveyButton();
+      applyDeviceModeUI();
       document.getElementById('formSection').classList.add('hidden');
       document.getElementById('voucherSection').classList.remove('hidden');
-      lucide.createIcons();
+      if (isTabletMode()) {
+        startTabletAutoResetTimer(60);
+        try {
+          window.history.pushState({ bongplayTabletCompleted: true, ts: Date.now() }, '', window.location.pathname + window.location.search);
+        } catch (e) {}
+      }
+      window.lucide && window.lucide.createIcons();
     }
 
     function refreshVoucherSurveyButton() {
@@ -839,21 +1397,336 @@
       document.getElementById('btnVoucherSurveyLabel').textContent = done ? '후기 설문 완료 · 감사합니다' : '🎁 다 놀고 나가실 때 1분 후기 남기고 선물 받기';
     }
 
-    // 5. Reset for New Guest
-    function resetForNewGuest() {
-      try { localStorage.removeItem(MY_VOUCHER_KEY); } catch (e) {}
+    let activeRetryTimer = null;
+    let isAutoRetrying = false;
+    let consentWatcherTimer = null;
+
+    function cancelAutoEnqueueRetry() {
+      if (activeRetryTimer) {
+        clearTimeout(activeRetryTimer);
+        activeRetryTimer = null;
+      }
+      isAutoRetrying = false;
+    }
+
+    function markEnqueueExhausted(v) {
+      cancelAutoEnqueueRetry();
+      if (!v) v = loadMyVoucher();
+      if (v) {
+        v.queueExhausted = true;
+        try { localStorage.setItem(MY_VOUCHER_KEY, JSON.stringify(v)); } catch (e) {}
+      }
+      const qNumEl = document.getElementById('voucherQueueNumberText');
+      const qBadgeEl = document.getElementById('voucherQueueStatusBadge');
+      const qAlertEl = document.getElementById('voucherQueueOfflineAlert');
+      if (qNumEl) qNumEl.textContent = '접수 미완료 — 매표소 문의';
+      if (qBadgeEl) {
+        qBadgeEl.textContent = '접수 미완료';
+        qBadgeEl.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-red-950 text-red-300 border border-red-700';
+      }
+      if (qAlertEl) {
+        const alertMsg = qAlertEl.querySelector('div');
+        if (alertMsg) {
+          alertMsg.innerHTML = '⚠️ <b>접수 미완료 — 매표소 문의</b><br>서버 연결 재시도가 모두 소진되었습니다. 매표소에 문의해 주세요.';
+        }
+      }
+    }
+
+    function startAutoEnqueueWithRetry(initialVoucher, immediate) {
+      if (isAutoRetrying) return;
+      isAutoRetrying = true;
+
+      // 1·2·4·8초 간격, 최대 4회
+      const retryDelays = [1000, 2000, 4000, 8000];
+      let attempt = 0;
+
+      const doAttempt = async () => {
+        const v = loadMyVoucher();
+        if (!v || !v.consentId || (v.queueNumber && v.formattedQueueNumber)) {
+          cancelAutoEnqueueRetry();
+          return;
+        }
+
+        let draft = null;
+        try {
+          const raw = localStorage.getItem('bongplay_active_consent_draft');
+          if (raw) draft = JSON.parse(raw);
+        } catch (e) {}
+
+        const guardianPhone = (draft && draft.guardian_phone) || v.guardianPhone || '';
+        const guardianName = (draft && draft.guardian_name) || v.guardianName || '';
+        const partySize = (draft && draft.party_size) || v.partySize || (v.peopleText ? (parseInt(v.peopleText, 10) || 1) : 1);
+        const idempotencyKey = (draft && draft.idempotency_key) || v.idempotencyKey || null;
+
+        if (window.BongplayQueue) {
+          try {
+            const qRes = await BongplayQueue.enqueueConsent({
+              id: v.consentId,
+              site_id: 'bongplay_bonghwa',
+              idempotency_key: idempotencyKey,
+              guardian_name: guardianName,
+              guardian_phone: guardianPhone,
+              party_size: partySize
+            });
+
+            if (qRes && qRes.ok && qRes.item) {
+              const item = qRes.item;
+              v.queueId = item.id;
+              v.customerToken = item.customer_token;
+              v.queueNumber = item.queue_number;
+              v.formattedQueueNumber = item.formatted_number || ('#' + item.queue_number);
+              v.queueOffline = false;
+              v.consentConfirmed = true;
+              v.queueExhausted = false;
+              delete v.guardianPhone;
+              try {
+                localStorage.setItem(MY_VOUCHER_KEY, JSON.stringify(v));
+                if (item.id) localStorage.setItem('bongplay_my_queue_id', item.id);
+                if (item.customer_token) localStorage.setItem('bongplay_my_queue_token', item.customer_token);
+                localStorage.removeItem('bongplay_active_consent_draft');
+              } catch (e) {}
+
+              updateVoucherQueueView(v);
+              cancelAutoEnqueueRetry();
+              return;
+            }
+          } catch (err) {
+            console.warn('Auto enqueue attempt failed:', err);
+          }
+        }
+
+        if (attempt < retryDelays.length) {
+          const delay = retryDelays[attempt++];
+          activeRetryTimer = setTimeout(doAttempt, delay);
+        } else {
+          markEnqueueExhausted(v);
+        }
+      };
+
+      if (immediate) {
+        doAttempt();
+      } else {
+        const delay = retryDelays[attempt++];
+        activeRetryTimer = setTimeout(doAttempt, delay);
+      }
+    }
+
+    function startConsentConfirmationWatcher(initialVoucher) {
+      if (consentWatcherTimer) {
+        clearInterval(consentWatcherTimer);
+        consentWatcherTimer = null;
+      }
+
+      const checkConfirmation = async () => {
+        const curV = loadMyVoucher();
+        if (!curV || !curV.consentId || (curV.queueNumber && curV.formattedQueueNumber)) {
+          if (consentWatcherTimer) { clearInterval(consentWatcherTimer); consentWatcherTimer = null; }
+          return;
+        }
+        if (curV.consentConfirmed) {
+          if (consentWatcherTimer) { clearInterval(consentWatcherTimer); consentWatcherTimer = null; }
+          startAutoEnqueueWithRetry(curV, true);
+          return;
+        }
+
+        if (window.BongplaySync && typeof window.BongplaySync.getQueue === 'function') {
+          try {
+            const queue = await window.BongplaySync.getQueue();
+            const pending = queue.some(it => it.table === 'safety_consents' && it.id === curV.consentId);
+            if (!pending) {
+              // 아웃박스에서 전송 완료되어 항목 해소됨 -> 서버 저장 확정 완료
+              curV.consentConfirmed = true;
+              try { localStorage.setItem(MY_VOUCHER_KEY, JSON.stringify(curV)); } catch (e) {}
+              if (consentWatcherTimer) { clearInterval(consentWatcherTimer); consentWatcherTimer = null; }
+              startAutoEnqueueWithRetry(curV, true);
+            }
+          } catch (e) {}
+        }
+      };
+
+      consentWatcherTimer = setInterval(checkConfirmation, 1000);
+      window.addEventListener('bongplay:data-changed', (e) => {
+        if (e && e.detail && (e.detail.type === 'OUTBOX_FLUSHED' || e.detail.type === 'UPSERT_SUCCESS')) {
+          checkConfirmation();
+        }
+      });
+    }
+
+    // 대기번호 발급 재시도 (동일 consentId·멱등키·인자 보장)
+    async function retryQueueEnqueue() {
+      cancelAutoEnqueueRetry();
+      if (consentWatcherTimer) {
+        clearInterval(consentWatcherTimer);
+        consentWatcherTimer = null;
+      }
+      const v = loadMyVoucher();
+      if (!v || !v.consentId) return;
+
+      // 저장된 초안에서 동일한 접수 ID, 멱등키, 인자 복구 (가구 ID 해시를 전화번호로 복원하지 않음)
+      let draft = null;
+      try {
+        const raw = localStorage.getItem('bongplay_active_consent_draft');
+        if (raw) draft = JSON.parse(raw);
+      } catch (e) {}
+
+      const guardianPhone = (draft && draft.guardian_phone) || v.guardianPhone || '';
+      const guardianName = (draft && draft.guardian_name) || v.guardianName || '';
+      const partySize = (draft && draft.party_size) || v.partySize || (v.peopleText ? (parseInt(v.peopleText, 10) || 1) : 1);
+      const idempotencyKey = (draft && draft.idempotency_key) || v.idempotencyKey || null;
+
+      const retryBtn = document.getElementById('btnRetryQueueEnqueue');
+      if (retryBtn) {
+        retryBtn.disabled = true;
+        retryBtn.textContent = '저장 확인 및 대기번호 요청 중...';
+      }
+
+      try {
+        // 1. 서약서 서버 저장 확인 (미확정 상태이면 재저장 시도)
+        if (!v.consentConfirmed && !(draft && draft.consent_confirmed)) {
+          if (window.BongplaySync && typeof BongplaySync.upsert === 'function') {
+            const consentSyncRes = await BongplaySync.upsert('safety_consents', {
+              id: v.consentId,
+              site_id: 'bongplay_bonghwa',
+              visit_id: v.visitId,
+              household_id: v.householdId,
+              pass_code: v.passCode,
+              guardian_name: guardianName,
+              guardian_phone: guardianPhone,
+              is_issued: false,
+              created_date: v.date
+            });
+            const isConfirmed = Boolean(consentSyncRes && consentSyncRes.ok === true && !consentSyncRes.queued);
+            if (!isConfirmed) {
+              const isQueued = Boolean(consentSyncRes && consentSyncRes.queued);
+              alert(isQueued
+                ? '⚠️ 서약서가 아직 전송 대기 중(오프라인)입니다. 네트워크 연결 확인 후 다시 시도해 주세요.'
+                : '❌ 서약서 서버 저장 확인에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+              return;
+            }
+            v.consentConfirmed = true;
+            if (draft) {
+              draft.consent_confirmed = true;
+              try { localStorage.setItem('bongplay_active_consent_draft', JSON.stringify(draft)); } catch (e) {}
+            }
+          }
+        }
+
+        if (!window.BongplayQueue) {
+          alert('대기열 시스템 초기화 중입니다. 잠시 후 다시 시도해 주세요.');
+          return;
+        }
+
+        // 2. 동일한 접수 ID(consentId)·멱등키·인자로 안전하게 재시도 (서버 멱등성 보장)
+        const qRes = await BongplayQueue.enqueueConsent({
+          id: v.consentId,
+          site_id: 'bongplay_bonghwa',
+          idempotency_key: idempotencyKey,
+          guardian_name: guardianName,
+          guardian_phone: guardianPhone,
+          party_size: partySize
+        });
+
+        if (qRes && qRes.ok && qRes.item) {
+          const item = qRes.item;
+          v.queueId = item.id;
+          v.customerToken = item.customer_token;
+          v.queueNumber = item.queue_number;
+          v.formattedQueueNumber = item.formatted_number || ('#' + item.queue_number);
+          v.queueOffline = false;
+          v.consentConfirmed = true;
+          delete v.guardianPhone; // 공식 발급 완료 시 개인정보 최소화 (전화번호 제거)
+          try {
+            localStorage.setItem(MY_VOUCHER_KEY, JSON.stringify(v));
+            if (item.id) localStorage.setItem('bongplay_my_queue_id', item.id);
+            if (item.customer_token) localStorage.setItem('bongplay_my_queue_token', item.customer_token);
+            localStorage.removeItem('bongplay_active_consent_draft'); // 발급 완료 후 임시 초안 정리
+          } catch (e) {}
+
+          updateVoucherQueueView(v);
+          alert('✅ 공식 대기번호가 성공적으로 발급되었습니다: ' + v.formattedQueueNumber);
+        } else {
+          startAutoEnqueueWithRetry(v, false);
+          alert('⚠️ 대기번호 발급 재시도 실패: ' + (qRes && qRes.message ? qRes.message : '서버 응답을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.'));
+        }
+      } catch (e) {
+        console.warn('Retry enqueue error:', e);
+        alert('⚠️ 대기번호 발급 중 오류가 발생했습니다: ' + (e.message || String(e)));
+      } finally {
+        if (retryBtn) {
+          retryBtn.disabled = false;
+          retryBtn.innerHTML = '<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>대기번호 발급 재시도</span>';
+          if (window.lucide) lucide.createIcons();
+        }
+      }
+    }
+
+    // 5. Reset for New Guest (개인폰 및 공용 태블릿 완전 초기화 + 뒤로 가기 방어)
+    function resetForNewGuest(opts = {}) {
+      cancelAutoEnqueueRetry();
+      if (consentWatcherTimer) {
+        clearInterval(consentWatcherTimer);
+        consentWatcherTimer = null;
+      }
+      clearTabletAutoResetTimer();
+      try {
+        localStorage.removeItem(MY_VOUCHER_KEY);
+        localStorage.removeItem('bongplay_active_consent_draft');
+        localStorage.removeItem('bongplay_my_queue_id');
+        localStorage.removeItem('bongplay_my_queue_token');
+        if (isTabletMode()) {
+          purgeAllGuestStorageForTablet();
+        }
+      } catch (e) {}
       currentVoucherCode = null;
-      document.getElementById('consentForm').reset();
+      currentConsentDraftId = null;
+      currentConsentVisitId = null;
+      currentConsentPassCode = null;
+      currentConsentIdempotencyKey = null;
+      hasBeenResetForNewGuest = true;
+
+      const form = document.getElementById('consentForm');
+      if (form) form.reset();
+      const gName = document.getElementById('guardianName');
+      const gPhone = document.getElementById('guardianPhone');
+      if (gName) gName.value = '';
+      if (gPhone) gPhone.value = '';
+      const famDialog = document.getElementById('familyDialog');
+      if (famDialog && famDialog.open) famDialog.close();
+      const famMsg = document.getElementById('familyMessage');
+      if (famMsg) famMsg.textContent = '';
+      offeredFamily = '';
+      ++familySequence;
+      resetAdultCount();
       document.getElementById('formError').classList.add('hidden');
       clearSignature();
       const box = document.getElementById('repeatFamilyBox');
       if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
       cachedFamily = null;
       const container = document.getElementById('childrenContainer');
-      container.innerHTML = '';
-      addChildRow();
+      if (container) {
+        container.innerHTML = '';
+        addChildRow();
+      }
+      // 이전 방문 완료 화면의 DOM 텍스트도 모두 초기화해 뒤로 가기 시에도 잔상이 남지 않게 함
+      const vCodeEl = document.getElementById('voucherCodeText');
+      const vGuardEl = document.getElementById('voucherGuardianText');
+      const vPeopleEl = document.getElementById('voucherPeopleCountText');
+      const vQNumEl = document.getElementById('voucherQueueNumberText');
+      const btnStatus = document.getElementById('btnOpenQueueStatusPage');
+      if (vCodeEl) vCodeEl.textContent = 'BP-XXXXXX';
+      if (vGuardEl) vGuardEl.textContent = '-';
+      if (vPeopleEl) vPeopleEl.textContent = '-';
+      if (vQNumEl) vQNumEl.textContent = '#---';
+      if (btnStatus) { btnStatus.classList.add('hidden'); btnStatus.removeAttribute('href'); }
+
       document.getElementById('voucherSection').classList.add('hidden');
       document.getElementById('formSection').classList.remove('hidden');
+      applyDeviceModeUI();
+      if (!opts.fromHistory) {
+        try {
+          window.history.replaceState({ bongplayClean: true, mode: deviceMode, resetTs: Date.now() }, '', window.location.pathname + window.location.search);
+        } catch (e) {}
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -867,11 +1740,9 @@
       } catch (e) { return false; }
     }
 
-    // 방문 후기는 전용 설문 페이지(survey.html)에서 받는다 (정성 문항 · 선물 교환 번호)
-    function openFullSurveyPage(passCode) {
+    // 방문 후기는 전용 설문 페이지(survey.html)에서 받는다 (방문 식별자 없는 공용 주소)
+    function openFullSurveyPage() {
       const u = new URL('survey.html', window.location.href);
-      if (passCode) u.searchParams.set('pass', passCode);
-      u.searchParams.set('ch', 'voucher');
       window.location.href = u.href;
     }
 
@@ -882,7 +1753,7 @@
       document.getElementById('surveyFormBody').classList.toggle('hidden', done);
       document.getElementById('surveyThanks').classList.toggle('hidden', !done);
       document.getElementById('surveyModal').classList.remove('hidden');
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
     function closeSurveyModal() {
       document.getElementById('surveyModal').classList.add('hidden');
@@ -917,8 +1788,9 @@
       document.getElementById('surveyFormBody').classList.add('hidden');
       document.getElementById('surveyThanks').classList.remove('hidden');
       if (currentVoucherCode) refreshVoucherSurveyButton();
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
   </script>
-</body>
+<script src="../assets/bongplay-journey.js"></script>
+<script src="../assets/bongplay-consent-wizard.js"></script></body>
 </html>

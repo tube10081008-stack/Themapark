@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>리틀포레스트 봉플레이 — 운영시스템</title>
   <meta name="description" content="리틀포레스트 봉플레이 통합 운영시스템">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="/assets/vendor/tailwind-3.4.17.js"></script>
+  <script src="/assets/vendor/lucide-0.468.0.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800;900&display=swap');
+    
     html, body {
       max-width: 100vw;
       overflow-x: hidden !important;
@@ -17,10 +17,13 @@
     body { font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,sans-serif; -webkit-tap-highlight-color:transparent; }
     * { box-sizing: border-box; }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/vendor/supabase-2.49.1.js"></script>
   <script src="assets/bongplay-site.js"></script>
-  <script src="assets/config.js"></script>
+  <script src="/assets/bongplay-season-plan.js"></script>
+<script src="assets/config.js"></script>
+<script src="/assets/bongplay-finance.js"></script>
   <script src="assets/bongplay-sync.js"></script>
+  <script src="assets/bongplay-id.js"></script>
   <link rel="stylesheet" href="assets/print.css">
   <link rel="manifest" href="manifest.json">
   <script>
@@ -57,7 +60,7 @@
       <i data-lucide="calendar-check" class="w-4 h-4 text-amber-400"></i>
       <span id="todayLabel" class="text-xs font-bold text-slate-400">오늘</span>
     </div>
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
       <div>
         <p class="text-[10px] text-slate-500 font-bold mb-0.5">방문객</p>
         <p id="sVisitors" class="text-lg font-black text-white tabular-nums">-</p>
@@ -65,6 +68,10 @@
       <div>
         <p class="text-[10px] text-slate-500 font-bold mb-0.5">매출</p>
         <p id="sRevenue" class="text-lg font-black text-white tabular-nums">-</p>
+      </div>
+      <div title="당일 총매출 ÷ 전체 방문객(무료 보호자 포함). 방문객이 없으면 계산하지 않습니다.">
+        <p class="text-[10px] text-amber-400 font-bold mb-0.5">객단가</p>
+        <p id="sArpu" class="text-lg font-black text-amber-300 tabular-nums">—</p>
       </div>
       <div>
         <p class="text-[10px] text-slate-500 font-bold mb-0.5">연 누적 BEP</p>
@@ -157,8 +164,8 @@
           <i data-lucide="smartphone" class="w-5 h-5 text-teal-400"></i>
         </div>
         <div class="flex-1 min-w-0">
-          <p class="font-bold text-sm text-white">모바일 안전서약</p>
-          <p class="text-[11px] text-teal-400 font-semibold mt-0.5">손님 전용 · 20초 전자서명 바우처</p>
+          <p class="font-bold text-sm text-white">고객 안전서약 접수</p>
+          <p class="text-[11px] text-teal-400 font-semibold mt-0.5">개인 모바일 · 현장 공용 태블릿 대기번호 접수</p>
         </div>
       </div>
     </a>
@@ -169,20 +176,44 @@
           <i data-lucide="ticket" class="w-5 h-5 text-emerald-400"></i>
         </div>
         <div class="flex-1 min-w-0">
-          <p class="font-bold text-sm text-white">매표·서약 관리데스크</p>
-          <p class="text-[11px] text-emerald-400 font-semibold mt-0.5">직원 전용 · 접수 대조 &amp; 즉시 발권</p>
+          <p class="font-bold text-sm text-white">매표·입장·팔찌반납 데스크</p>
+          <p class="text-[11px] text-emerald-400 font-semibold mt-0.5">직원 전용 · 뒷번호 4자리 확인 &amp; 발권 즉시 입장</p>
         </div>
       </div>
     </a>
 
-    <a href="pages/gate.html" class="bg-slate-900 hover:bg-slate-800/80 border border-slate-800 rounded-2xl p-4 transition group">
+    <a href="pages/queue-display.html" target="_blank" class="bg-slate-900 hover:bg-slate-800/80 border border-slate-800 rounded-2xl p-4 transition group">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-sky-600/20 flex items-center justify-center shrink-0">
-          <i data-lucide="scan-line" class="w-5 h-5 text-sky-400"></i>
+        <div class="w-10 h-10 rounded-xl bg-amber-600/20 flex items-center justify-center shrink-0">
+          <i data-lucide="megaphone" class="w-5 h-5 text-amber-400"></i>
         </div>
         <div class="flex-1 min-w-0">
-          <p class="font-bold text-sm text-white">게이트 관제 스캐너</p>
-          <p class="text-[11px] text-sky-400 font-semibold mt-0.5">실시간 원내 체류인원 &amp; QR 스캔</p>
+          <p class="font-bold text-sm text-white">발권 대기 호출판 (전광판)</p>
+          <p class="text-[11px] text-amber-400 font-semibold mt-0.5">대기번호·창구만 안내 (Zero PII)</p>
+        </div>
+      </div>
+    </a>
+
+    <a href="pages/queue-status.html" class="bg-slate-900 hover:bg-slate-800/80 border border-slate-800 rounded-2xl p-4 transition group">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-purple-600/20 flex items-center justify-center shrink-0">
+          <i data-lucide="user-check" class="w-5 h-5 text-purple-400"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="font-bold text-sm text-white">내 발권 대기순서 확인</p>
+          <p class="text-[11px] text-purple-400 font-semibold mt-0.5">고객 모바일 · 대기번호 &amp; 호출 창구 안내</p>
+        </div>
+      </div>
+    </a>
+
+    <a href="pages/consent-desk.html#wristbandReturnSection" class="bg-slate-900 hover:bg-slate-800/80 border border-slate-800 rounded-2xl p-4 transition group">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-sky-600/20 flex items-center justify-center shrink-0">
+          <i data-lucide="log-out" class="w-5 h-5 text-sky-400"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="font-bold text-sm text-white">팔찌 반납 · 퇴장 처리</p>
+          <p class="text-[11px] text-sky-400 font-semibold mt-0.5">뒷번호 4자리 조회 · 미정산 확인 · 부분/전원 퇴장</p>
         </div>
       </div>
     </a>
@@ -312,26 +343,22 @@
 
 <script>
   const SALES_KEY='bongtteurak_actual_records_v4', AUDIT_KEY='bongplay_safety_audit_logs';
-  const BEP = (window.BONGPLAY_CONFIG && window.BONGPLAY_CONFIG.ANNUAL_BEP_VISITORS) || 19606;
+  const BEP = (window.BONGPLAY_CONFIG && window.BONGPLAY_CONFIG.ANNUAL_BEP_VISITORS) || 16856;
   const fmt = n => (Number(n)||0).toLocaleString('ko-KR');
 
   function readLS(k, f) { try { const r=localStorage.getItem(k); return r?JSON.parse(r):f; } catch(e){ return f; } }
 
   function render() {
     const d = new Date();
-    const today = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(d);
     document.getElementById('todayLabel').textContent = today;
 
-    const sales = readLS(SALES_KEY, []);
+    const sales = window.BongplayFinance ? BongplayFinance.reconcile() : readLS(SALES_KEY, []);
     const rec = sales.find(r => r.date === today);
-    if (rec) {
-      document.getElementById('sVisitors').textContent = fmt(rec.totalVisitors)+'명';
-      document.getElementById('sRevenue').textContent = fmt(rec.totalRevenue)+'원';
-    } else {
-      document.getElementById('sVisitors').textContent = '미입력';
-      document.getElementById('sRevenue').textContent = '미입력';
-    }
-
+    const metrics=BongplayFinance.dailyMetrics(today,rec);
+    document.getElementById('sVisitors').textContent=fmt(metrics.visitors)+'명';
+    document.getElementById('sRevenue').textContent=fmt(metrics.revenue)+'원';
+    document.getElementById('sArpu').textContent=metrics.arpu==null?'—':fmt(metrics.arpu)+'원';
     const yr = today.slice(0,4);
     const yearVis = sales.filter(r=>(r.date||'').startsWith(yr)).reduce((s,r)=>s+(r.totalVisitors||0),0);
     document.getElementById('sBep').textContent = (yearVis/BEP*100).toFixed(1)+'%';
@@ -358,10 +385,13 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    lucide.createIcons();
+    window.lucide && window.lucide.createIcons();
     render();
     if (window.BongplaySync) BongplaySync.onStatusChange(updateBadge);
     updateBadge();
+    if(window.BongplaySync?.onDataChange)BongplaySync.onDataChange(render);
+    window.addEventListener('storage',render);
+    setInterval(render,30000);
   });
 </script>
 </body>

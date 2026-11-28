@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>봉플레이 - 매표·서약 관리데스크 (현장 발권 및 접수)</title>
   
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind CSS -->
+  <script src="/assets/vendor/tailwind-3.4.17.js"></script>
   <!-- Lucide Icons -->
-  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
-  <!-- QRCode.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="/assets/vendor/lucide-0.468.0.js"></script>
+  <!-- QRCode.js -->
+  
 
   <script>
     tailwind.config = {
@@ -35,7 +35,6 @@
   </script>
 
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&display=swap');
     * {
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
       box-sizing: border-box;
@@ -46,14 +45,19 @@
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
   </style>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/vendor/supabase-2.49.1.js"></script>
   <script src="../assets/bongplay-site.js"></script>
-  <script src="../assets/config.js"></script>
+  <script src="/assets/bongplay-season-plan.js"></script>
+<script src="../assets/config.js"></script>
+<script src="/assets/bongplay-finance.js"></script>
   <script src="../assets/bongplay-sync.js"></script>
+  <script src="../assets/bongplay-backend-readiness.js"></script>
   <script src="../assets/bongplay-id.js"></script>
+  <script src="../assets/bongplay-queue.js"></script>
   <script src="../assets/bongplay-wakelock.js"></script>
   <link rel="stylesheet" href="../assets/print.css">
-</head>
+<script src="../assets/bongplay-safety-state.js"></script>
+<style>#emergencyEvacDeskBox{display:none!important}</style></head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased">
 
   <!-- ================================================================= -->
@@ -61,17 +65,17 @@
   <!-- ================================================================= -->
   <header class="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-40 backdrop-blur-md px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
     <div class="flex items-center gap-2.5">
-      <a href="../index.html" class="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-white font-black text-xs shadow-md shadow-brand-600/30">
+      <a class='w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-white font-black text-xs shadow-md shadow-brand-600/30' href='/'>
         봉플
       </a>
       <div>
         <h1 class="text-sm sm:text-base font-black tracking-tight text-white flex items-center gap-2">
-          <span>매표·서약 관리데스크</span>
+          <span>매표·입장·팔찌반납 통합데스크</span>
           <span class="text-[10px] font-extrabold text-brand-400 bg-brand-950/80 px-2 py-0.5 rounded-full border border-brand-800/60">
             직원 전용
           </span>
         </h1>
-        <p class="text-[10px] text-slate-400">현장 안전서약 접수 확인 & 즉시 발권 연계 (BP-002)</p>
+        <p class="text-[10px] text-slate-400">대기번호 호출 · 뒷번호 4자리 확인 · 발권 즉시 입장 · 팔찌 반납 퇴장 (BEN-ENTRY-01)</p>
       </div>
     </div>
 
@@ -80,41 +84,65 @@
       <!-- Sync Status Badge -->
       <div id="syncStatusBadge"></div>
 
-      <!-- Quick Links -->
+      <button type="button" id="btnOpenCustomerPinHeader" onclick="openCustomerPinOverlay()" class="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 px-3 py-2 text-xs sm:text-sm font-black text-slate-950 shadow">
+        <i data-lucide="hash" class="w-4 h-4"></i>
+        <span>고객 뒷번호 확인창</span>
+      </button>
+
+      <button type="button" onclick="BongplayExtraSales.open()" class="rounded-xl bg-amber-400 px-3 py-2 text-sm font-black text-slate-950">추가 이용·매점 결제</button>
+      <button type="button" id="btnScrollWristbandReturn" onclick="scrollToWristbandReturn()" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-3 py-2 text-xs sm:text-sm font-black text-slate-950 shadow">
+        <i data-lucide="log-out" class="w-4 h-4"></i>
+        <span>팔찌 반납·퇴장</span>
+      </button>
+
+      <!-- Quick Links (구 게이트 직링크 및 매점 POS 주문 진입점 제거) -->
       <div class="hidden md:flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-bold gap-1">
-        <a href="gate.html" class="px-2.5 py-1 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition flex items-center gap-1">
-          <i data-lucide="scan-line" class="w-3.5 h-3.5 text-sky-400"></i>
-          <span>게이트 관제</span>
-        </a>
-        <a href="operations.html" class="px-2.5 py-1 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition flex items-center gap-1">
+        <a class='px-2.5 py-1 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition flex items-center gap-1' href='/pages/operations'>
           <i data-lucide="activity" class="w-3.5 h-3.5 text-purple-400"></i>
           <span>운영 현황</span>
         </a>
-        <a href="safety-check.html" class="px-2.5 py-1 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition flex items-center gap-1">
+        <a class='px-2.5 py-1 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition flex items-center gap-1' href='/pages/safety-check'>
           <i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-blue-400"></i>
           <span>안전점검</span>
         </a>
-        <a href="closing.html" class="px-2.5 py-1 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition flex items-center gap-1">
+        <a class='px-2.5 py-1 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition flex items-center gap-1' href='/pages/closing'>
           <i data-lucide="wallet" class="w-3.5 h-3.5 text-amber-400"></i>
           <span>마감정산</span>
         </a>
       </div>
 
-      <a href="consent.html" target="_blank" class="px-2.5 py-1.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-black shadow transition flex items-center gap-1" title="고객용 서약 화면 새 창">
+      <a class='px-2.5 py-1.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-black shadow transition flex items-center gap-1' href='/pages/consent' target='_blank' title='고객용 서약 화면 새 창'>
         <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
         <span class="hidden sm:inline">손님 서약창 열기</span>
       </a>
 
-      <button type="button" onclick="printConsentQrPoster()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-100 rounded-xl text-xs font-black border border-slate-700 transition flex items-center gap-1" title="매표소·입구 비치용 서약 QR 안내문 인쇄 (A4)">
-        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-        <span class="hidden sm:inline">QR 인쇄</span>
-      </button>
+      
 
       <button onclick="toggleFullScreen()" class="p-2 bg-slate-900 hover:bg-slate-800 text-slate-300 rounded-xl border border-slate-700 transition" title="전체화면">
         <i data-lucide="maximize" class="w-4 h-4"></i>
       </button>
     </div>
   </header>
+
+  <!-- ================================================================= -->
+  <!-- THURSDAY REGULAR CLOSED INTERLOCK BANNER                          -->
+  <!-- ================================================================= -->
+  <div id="thursdayClosedBanner" class="hidden bg-amber-950/95 border-b border-amber-700 px-4 py-3 text-amber-100 flex items-center justify-between gap-3 shadow-lg">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-xl bg-amber-600 flex items-center justify-center shrink-0">
+        <i data-lucide="calendar-x" class="w-5 h-5 text-slate-950"></i>
+      </div>
+      <div>
+        <p class="text-xs sm:text-sm font-black text-white flex items-center gap-2">
+          <span>🔒 정기 휴무일 인터록 작동: 매주 목요일은 정기 휴무일입니다 (발권·입장 잠금)</span>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-amber-800 text-amber-200 font-bold">목요일 휴무 차단</span>
+        </p>
+        <p class="text-[11px] text-amber-200 mt-0.5">
+          목요일 정기 휴무일에는 매표 호출, 발권 결제 및 입장 처리가 자동으로 차단됩니다.
+        </p>
+      </div>
+    </div>
+  </div>
 
   <!-- ================================================================= -->
   <!-- SAFETY INTERLOCK ALERT BANNER (BP-003)                            -->
@@ -126,15 +154,15 @@
       </div>
       <div>
         <p class="text-xs sm:text-sm font-black text-white flex items-center gap-2">
-          <span>🚨 안전 인터록 작동: 금일 개장 전 안전점검 미완료 (발권 잠금)</span>
+          <span>🚨 안전 인터록 작동: 금일 개장 전 안전점검 미완료 (발권·입장 잠금)</span>
           <span class="text-[10px] px-2 py-0.5 rounded bg-rose-800 text-rose-200 font-bold">발권 차단됨</span>
         </p>
         <p class="text-[11px] text-rose-300 mt-0.5">
-          점검 책임자가 [일일 안전점검]을 작성하고 '적합(PASS)' 판정을 내리기 전까지 고객 매표 및 발권 처리가 잠깁니다.
+          점검 책임자가 [일일 안전점검]을 작성하고 '적합(PASS)' 판정을 내리기 전까지 고객 매표 및 입장 처리가 잠깁니다.
         </p>
       </div>
     </div>
-    <a href="safety-check.html" class="px-3.5 py-1.5 bg-rose-500 hover:bg-rose-400 text-slate-950 font-black text-xs rounded-xl transition shrink-0 shadow flex items-center gap-1.5">
+    <a class='px-3.5 py-1.5 bg-rose-500 hover:bg-rose-400 text-slate-950 font-black text-xs rounded-xl transition shrink-0 shadow flex items-center gap-1.5' href='/pages/safety-check'>
       <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
       <span>안전점검 작성하기 ↗</span>
     </a>
@@ -145,7 +173,7 @@
   <!-- ================================================================= -->
   <main class="flex-1 p-3 sm:p-6 overflow-y-auto max-w-7xl mx-auto w-full space-y-4">
 
-    <!-- 1. Top Summary Cards -->
+    <!-- 1. Top Summary Cards (누적 입장 vs 현재 체류 vs 반납 퇴장 SSOT) -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm">
         <div class="text-slate-400 text-xs font-bold flex items-center gap-1.5">
@@ -159,42 +187,288 @@
         <div id="statTotalPeopleSub" class="text-[11px] text-slate-400 mt-1 truncate">총 0명 (성인 0 · 아동 0)</div>
       </div>
 
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm">
-        <div class="text-slate-400 text-xs font-bold flex items-center gap-1.5">
-          <i data-lucide="ticket" class="w-4 h-4 text-blue-400"></i>
-          <span>발권 완료</span>
+      <div class="bg-slate-900/90 border border-blue-900/60 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+        <div class="text-blue-300 text-xs font-bold flex items-center justify-between gap-1.5">
+          <span class="flex items-center gap-1.5"><i data-lucide="ticket" class="w-4 h-4 text-blue-400"></i><span>누적 발권·입장</span></span>
+          <span id="statCompletedConsentsBadge" class="text-[10px] font-mono text-blue-300 bg-blue-950 px-2 py-0.5 rounded-full"><span id="statCompletedConsents">0</span>팀</span>
         </div>
         <div class="mt-2 flex items-baseline gap-1">
-          <span id="statCompletedConsents" class="text-2xl sm:text-3xl font-black font-mono text-blue-400">0</span>
-          <span class="text-xs text-blue-400 font-bold">팀</span>
+          <span id="statIssuedPeopleCount" class="text-2xl sm:text-3xl font-black font-mono text-blue-400">0</span>
+          <span class="text-xs text-blue-400 font-bold">명 (누적)</span>
         </div>
-        <div id="statCompletedPeopleSub" class="text-[11px] text-blue-400 font-semibold mt-1 truncate">발권 0명</div>
+        <div id="statCompletedPeopleSub" class="text-[11px] text-blue-300 font-semibold mt-1 truncate">발권 0명 (어른 0 · 아이 0)</div>
+      </div>
+
+      <div class="bg-slate-900/90 border border-emerald-700/70 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+        <div class="text-emerald-300 text-xs font-bold flex items-center justify-between gap-1.5">
+          <span class="flex items-center gap-1.5"><i data-lucide="users" class="w-4 h-4 text-emerald-400"></i><span>현재 시설 체류</span></span>
+          <span class="text-[10px] font-mono text-slate-300 bg-slate-800 px-2 py-0.5 rounded-full">반납 <b id="statReturnedPeopleCount" class="text-amber-300">0</b>명</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1">
+          <span id="statInsidePeopleCount" class="text-2xl sm:text-3xl font-black font-mono text-emerald-400">0</span>
+          <span class="text-xs text-emerald-400 font-bold">명 (체류)</span>
+        </div>
+        <div id="statInsideBreakdownSub" class="text-[11px] text-emerald-300 font-semibold mt-1 truncate">체류 0팀 · 퇴장완료 0팀</div>
       </div>
 
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm">
-        <div class="text-slate-400 text-xs font-bold flex items-center gap-1.5">
-          <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i>
-          <span>발권 대기 중</span>
+        <div class="text-slate-400 text-xs font-bold flex items-center justify-between gap-1.5">
+          <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4 text-amber-400"></i><span>발권 대기 중</span></span>
+          <span class="text-[10px] text-emerald-400 font-bold">아동 <span id="statTotalChildren">0</span>명</span>
         </div>
         <div class="mt-2 flex items-baseline gap-1">
           <span id="statWaitingConsents" class="text-2xl sm:text-3xl font-black font-mono text-amber-400">0</span>
           <span class="text-xs text-amber-400 font-bold">팀</span>
         </div>
         <div id="statWaitingPeopleSub" class="text-[11px] text-amber-400 font-semibold mt-1 truncate">대기 0명</div>
-      </div>
-
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm">
-        <div class="text-slate-400 text-xs font-bold flex items-center gap-1.5">
-          <i data-lucide="baby" class="w-4 h-4 text-emerald-400"></i>
-          <span>서약 동반 아동</span>
-        </div>
-        <div class="mt-2 flex items-baseline gap-1">
-          <span id="statTotalChildren" class="text-2xl sm:text-3xl font-black font-mono text-emerald-400">0</span>
-          <span class="text-xs text-emerald-400 font-bold">명</span>
-        </div>
-        <div id="statChildrenBreakdown" class="text-[11px] text-emerald-400 font-semibold mt-1 truncate">신장 100cm 미달 체크 필요</div>
+        <div id="statChildrenBreakdown" class="hidden">신장 100cm 미달 체크 필요</div>
       </div>
     </div>
+
+    <!-- ================================================================= -->
+    <!-- 1.5. QUEUE DESK CONTROL PANEL (ANT-006 / BEN-022)                 -->
+    <!-- ================================================================= -->
+    <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center justify-center font-black">
+            <i data-lucide="megaphone" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-black text-white flex items-center gap-2 flex-wrap">
+              <span>발권 대기열 관제 &amp; 창구 호출</span>
+              <span id="queueDeskActiveBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800">
+                1번 창구 배정
+              </span>
+              <span id="queueDeskConnBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-800 flex items-center gap-1">
+                <i data-lucide="wifi-off" class="w-3 h-3 text-rose-400"></i>
+                <span id="queueDeskConnBadgeText">연결 장애</span>
+                <span class="text-rose-400 font-mono text-[9px]">(마지막 갱신: <span id="queueDeskLastSyncTime">-</span>)</span>
+              </span>
+            </h2>
+            <p class="text-[11px] text-slate-400">대기번호와 창구만 호출 안내하고, 고객용 키패드에서 휴대전화 뒤 4자리 확인 후 즉시 발권·입장으로 연계합니다.</p>
+          </div>
+        </div>
+
+        <!-- Desk Controls: Desk No & Pause Toggle & Display Link -->
+        <div class="flex items-center gap-2 flex-wrap text-xs">
+          <!-- Active Desk Selector -->
+          <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 font-bold gap-1">
+            <button type="button" id="btnDeskSelect1" onclick="selectActiveDesk(1)" class="px-2.5 py-1 rounded-lg bg-brand-600 text-white shadow">1번 창구</button>
+            <button type="button" id="btnDeskSelect2" onclick="selectActiveDesk(2)" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">2번 창구</button>
+          </div>
+
+          <!-- Pause Desk Toggle (Requirement 7) -->
+          <button type="button" id="btnToggleDeskPause" onclick="toggleCurrentDeskPause()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 flex items-center gap-1.5 transition">
+            <i data-lucide="pause-circle" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span id="deskPauseLabel">창구 정상 운영 (클릭 시 일시 중지)</span>
+          </button>
+
+          <!-- Customer Keypad View Trigger -->
+          <button type="button" id="btnOpenCustomerPinDesk" onclick="openCustomerPinOverlay()" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black border border-sky-500 flex items-center gap-1.5 transition shadow">
+            <i data-lucide="hash" class="w-3.5 h-3.5"></i>
+            <span>고객용 뒷번호 키패드 ↗</span>
+          </button>
+
+          <!-- Public Display Link -->
+          <a class='px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-slate-300 font-bold border border-slate-800 flex items-center gap-1.5 transition' href='/pages/queue-display' target='_blank'>
+            <i data-lucide="monitor" class="w-3.5 h-3.5 text-sky-400"></i>
+            <span>공개 전광판 ↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Desk Call Error / Notice Banner -->
+      <div id="deskCallNoticeBanner" class="hidden text-xs p-3 rounded-2xl border font-bold mb-4"></div>
+
+      <!-- Main Queue Calling Control Area -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        
+        <!-- Left: Call Next Action Box (5 Cols) -->
+        <div class="lg:col-span-5 bg-slate-950/80 rounded-2xl border border-slate-800/80 p-4 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between text-xs text-slate-400 font-semibold mb-2">
+              <span>대기 현황 요약</span>
+              <span id="queueAheadRealtimeBadge" class="text-amber-400 font-bold">대기 0팀</span>
+            </div>
+
+            <div class="flex items-baseline gap-2">
+              <span id="queueDeskWaitCount" class="text-4xl font-black text-white font-mono">0</span>
+              <span class="text-xs text-slate-400 font-bold">팀 대기 중</span>
+            </div>
+            <p id="queueEstTimeDeskText" class="text-xs text-slate-400 mt-1">예상 대기: <b id="queueEstTimeDeskVal" class="text-brand-300">집계 중</b></p>
+          </div>
+
+          <div class="space-y-2">
+            <button type="button" id="btnCallNextQueueTeam" onclick="handleCallNextQueueTeam()" class="w-full py-3.5 bg-gradient-to-r from-brand-600 to-emerald-600 hover:from-brand-500 hover:to-emerald-500 active:scale-[0.99] text-white font-black text-sm rounded-xl shadow-lg shadow-brand-600/30 flex items-center justify-center gap-2 transition disabled:opacity-50">
+              <i data-lucide="bell" class="w-4 h-4"></i>
+              <span>다음 대기팀 호출하기 (Call Next)</span>
+            </button>
+            <p class="text-[10px] text-slate-500 text-center">선착순 원칙: 호출 시 고객에게 대기번호와 창구만 안내</p>
+          </div>
+        </div>
+
+        <!-- Right: Current Called Team Card & Actions (7 Cols) -->
+        <div class="lg:col-span-7 bg-slate-950/80 rounded-2xl border border-slate-800/80 p-4 flex flex-col justify-between space-y-3">
+          
+          <div id="deskCalledEmptyBox" class="flex-1 flex flex-col items-center justify-center text-center py-6 text-slate-500">
+            <i data-lucide="user-check" class="w-8 h-8 text-slate-600 mb-1"></i>
+            <p class="text-xs font-bold text-slate-400">현재 창구에서 호출 중인 팀이 없습니다.</p>
+            <p class="text-[11px] text-slate-600 mt-0.5">[다음 대기팀 호출하기] 또는 [고객용 뒷번호 키패드]로 확인을 시작하세요.</p>
+          </div>
+
+          <div id="deskCalledTeamBox" class="hidden flex-1 flex flex-col justify-between space-y-3">
+            <div class="flex items-start justify-between">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="deskCalledNumberBadge" class="text-2xl font-black font-mono text-amber-400 tracking-tight">#---</span>
+                  <span id="deskCalledStatusBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-700">
+                    호출 중
+                  </span>
+                  <span id="deskCalledNotifBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900 text-slate-400 border border-slate-700">
+                    알림 확인 중
+                  </span>
+                </div>
+                <h4 id="deskCalledGuardianName" class="text-base font-black text-white mt-1">- 님 일행</h4>
+                <p id="deskCalledDetailsText" class="text-xs text-slate-400">연락처: - · 인원: -명</p>
+              </div>
+
+              <div class="text-right">
+                <span id="deskCalledTimeText" class="text-[11px] text-slate-500">호출 시각: --:--:--</span>
+              </div>
+            </div>
+
+            <!-- Action Buttons for the Called Team -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 border-t border-slate-800">
+              <button type="button" onclick="openCustomerPinOverlay()" class="py-2 px-2 bg-sky-600 hover:bg-sky-500 text-white font-black text-xs rounded-xl shadow flex items-center justify-center gap-1 transition">
+                <i data-lucide="hash" class="w-3.5 h-3.5"></i>
+                <span>고객 뒷번호 확인</span>
+              </button>
+
+              <button type="button" onclick="handleRecallQueueTeam()" class="py-2 px-2 bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs rounded-xl border border-slate-700 flex items-center justify-center gap-1 transition">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                <span>재호출 🔔</span>
+              </button>
+
+              <button type="button" onclick="handleStartQueueProcessing()" class="py-2 px-2 bg-brand-600 hover:bg-brand-500 text-white font-black text-xs rounded-xl shadow flex items-center justify-center gap-1 transition">
+                <i data-lucide="credit-card" class="w-3.5 h-3.5"></i>
+                <span>발권·입장 🎫</span>
+              </button>
+
+              <button type="button" onclick="handleHoldQueueTeam()" class="py-2 px-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl border border-slate-700 flex items-center justify-center gap-1 transition">
+                <i data-lucide="pause" class="w-3.5 h-3.5 text-amber-400"></i>
+                <span>부재 보류 ⏸️</span>
+              </button>
+
+              <button type="button" onclick="handleCancelQueueTeam()" class="py-2 px-2 bg-slate-900 hover:bg-rose-950 text-rose-400 font-bold text-xs rounded-xl border border-rose-900/60 flex items-center justify-center gap-1 transition">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                <span>접수 취소 ❌</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Bottom Held Teams Drawer Toggle -->
+      <div id="heldTeamsContainer" class="hidden pt-2 border-t border-slate-800/80">
+        <div class="flex items-center justify-between text-xs mb-2">
+          <span class="font-bold text-amber-400 flex items-center gap-1.5">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+            <span>부재 보류 목록 (<span id="heldTeamsCount">0</span>팀)</span>
+          </span>
+          <span class="text-[11px] text-slate-500">고객이 매표소로 돌아오면 [대기열 복귀]를 눌러주세요.</span>
+        </div>
+        <div id="heldTeamsList" class="flex flex-wrap gap-2"></div>
+      </div>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- 1.8. WRISTBAND RETURN & EXIT DESK SECTION (팔찌 반납 · 퇴장)       -->
+    <!-- ================================================================= -->
+    <section id="wristbandReturnSection" class="bg-gradient-to-br from-slate-900 via-emerald-950/20 to-slate-950 border border-emerald-800/60 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center font-black">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-black text-white flex items-center gap-2 flex-wrap">
+              <span>팔찌 반납 · 퇴장 데스크</span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800">
+                현재 체류 <b id="returnSectionInsideCount">0</b>명 / 누적 <b id="returnSectionIssuedCount">0</b>명
+              </span>
+            </h2>
+            <p class="text-[11px] text-slate-400">휴대전화 뒷번호 4자리로 오늘 체류 중인 팀을 찾고(동번호 중복 시 대기번호 등으로 구분), 미정산 확인 후 일부 또는 전체 퇴장 처리합니다.</p>
+          </div>
+        </div>
+
+        <!-- Search by Phone Last 4 -->
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <div class="relative flex-1 sm:w-64">
+            <i data-lucide="hash" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-emerald-400"></i>
+            <input type="text" id="returnPhoneLast4Input" maxlength="4" inputmode="numeric"
+              oninput="handleReturnLast4Input(this.value)"
+              placeholder="휴대전화 뒤 4자리 입력"
+              class="w-full bg-slate-950 border border-emerald-700/70 rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 font-mono font-black tracking-widest focus:outline-none focus:border-emerald-400">
+          </div>
+          <button type="button" id="btnSearchReturnTeams" onclick="renderWristbandReturnSection()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shrink-0">
+            뒷번호 조회
+          </button>
+          <button type="button" id="btnShowAllStayTeams" onclick="clearReturnSearch()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs shrink-0 border border-slate-700">
+            전체 체류팀
+          </button>
+        </div>
+      </div>
+
+      <!-- 비상 대피 즉시 퇴장 원칙 및 사후 인원 대조 패널 (대표 최종 결정 · 계약 E9) -->
+      <div id="emergencyEvacDeskBox" class="rounded-2xl border border-rose-800/80 bg-rose-950/35 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+        <div class="text-rose-100">
+          <div class="font-black text-rose-300 flex items-center gap-1.5">
+            <span>🚨 비상 대피 원칙: 입력·정산·팔찌 확인 없이 즉시 대피 우선</span>
+          </div>
+          <p class="text-[11px] text-rose-200/85 mt-0.5">
+            비상시에는 키패드 입력·미수금 정산·팔찌 회수 확인 없이 고객을 즉시 대피시키고, 안전 확보 후 직원이 실제 체류 인원 명단 스냅숏을 대조·기록합니다. (초과시간·팔찌 분실·파손 비용 자동 청구 없음)
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btnRecordEmergencyEvacDesk" onclick="handleEmergencyEvacuationDesk()"
+            class="px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-black text-xs shadow border border-rose-500/60">
+            📋 안전 확보 후 대피 인원 일괄 대조·기록
+          </button>
+        </div>
+      </div>
+      <div id="emergencyEvacResultBox" class="hidden rounded-2xl border-2 border-rose-500 bg-slate-950/95 p-3.5 text-xs text-slate-200 space-y-2"></div>
+
+      <!-- 동번호 중복 안내 배너 -->
+      <div id="returnDuplicateNotice" class="hidden rounded-2xl border-2 border-amber-500/80 bg-amber-950/80 px-4 py-3 text-xs text-amber-100 font-bold"></div>
+
+      <!-- 반납 결과 알림 배너 -->
+      <div id="returnResultBanner" class="hidden rounded-2xl border px-4 py-3 text-xs font-bold"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- 좌측: 체류 중인 팀 목록 (뒷번호 검색 결과 또는 오늘 체류 팀) -->
+        <div class="lg:col-span-5 space-y-2">
+          <div class="flex items-center justify-between text-xs text-slate-400 font-bold px-1">
+            <span id="returnTeamsListHeader">오늘 체류·입장 팀 목록</span>
+            <span id="returnTeamsCountBadge" class="font-mono text-emerald-400">0팀</span>
+          </div>
+          <div id="returnTeamsList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- 우측: 선택한 팀의 미정산 확인 및 팔찌 일부/전체 반납 처리 패널 -->
+        <div class="lg:col-span-7 bg-slate-950/90 border border-slate-800 rounded-2xl p-4">
+          <div id="returnActionEmpty" class="py-10 text-center text-slate-500 text-xs space-y-1">
+            <i data-lucide="watch" class="w-8 h-8 mx-auto text-slate-600 mb-1"></i>
+            <p class="font-bold text-slate-400">반납할 팀을 선택하거나 휴대전화 뒤 4자리를 입력해 주세요.</p>
+            <p class="text-[11px] text-slate-600">동일 뒷번호 팀이 2팀 이상이면 대기번호(#001)·보호자명·입장시각으로 구분해 선택할 수 있습니다.</p>
+          </div>
+          <div id="returnActionPanel" class="hidden space-y-3"></div>
+        </div>
+      </div>
+    </section>
 
     <!-- 2. Weekly Day Tabs Navigation -->
     <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-sm space-y-3">
@@ -248,7 +522,7 @@
       <!-- Search Input -->
       <div class="relative w-full md:w-96">
         <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"></i>
-        <input type="text" id="adminSearchInput" oninput="renderAdminList()" placeholder="보호자 성명, 휴대전화 뒷자리, 바우처 코드 검색..."
+        <input type="text" id="adminSearchInput" oninput="renderAdminList()" placeholder="휴대전화 뒷자리 또는 접수번호 검색"
           class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 font-mono">
       </div>
 
@@ -278,7 +552,7 @@
               <th class="py-3 px-3">보호자</th>
               <th class="py-3 px-3">연락처</th>
               <th class="py-3 px-3">지역</th>
-              <th class="py-3 px-3">동반 아동 (신장/체중)</th>
+              <th class="py-3 px-3">입장 인원 · 동반 아동 (신장)</th>
               <th class="py-3 px-3">서약 확인</th>
               <th class="py-3 px-3">현재 상태</th>
               <th class="py-3 px-3 text-right">매표 / 발권</th>
@@ -343,6 +617,17 @@
           <div id="modalChildrenList" class="space-y-1.5"></div>
         </div>
 
+        <!-- 입장 인원 · 발권된 이용권 (CLAUDE-014) -->
+        <div>
+          <h4 class="font-black text-slate-300 text-xs mb-2 flex items-center gap-1.5">
+            <i data-lucide="users" class="w-3.5 h-3.5 text-brand-400"></i>
+            <span>입장 인원 · 발권된 이용권</span>
+          </h4>
+          <div id="modalPartySummary" class="text-xs"></div>
+          <div id="modalTicketList" class="space-y-1.5 mt-2"></div>
+          <div id="modalOrderReceiptBox" class="mt-2.5"></div>
+        </div>
+
         <!-- Signature Display -->
         <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800 text-center">
           <span class="text-slate-500 block text-[10px] mb-1.5 text-left">보호자 서명 날인</span>
@@ -366,7 +651,72 @@
   </div>
 
   <!-- ================================================================= -->
-  <!-- 간이 매표·결제 모달 (BP-008) — 서약 → 권종 → 결제 → 발권 원스톱      -->
+  <!-- CUSTOMER-FACING 4-DIGIT PHONE PIN OVERLAY (직원 화면 전체 비노출)   -->
+  <!-- ================================================================= -->
+  <div id="customerPinOverlay" class="hidden fixed inset-0 z-[80] bg-slate-950 flex flex-col items-center justify-center p-4 select-none">
+    <div class="w-full max-w-md bg-slate-900 border-2 border-brand-500/70 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 text-center">
+      <!-- 상단 호출 번호 및 창구 안내 (개인정보 일절 없음) -->
+      <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span id="customerPinDeskBadge" class="px-3 py-1 rounded-full bg-brand-950 border border-brand-700 text-brand-300 text-xs font-black">1번 창구</span>
+          <span id="customerPinQueueBadge" class="px-3 py-1 rounded-full bg-amber-950 border border-amber-700 text-amber-300 text-sm font-black font-mono">호출 #---</span>
+        </div>
+        <button type="button" onclick="closeCustomerPinOverlay()" class="text-xs text-slate-500 hover:text-slate-300 font-bold px-2.5 py-1 rounded-lg bg-slate-800/80">
+          직원 화면으로 닫기 ✕
+        </button>
+      </div>
+
+      <!-- 핵심 안내 문구 (요구사항 2 지정 문구) -->
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-950 text-sky-300 border border-sky-800 text-xs font-extrabold">
+          <span>매표소 고객 본인 확인</span>
+        </div>
+        <h2 id="customerPinPromptTitle" class="text-xl sm:text-2xl font-black text-white leading-snug">
+          접수할 때 입력한 휴대전화 뒤 4자리를 눌러주세요
+        </h2>
+        <p id="customerPinSubNotice" class="text-xs text-slate-400">
+          확인 즉시 이용권 발권 및 입장이 함께 진행됩니다.
+        </p>
+      </div>
+
+      <!-- 4자리 숫자 표시 칸 -->
+      <div class="grid grid-cols-4 gap-3 max-w-xs mx-auto" aria-label="입력한 뒷번호 4자리">
+        <div id="pinDigit0" class="h-16 rounded-2xl bg-slate-950 border-2 border-slate-700 flex items-center justify-center text-3xl font-black font-mono text-brand-400">-</div>
+        <div id="pinDigit1" class="h-16 rounded-2xl bg-slate-950 border-2 border-slate-700 flex items-center justify-center text-3xl font-black font-mono text-brand-400">-</div>
+        <div id="pinDigit2" class="h-16 rounded-2xl bg-slate-950 border-2 border-slate-700 flex items-center justify-center text-3xl font-black font-mono text-brand-400">-</div>
+        <div id="pinDigit3" class="h-16 rounded-2xl bg-slate-950 border-2 border-slate-700 flex items-center justify-center text-3xl font-black font-mono text-brand-400">-</div>
+      </div>
+
+      <!-- 오류 또는 동번호 중복 팀 선택 영역 -->
+      <div id="customerPinError" class="hidden rounded-2xl bg-rose-950/90 border border-rose-700 px-4 py-2.5 text-xs font-bold text-rose-200"></div>
+
+      <div id="customerPinDupBox" class="hidden rounded-2xl bg-amber-950/90 border-2 border-amber-500 p-4 text-left space-y-2.5">
+        <div class="text-xs font-black text-amber-200">
+          ⚠️ 같은 뒷번호로 접수된 팀이 여러 팀 있습니다. 본인의 대기번호를 선택해 주세요.
+        </div>
+        <div id="customerPinDupList" class="space-y-2"></div>
+      </div>
+
+      <!-- 큰 숫자 키패드 -->
+      <div class="grid grid-cols-3 gap-3">
+        <button type="button" onclick="pressCustomerPinDigit('1')" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-brand-600 text-2xl font-black text-white shadow transition">1</button>
+        <button type="button" onclick="pressCustomerPinDigit('2')" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-brand-600 text-2xl font-black text-white shadow transition">2</button>
+        <button type="button" onclick="pressCustomerPinDigit('3')" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-brand-600 text-2xl font-black text-white shadow transition">3</button>
+        <button type="button" onclick="pressCustomerPinDigit('4')" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-brand-600 text-2xl font-black text-white shadow transition">4</button>
+        <button type="button" onclick="pressCustomerPinDigit('5')" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-brand-600 text-2xl font-black text-white shadow transition">5</button>
+        <button type="button" onclick="pressCustomerPinDigit('6')" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-brand-600 text-2xl font-black text-white shadow transition">6</button>
+        <button type="button" onclick="pressCustomerPinDigit('7')" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-brand-600 text-2xl font-black text-white shadow transition">7</button>
+        <button type="button" onclick="pressCustomerPinDigit('8')" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-brand-600 text-2xl font-black text-white shadow transition">8</button>
+        <button type="button" onclick="pressCustomerPinDigit('9')" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-brand-600 text-2xl font-black text-white shadow transition">9</button>
+        <button type="button" onclick="clearCustomerPinDigits()" class="h-16 rounded-2xl bg-slate-900 hover:bg-slate-800 text-sm font-black text-rose-300 border border-slate-700 transition">전체 지우기</button>
+        <button type="button" onclick="pressCustomerPinDigit('0')" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-brand-600 text-2xl font-black text-white shadow transition">0</button>
+        <button type="button" id="btnCustomerPinSubmit" onclick="submitCustomerPin()" class="h-16 rounded-2xl bg-brand-600 hover:bg-brand-500 text-base font-black text-white shadow-lg shadow-brand-600/30 transition">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- 간이 매표·결제 모달 (BP-008) — 서약 → 권종 → 결제 → 발권·즉시입장   -->
   <!-- ================================================================= -->
   <div id="payModal" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-2 sm:p-4 overflow-y-auto">
     <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-2xl shadow-2xl my-auto">
@@ -375,7 +725,7 @@
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800">
         <div>
           <h3 class="text-base font-black text-white flex items-center gap-2">
-            <span>💳 매표 결제 &amp; 발권</span>
+            <span>💳 매표 결제 · 발권 및 즉시 입장</span>
             <span id="payPassCode" class="font-mono text-xs px-2 py-0.5 rounded bg-brand-950 text-brand-300 border border-brand-800"></span>
           </h3>
           <p id="payGuardianInfo" class="text-[11px] text-slate-400 mt-0.5"></p>
@@ -384,8 +734,17 @@
       </div>
 
       <div class="p-4 sm:p-5 space-y-3">
+        <!-- 통신 끊김 / 서버 확인 대기 재시도 안내 배너 -->
+        <div id="payRetryBanner" class="hidden rounded-2xl border-2 border-amber-500 bg-amber-950/80 px-3.5 py-2.5 text-xs text-amber-100 font-bold flex items-center justify-between gap-2">
+          <span id="payRetryBannerText">⚠️ 이전 결제가 미확정(통신 끊김) 상태입니다. 발권·입장이 아직 처리되지 않았습니다(체류 0명 유지).</span>
+          <button type="button" id="payRetryBannerBtn" onclick="confirmPayment()" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs">동일 주문 재시도</button>
+        </div>
+
         <!-- 짚코스터 기상 잠금 경고 -->
         <div id="payCoasterWarn" class="hidden bg-rose-950/70 border border-rose-700 rounded-2xl px-3 py-2 text-[11px] text-rose-200 font-bold"></div>
+
+        <!-- 서약 인원 ↔ 발권 인원 대사 (CLAUDE-014) -->
+        <div id="payPartyCheck" class="hidden"></div>
 
         <!-- 권종 -->
         <div>
@@ -393,7 +752,7 @@
             <span class="text-[11px] font-black text-slate-300">이용권 (서약 인원 기준 자동 추천)</span>
             <span class="text-[10px] text-slate-500">36개월 미만 무료 자동 적용</span>
           </div>
-          <!-- 아동 권종 일괄 변경 (12시 이전엔 조조권이 자동 선택됨) -->
+          <!-- 아동 권종 일괄 변경 -->
           <div class="flex items-center gap-1.5 mb-2">
             <span class="text-[10px] text-slate-500 shrink-0">아동 권종 일괄</span>
             <div id="payChildPreset" class="flex items-center gap-1.5 flex-wrap"></div>
@@ -401,17 +760,22 @@
           <div id="payTicketRows" class="space-y-1.5"></div>
         </div>
 
-        <!-- 추가 품목 -->
+        <!-- 추가 품목 (체험 추가권 · 논슬립 양말 선택 구매, 매점 상품 진입점 제거) -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-black text-slate-300">추가 품목</span>
-            <select id="payAddonCategory" onchange="renderPaymentModal()" class="bg-slate-950 border border-slate-700 rounded-lg text-[11px] text-slate-300 px-2 py-1 outline-none">
-              <option value="addon_attraction">체험 / 짚코스터</option>
-              <option value="fnb">F&amp;B / 카페</option>
-              <option value="merchandise">굿즈 / 용품</option>
-            </select>
+            <span class="text-[11px] font-black text-slate-300">추가 품목 (체험 추가권 · 논슬립 양말)</span>
+            <span class="text-[10px] text-slate-400">논슬립 양말 기본 0켤레 · 3,000원/켤레 (인원 미포함)</span>
           </div>
-          <div id="payAddonRows" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+          <div id="payAddonRows" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- 영수증 품목 명세 (양말 수량·금액 별도 표시 · 발권/입장 인원 구분) -->
+        <div id="payReceiptPreviewBox" class="bg-slate-950 rounded-2xl border border-slate-800 p-3 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-black text-slate-300">🧾 영수증 품목 명세</span>
+            <span id="payReceiptHeadcountBadge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700/60">발권·입장 0명</span>
+          </div>
+          <div id="payReceiptLines" class="space-y-1 text-[11px]"></div>
         </div>
 
         <!-- 할인 & 합계 -->
@@ -480,9 +844,110 @@
     let isSafetyInspectionPassed = false;
     let selectedConsentId = null;
 
+    let deskQueuePollTimer = null;
+    let isStaffAuthFailed = false;
+
+    function stopQueuePolling() {
+      if (deskQueuePollTimer) {
+        clearInterval(deskQueuePollTimer);
+        deskQueuePollTimer = null;
+      }
+    }
+
+    function startQueuePolling() {
+      stopQueuePolling();
+      if (isStaffAuthFailed) return;
+      deskQueuePollTimer = setInterval(refreshDeskQueueView, 3000);
+    }
+
+    function isUnauthorizedStaff(resOrErr) {
+      if (!resOrErr) return false;
+      if (typeof resOrErr === 'string') return resOrErr.indexOf('UNAUTHORIZED_STAFF') !== -1;
+      try {
+        const str = JSON.stringify(resOrErr);
+        if (str.indexOf('UNAUTHORIZED_STAFF') !== -1) return true;
+      } catch (e) {}
+      const err = resOrErr.error ? String(resOrErr.error) : '';
+      const msg = resOrErr.message ? String(resOrErr.message) : '';
+      const code = resOrErr.code ? String(resOrErr.code) : '';
+      return err.indexOf('UNAUTHORIZED_STAFF') !== -1 ||
+             msg.indexOf('UNAUTHORIZED_STAFF') !== -1 ||
+             code.indexOf('UNAUTHORIZED_STAFF') !== -1;
+    }
+
+    function handleStaffAuthFailure(errorMsg) {
+      if (isStaffAuthFailed) return;
+      isStaffAuthFailed = true;
+
+      console.warn('[StaffAuth] Authentication failed (UNAUTHORIZED_STAFF). Stopping polling and clearing session:', errorMsg);
+
+      // 1. 직원 자동 조회·재시도 즉시 중단
+      stopQueuePolling();
+
+      // 2. 저장된 직원 암호 제거 (단, 진행 중 주문·티켓 복구 기록 bongplay_pending_order_* 는 보존)
+      try {
+        localStorage.removeItem('bongplay_staff_session_v2');
+        if (window.BongplayAuth && typeof BongplayAuth.clearSession === 'function') {
+          BongplayAuth.clearSession();
+        }
+      } catch (e) {
+        console.warn('Error clearing staff session:', e);
+      }
+
+      // UI 연결 배지 업데이트
+      const connBadge = document.getElementById('queueDeskConnBadge');
+      if (connBadge) {
+        connBadge.classList.remove('hidden');
+        const lastSyncTimeEl = document.getElementById('queueDeskLastSyncTime');
+        if (lastSyncTimeEl) lastSyncTimeEl.textContent = '직원 인증 만료 (재인증 필요)';
+      }
+
+      // 3. 재인증 성공 시에만 조회 재개 (타이머 중복 생성 방지)
+      const onReauthSuccess = function (newCode) {
+        console.log('[StaffAuth] Re-authentication successful. Resuming queue polling.');
+        isStaffAuthFailed = false;
+        startQueuePolling();
+        loadData();
+        refreshDeskQueueView();
+      };
+
+      // 4. 재인증 안내 창 표출
+      if (window.BongplayAuth && typeof BongplayAuth.promptReauth === 'function') {
+        BongplayAuth.promptReauth(onReauthSuccess);
+      } else if (typeof showAuthModal === 'function') {
+        showAuthModal(onReauthSuccess);
+      } else {
+        if (!document.getElementById('bongplay-auth-overlay')) {
+          const overlay = document.createElement('div');
+          overlay.id = 'bongplay-auth-overlay';
+          overlay.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(15,23,42,0.96);z-index:999999;display:flex;align-items:center;justify-content:center;color:#fff;';
+          overlay.innerHTML = '<div style="background:#1e293b;padding:24px;border-radius:12px;text-align:center;"><h3>직원 재인증 필요</h3><p>암호가 변경되었거나 만료되었습니다.<br>페이지를 새로고침하여 재인증하십시오.</p></div>';
+          document.body ? document.body.appendChild(overlay) : document.documentElement.appendChild(overlay);
+        }
+        alert('직원 인증이 만료되었거나 암호가 변경되었습니다.\n다시 인증해 주세요. (UNAUTHORIZED_STAFF)');
+      }
+    }
+
+    function getActiveOperatingDate() {
+      if (typeof window !== 'undefined' && window.__BONGPLAY_SIMULATED_DATE__) {
+        return String(window.__BONGPLAY_SIMULATED_DATE__).slice(0, 10);
+      }
+      return BongplaySync.toLocalDateStr(new Date());
+    }
+
+    function isLocalMockDbAllowed() {
+      if (typeof window !== 'undefined' && window.__BONGPLAY_MOCK_MODE__ === true) return true;
+      if (typeof window !== 'undefined' && window.__BONGPLAY_NET_DISCONNECTED__ === true) return false;
+      if (typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean' && !navigator.onLine) return false;
+      if (window.BongplaySync && typeof BongplaySync.isConfigured === 'function') {
+        return !BongplaySync.isConfigured();
+      }
+      return false;
+    }
+
     // 1. Initial Load
     document.addEventListener('DOMContentLoaded', async function () {
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
       BongplaySync.renderBadge('syncStatusBadge');
       
       // Realtime bus listener
@@ -493,115 +958,600 @@
       await checkSafetyInterlock();
       renderDateFilterBar();
       await loadData();
+      selectActiveDesk(1);
+      startQueuePolling();
+
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('view') === 'customer' || params.get('pin') === '1') {
+          openCustomerPinOverlay();
+        }
+      } catch (e) {}
     });
 
     // 현장 비치용 서약 QR 안내문 (A4) — 손님 서약 화면(consent.html) 주소를 QR 로 인쇄
-    function printConsentQrPoster() {
-      const consentUrl = new URL('consent.html', window.location.href).href.split('?')[0];
-      const host = window.location.hostname;
-      if (window.location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1') {
-        if (!confirm('지금 주소(' + window.location.origin + ')는 손님 휴대폰에서 열 수 없습니다.\n실제 배포 주소에서 인쇄해야 QR 이 작동합니다.\n\n그래도 미리보기를 열까요?')) return;
-      }
-
-      const box = document.createElement('div');
-      box.style.cssText = 'position:fixed;left:-9999px;top:0';
-      document.body.appendChild(box);
-      let qrSrc = '';
-      try {
-        new QRCode(box, { text: consentUrl, width: 480, height: 480, colorDark: '#064e3b', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
-        const canvas = box.querySelector('canvas');
-        qrSrc = canvas ? canvas.toDataURL('image/png') : ((box.querySelector('img') || {}).src || '');
-      } catch (e) {
-        console.warn('QR 생성 실패:', e);
-      }
-      box.remove();
-      if (!qrSrc) { alert('QR 코드를 만들지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침하세요.'); return; }
-
-      const site = (window.BongplaySite && BongplaySite.get) ? BongplaySite : null;
-      const facility = escapeHtml((site && site.get('facility.name')) || '리틀포레스트 봉플레이');
-      const address = escapeHtml((site && site.get('address.road')) || '');
-      const hong = site && site.findStaff ? site.findStaff('staff_hong') : null;
-      const phone = escapeHtml((site && site.get('contact.phone')) || (hong && hong.phone) || '');
-      const legal = escapeHtml((site && site.get('facility.legal_basis')) || '「어린이놀이시설 안전관리법」 시행규칙 제16조');
-
-      const w = window.open('', '_blank');
-      if (!w) { alert('팝업이 차단되었습니다. 브라우저에서 팝업을 허용해 주세요.'); return; }
-      w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>서약 QR 안내문</title>
-<style>
-  @page { size: A4; margin: 12mm; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: 'Pretendard','Malgun Gothic',sans-serif; color: #0f172a; background: #fff; }
-  .sheet { max-width: 186mm; margin: 0 auto; padding: 8mm 4mm; text-align: center; }
-  .tag { display: inline-block; padding: 4px 14px; border-radius: 999px; background: #d1fae5; color: #064e3b; font-weight: 900; font-size: 13px; }
-  h1 { font-size: 34px; line-height: 1.3; margin: 14px 0 8px; font-weight: 900; letter-spacing: -0.5px; }
-  h1 span { color: #047857; }
-  .lead { font-size: 15px; color: #475569; margin: 0 0 18px; }
-  .head { border-bottom: 3px solid #065f46; padding-bottom: 18px; }
-  .qr { display: inline-block; padding: 14px; border: 6px solid #059669; border-radius: 24px; margin: 22px 0 8px; }
-  .qr img { width: 85mm; height: 85mm; display: block; }
-  .hint { display: inline-block; font-size: 13px; font-weight: 800; color: #475569; background: #f1f5f9; padding: 5px 14px; border-radius: 999px; }
-  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 22px; padding-top: 18px; border-top: 1px solid #e2e8f0; text-align: left; }
-  .step { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 12px; }
-  .num { width: 26px; height: 26px; border-radius: 8px; background: #047857; color: #fff; font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
-  .step b { font-size: 14px; } .step p { margin: 4px 0 0; font-size: 12px; color: #64748b; line-height: 1.45; }
-  .url { margin-top: 14px; font-size: 11px; color: #94a3b8; word-break: break-all; }
-  .foot { margin-top: 16px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #64748b; display: flex; justify-content: space-between; gap: 12px; text-align: left; }
-  .bar { position: fixed; top: 12px; right: 12px; display: flex; gap: 8px; }
-  .bar button { padding: 10px 16px; border: 0; border-radius: 12px; font-weight: 900; cursor: pointer; background: #059669; color: #fff; }
-  .bar button.ghost { background: #e2e8f0; color: #0f172a; }
-  @media print { .bar { display: none; } }
-</style></head><body>
-<div class="bar"><button onclick="window.print()">인쇄 (A4)</button><button class="ghost" onclick="window.close()">닫기</button></div>
-<div class="sheet">
-  <div class="head">
-    <div class="tag">🌿 ${facility} 공식 현장 안내</div>
-    <h1>대기 없는 빠른 입장을 위한<br><span>모바일 안전이용서약</span></h1>
-    <p class="lead">스마트폰 카메라로 아래 QR 코드를 비추면 <strong>20초 만에 서약 완료!</strong></p>
-  </div>
-  <div class="qr"><img src="${qrSrc}" alt="안전이용서약 QR"></div><br>
-  <span class="hint">기본 카메라 앱을 켜서 QR을 비춰주세요</span>
-  <div class="steps">
-    <div class="step"><div class="num">1</div><b>QR 코드 촬영</b><p>앱 설치 없이 스마트폰 카메라로 촬영</p></div>
-    <div class="step"><div class="num">2</div><b>모바일 전자 서약</b><p>보호자 정보·자녀 입력 후 손가락으로 간편 서명</p></div>
-    <div class="step"><div class="num">3</div><b>매표소 즉시 발권</b><p>화면의 서약 QR·번호를 창구에 제시하고 입장</p></div>
-  </div>
-  <div class="url">${escapeHtml(consentUrl)}</div>
-  <div class="foot"><span>${legal} 준수</span><span>${facility}${address ? ' · ' + address : ''}${phone ? ' · 문의 ' + phone : ''}</span></div>
-</div>
-<script>window.onload = function () { setTimeout(function () { window.print(); }, 300); };<\/script>
-</body></html>`);
-      w.document.close();
-    }
-
-    // 고객이 입력한 성명·연락처 등을 innerHTML 에 넣기 전 이스케이프 (저장형 XSS 방지)
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
       return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    // 2. Safety Interlock Check (BP-003)
+    // 2. Safety & Thursday Closed Interlock Check (BP-003 + BEN-ENTRY-01)
     async function checkSafetyInterlock() {
       const banner = document.getElementById('safetyInterlockBanner');
-      const todayStr = BongplaySync.toLocalDateStr(new Date());
+      const thuBanner = document.getElementById('thursdayClosedBanner');
+      const todayStr = getActiveOperatingDate();
+
+      const isThu = (window.BongplayID && typeof BongplayID.isThursdayClosed === 'function')
+        ? BongplayID.isThursdayClosed(todayStr)
+        : false;
+
+      if (thuBanner) {
+        thuBanner.classList.toggle('hidden', !isThu);
+      }
 
       try {
-        const rawAudits = localStorage.getItem('bongplay_safety_audit_logs');
-        let audits = rawAudits ? JSON.parse(rawAudits) : [];
-        if (!audits.length && window.BongplaySync) {
+        let audits = [];
+        if (window.BongplaySync && typeof BongplaySync.select === 'function') {
           const res = await BongplaySync.select('safety_audits', `?audit_date=eq.${todayStr}&select=*`);
-          if (res.ok && res.data) audits = res.data;
+          if (res && res.ok && (!res.from_local_cache || isLocalMockDbAllowed()) && Array.isArray(res.data)) {
+            audits = res.data;
+          }
         }
 
-        const todayAudit = audits.find(a => (a.audit_date === todayStr) || (a.date || '').slice(0, 10) === todayStr);
-        if (todayAudit && todayAudit.decision === 'pass') {
+        const todayAudits = audits.filter(a => (a.audit_date === todayStr) || (a.date || '').slice(0, 10) === todayStr);
+        const hasFail = !BongplaySafetyState.passed(todayAudits);
+        todayAudits.sort(BongplaySafetyState.compare);
+        const latest = todayAudits[0];
+        if (!isThu && todayAudits.length > 0 && !hasFail && latest && latest.decision === 'pass') {
           isSafetyInspectionPassed = true;
-          banner.classList.add('hidden');
+          if (banner) banner.classList.add('hidden');
         } else {
           isSafetyInspectionPassed = false;
-          banner.classList.remove('hidden');
+          if (banner) banner.classList.toggle('hidden', isThu);
         }
       } catch (e) {
         console.warn('Safety interlock check failed:', e);
+        isSafetyInspectionPassed = false;
+        if (banner) banner.classList.remove('hidden');
+      }
+      return isSafetyInspectionPassed && !isThu;
+    }
+
+    /* ================= 대기열 관제 함수군 (ANT-006 / BEN-022) ================= */
+    let currentDeskNo = 1;
+    let isDeskPaused = false;
+    let currentCalledQueueEntry = null;
+    let lastKnownStaffQueueData = null;
+    let lastStaffQueueSuccessTime = null;
+
+    function formatKstTime(isoStr, includeSeconds) {
+      if (!isoStr) return '-';
+      try {
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return String(isoStr).slice(11, 19);
+        return d.toLocaleTimeString('ko-KR', {
+          timeZone: 'Asia/Seoul',
+          hour12: false,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: includeSeconds ? '2-digit' : undefined
+        });
+      } catch (e) {
+        return String(isoStr).slice(11, 19);
+      }
+    }
+
+    function showDeskNotice(msg, type) {
+      const banner = document.getElementById('deskCallNoticeBanner');
+      if (!banner) return;
+      banner.textContent = msg;
+      banner.className = 'text-xs p-3 rounded-2xl border font-bold mb-4 ' +
+        (type === 'warning' ? 'bg-amber-950/80 border-amber-800 text-amber-200 shadow' : 'bg-slate-900 border-slate-800 text-slate-300');
+      banner.classList.remove('hidden');
+    }
+
+    function hideDeskNotice() {
+      const banner = document.getElementById('deskCallNoticeBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    async function syncDeskStatusFromServer(deskNo) {
+      if (!window.BongplayQueue) return;
+      try {
+        const res = await BongplayQueue.getStaffQueueList(getActiveOperatingDate());
+        if (!res || !res.ok) { showDeskNotice('창구 상태를 확인하지 못했습니다. 직원 인증과 연결을 확인해 주세요.', 'warning'); return; }
+        const desks = Array.isArray(res.desks) ? res.desks : Object.values(res.desks || {});
+        const desk = desks.find(d => Number(d.desk_no) === Number(deskNo));
+        if (!desk || Number(deskNo) !== currentDeskNo) return;
+        isDeskPaused = Boolean(desk.is_paused);
+        updateDeskPauseButtonUI();
+      } catch(e) { showDeskNotice('창구 상태 연결 오류', 'warning'); }
+    }
+
+    function selectActiveDesk(deskNo) {
+      currentDeskNo = Number(deskNo) || 1;
+      document.getElementById('btnDeskSelect1').className = (currentDeskNo === 1)
+        ? 'px-2.5 py-1 rounded-lg bg-brand-600 text-white shadow'
+        : 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white';
+      document.getElementById('btnDeskSelect2').className = (currentDeskNo === 2)
+        ? 'px-2.5 py-1 rounded-lg bg-sky-600 text-white shadow'
+        : 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white';
+      document.getElementById('queueDeskActiveBadge').textContent = `${currentDeskNo}번 창구 배정`;
+      document.getElementById('queueDeskActiveBadge').className = (currentDeskNo === 1)
+        ? 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800'
+        : 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-950 text-sky-400 border border-sky-800';
+
+      if (window.BongplayQueue && BongplayQueue.store && BongplayQueue.store.desks && BongplayQueue.store.desks[currentDeskNo]) {
+        const qId = BongplayQueue.store.desks[currentDeskNo].current_queue_id;
+        currentCalledQueueEntry = qId ? BongplayQueue.store.getEntryById(qId) : null;
+        isDeskPaused = Boolean(BongplayQueue.store.desks[currentDeskNo].is_paused);
+      } else {
+        isDeskPaused = false;
+      }
+      updateDeskPauseButtonUI();
+      syncDeskStatusFromServer(currentDeskNo);
+      refreshDeskQueueView();
+    }
+
+    async function toggleCurrentDeskPause() {
+      isDeskPaused = !isDeskPaused;
+      if (window.BongplayQueue) {
+        const res = await BongplayQueue.setDeskPauseStatus(currentDeskNo, isDeskPaused);
+        if (isUnauthorizedStaff(res)) {
+          handleStaffAuthFailure(res.message);
+          return;
+        }
+      }
+      updateDeskPauseButtonUI();
+      if (!isDeskPaused) hideDeskNotice();
+      await refreshDeskQueueView();
+    }
+
+    function updateDeskPauseButtonUI() {
+      const btn = document.getElementById('btnToggleDeskPause');
+      const label = document.getElementById('deskPauseLabel');
+      if (!btn || !label) return;
+      if (isDeskPaused) {
+        btn.className = 'px-3 py-1.5 rounded-xl bg-rose-950 text-rose-300 font-bold border border-rose-800 flex items-center gap-1.5 transition shadow-sm';
+        label.textContent = '창구 일시 중지 중 (클릭 시 운영 재개)';
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 flex items-center gap-1.5 transition';
+        label.textContent = '창구 정상 운영 (클릭 시 일시 중지)';
+      }
+      window.lucide && window.lucide.createIcons();
+    }
+
+    function findQueueEntryForConsent(consentId) {
+      if (currentCalledQueueEntry && (currentCalledQueueEntry.consent_id === consentId || currentCalledQueueEntry.id === consentId)) {
+        return currentCalledQueueEntry;
+      }
+      if (lastKnownStaffQueueData) {
+        const all = (lastKnownStaffQueueData.called_teams || [])
+          .concat(lastKnownStaffQueueData.waiting_teams || [])
+          .concat(lastKnownStaffQueueData.held_teams || []);
+        const found = all.find(t => t.consent_id === consentId || t.id === consentId);
+        if (found) return found;
+      }
+      if (window.BongplayQueue && BongplayQueue.store && Array.isArray(BongplayQueue.store.entries)) {
+        const found = BongplayQueue.store.entries.find(t => t.consent_id === consentId || t.id === consentId);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    async function resolveQueueForIssue(rec) {
+      if(BongplayID.isExplicitTestMode?.())return findQueueEntryForConsent(rec.id);
+      const result=await BongplaySync.select('ticket_queue','?select=*&consent_id=eq.'+encodeURIComponent(rec.id)+'&queue_date=eq.'+getActiveOperatingDate());
+      if(!result.ok || result.from_local_cache)throw Error('대기정보 서버 조회에 실패했습니다. 결제하지 말고 연결 후 다시 시도해 주세요.');
+      const rows=(result.data||[]).filter(x=>x.site_id==='bongplay_bonghwa'&&x.status!=='canceled');
+      if(rows.length!==1)throw Error('해당 고객의 당일 대기정보를 하나로 확인할 수 없습니다. 새 결제는 진행하지 않습니다.');
+      rec.queue_id=rows[0].id;return rows[0];
+    }
+
+    async function handleCallNextQueueTeam() {
+      await checkSafetyInterlock();
+      const opDate = getActiveOperatingDate();
+      if (window.BongplayID && BongplayID.isThursdayClosed && BongplayID.isThursdayClosed(opDate)) {
+        showDeskNotice('🔒 목요일 정기 휴무일 인터록: 정기 휴무일에는 대기열 호출 및 매표 발권이 차단됩니다.', 'warning');
+        alert('🔒 목요일 정기 휴무일 인터록: 매주 목요일은 정기 휴무일이므로 대기열 호출 및 발권·입장이 차단됩니다.');
+        return;
+      }
+      if (!isSafetyInspectionPassed) {
+        showDeskNotice('🚨 일일 안전점검 미완료: 개장 전 안전점검을 먼저 승인해야 매표 대기열 호출이 가능합니다.', 'warning');
+        alert('🚨 일일 안전점검 미완료: 개장 전 안전점검을 먼저 승인해야 매표 대기열 호출이 가능합니다.');
+        return;
+      }
+      if (isDeskPaused) {
+        showDeskNotice(`⚠️ ${currentDeskNo}번 창구는 발권 일시 중지 상태입니다. 상단의 [운영 재개] 버튼을 누른 후 호출해 주십시오.`, 'warning');
+        alert(`⚠️ 현재 창구(${currentDeskNo}번)가 일시 중지 상태입니다. 상단의 중지 해제(운영 재개) 버튼을 누른 후 호출해 주세요.`);
+        return;
+      }
+
+      try {
+        const res = await BongplayQueue.callNext(currentDeskNo, 'desk_staff_' + currentDeskNo);
+        if (isUnauthorizedStaff(res)) {
+          handleStaffAuthFailure(res.message);
+          return;
+        }
+        if (res && res.ok && res.item) {
+          hideDeskNotice();
+          currentCalledQueueEntry = res.item;
+          const qNum = res.item.formatted_number || ('#' + String(res.item.queue_number || '').padStart(3, '0'));
+          showDeskNotice(`🔔 고객 안내 완료: 대기번호 ${qNum}번 → ${currentDeskNo}번 창구 호출 (고객 화면에서 휴대전화 뒤 4자리를 입력받아 주세요)`, 'info');
+          await refreshDeskQueueView();
+          if (!window.__BONGPLAY_DISABLE_AUTO_PIN_OVERLAY__) {
+            openCustomerPinOverlay(res.item);
+          }
+        } else {
+          const errMsg = res && res.message ? res.message : '대기 중인 팀이 없습니다.';
+          if (res && res.error === 'DESK_PAUSED') {
+            isDeskPaused = true;
+            updateDeskPauseButtonUI();
+            showDeskNotice(`⚠️ ${currentDeskNo}번 창구는 발권 일시 중지 상태입니다. 상단의 [운영 재개] 버튼을 누른 후 호출해 주십시오.`, 'warning');
+          } else {
+            showDeskNotice(`ℹ️ ${errMsg}`, 'info');
+          }
+          alert(errMsg);
+        }
+      } catch (e) {
+        if (isUnauthorizedStaff(e)) {
+          handleStaffAuthFailure(e && (e.message || String(e)));
+          return;
+        }
+        console.warn('Call next error:', e);
+        showDeskNotice('호출 처리 중 네트워크 오류가 발생했습니다.', 'warning');
+        alert('호출 처리 중 오류가 발생했습니다.');
+      }
+    }
+
+    async function handleRecallQueueTeam() {
+      if (!currentCalledQueueEntry) return;
+      try {
+        const res = await BongplayQueue.recall(currentCalledQueueEntry.id, currentDeskNo);
+        if (isUnauthorizedStaff(res)) {
+          handleStaffAuthFailure(res.message);
+          return;
+        }
+        if (res && res.ok && res.item) {
+          currentCalledQueueEntry = res.item;
+          await refreshDeskQueueView();
+          alert(`🔔 ${currentCalledQueueEntry.formatted_number}번 고객님을 재호출했습니다.`);
+        }
+      } catch (e) {
+        if (isUnauthorizedStaff(e)) {
+          handleStaffAuthFailure(e && (e.message || String(e)));
+          return;
+        }
+        console.warn('Recall error:', e);
+      }
+    }
+
+    async function handleStartQueueProcessing() {
+      if (!currentCalledQueueEntry) return;
+      try {
+        const res = await BongplayQueue.startProcessing(currentCalledQueueEntry.id, currentDeskNo);
+        if (isUnauthorizedStaff(res)) {
+          handleStaffAuthFailure(res.message);
+          return;
+        }
+        if (res && res.ok && res.item) {
+          currentCalledQueueEntry = res.item;
+          await refreshDeskQueueView();
+        }
+      } catch (e) {
+        if (isUnauthorizedStaff(e)) {
+          handleStaffAuthFailure(e && (e.message || String(e)));
+          return;
+        }
+        console.warn('Start processing error:', e);
+      }
+
+      if (currentCalledQueueEntry.consent_id) {
+        openPaymentModal(currentCalledQueueEntry.consent_id);
+      }
+    }
+
+    async function handleHoldQueueTeam() {
+      if (!currentCalledQueueEntry) return;
+      const reason = (prompt('부재 보류 사유를 입력하세요 (예: 호출 3회 부재, 화장실 이동)', '고객 부재') || '').trim();
+      if (!reason) return;
+
+      try {
+        const res = await BongplayQueue.holdNoShow(currentCalledQueueEntry.id, reason);
+        if (isUnauthorizedStaff(res)) {
+          handleStaffAuthFailure(res.message);
+          return;
+        }
+        if (res && res.ok) {
+          currentCalledQueueEntry = null;
+          await refreshDeskQueueView();
+          alert('⏸️ 해당 팀을 [부재 보류]로 전환했습니다. 대기 순번에서 제외되었습니다.');
+        }
+      } catch (e) {
+        if (isUnauthorizedStaff(e)) {
+          handleStaffAuthFailure(e && (e.message || String(e)));
+          return;
+        }
+        console.warn('Hold error:', e);
+      }
+    }
+
+    async function handleRestoreHeldTeam(queueId) {
+      if (!confirm('부재 보류된 고객을 다시 대기열로 복귀시키겠습니까? (규칙에 따라 대기열 맨 뒤로 복귀합니다)')) return;
+      try {
+        const res = await BongplayQueue.restoreHeld(queueId, 'desk_staff_' + currentDeskNo, '고객 창구 방문 복귀');
+        if (isUnauthorizedStaff(res)) {
+          handleStaffAuthFailure(res.message);
+          return;
+        }
+        if (res && res.ok) {
+          await refreshDeskQueueView();
+          alert('↩️ 대기열 맨 뒤로 정상 복귀되었습니다.');
+        } else {
+          alert('복귀 처리 실패: ' + (res?.message || '잠시 후 다시 시도해 주세요.'));
+        }
+      } catch (e) {
+        if (isUnauthorizedStaff(e)) {
+          handleStaffAuthFailure(e && (e.message || String(e)));
+          return;
+        }
+        console.warn('Restore held error:', e);
+      }
+    }
+
+    async function handleCancelQueueTeam() {
+      if (!currentCalledQueueEntry) return;
+      const reason = (prompt('접수 취소 사유를 입력하세요 (예: 고객 미방문 취소)', '고객 취소 요청') || '').trim();
+      if (!reason) return;
+
+      try {
+        const res = await BongplayQueue.cancelEntry(currentCalledQueueEntry.id, reason, 'desk_staff_' + currentDeskNo);
+        if (isUnauthorizedStaff(res)) {
+          handleStaffAuthFailure(res.message);
+          return;
+        }
+        if (res && res.ok) {
+          currentCalledQueueEntry = null;
+          await refreshDeskQueueView();
+          alert('❌ 대기 접수가 취소되었습니다.');
+        } else {
+          alert('접수 취소 실패: ' + (res?.message || '발권 완료 건은 취소할 수 없습니다.'));
+        }
+      } catch (e) {
+        if (isUnauthorizedStaff(e)) {
+          handleStaffAuthFailure(e && (e.message || String(e)));
+          return;
+        }
+        console.warn('Cancel queue error:', e);
+      }
+    }
+
+    async function refreshDeskQueueView() {
+      if (!window.BongplayQueue) return;
+      if (isStaffAuthFailed) return;
+      let waitingCount = null;
+      let heldList = null;
+      let calledTeams = null;
+      let isSuccess = false;
+
+      try {
+        // [Fix 6] 서버 관제 목록 RPC 조회
+        const staffListRes = await BongplayQueue.getStaffQueueList();
+        if (isUnauthorizedStaff(staffListRes)) {
+          handleStaffAuthFailure(staffListRes.message || '직원 인증 실패');
+          return;
+        }
+        if (staffListRes && staffListRes.ok) {
+          isSuccess = true;
+          const data = staffListRes.data || staffListRes.item || staffListRes;
+          lastKnownStaffQueueData = data;
+          lastStaffQueueSuccessTime = BongplayQueue.getKstTimeStr();
+
+          waitingCount = (data.waiting_count !== undefined) ? data.waiting_count : 0;
+          heldList = data.held_teams || [];
+          calledTeams = data.called_teams || [];
+        } else if (staffListRes && staffListRes.ok === false) {
+          // 서버에서 명시적으로 오류(권한 부족, 네트워크 실패 등)를 반환한 경우 fallback 하지 않고 실패 확정
+          isSuccess = false;
+        } else if (BongplayQueue.store && (!window.BongplaySync || typeof window.BongplaySync.rpc !== 'function')) {
+          // 오프라인 / 로컬 테스트 mock fallback (BongplaySync가 없을 때만 허용)
+          const todayStr = BongplayQueue.getKstDateStr();
+          let storeWaiting = 0;
+          let storeHeld = [];
+          BongplayQueue.store.entries.forEach(it => {
+            if (it.queue_date === todayStr) {
+              if (it.status === BongplayQueue.STATUS.WAITING) storeWaiting++;
+              if (it.status === BongplayQueue.STATUS.NO_SHOW) storeHeld.push(it);
+            }
+          });
+          waitingCount = storeWaiting;
+          heldList = storeHeld;
+          calledTeams = BongplayQueue.store.entries.filter(it => it.queue_date === todayStr && (it.status === BongplayQueue.STATUS.CALLED || it.status === BongplayQueue.STATUS.PROCESSING));
+          isSuccess = true;
+          lastStaffQueueSuccessTime = BongplayQueue.getKstTimeStr();
+        }
+      } catch (err) {
+        if (isUnauthorizedStaff(err)) {
+          handleStaffAuthFailure(err && (err.message || String(err)));
+          return;
+        }
+        console.warn('Failed to query staff queue list:', err);
+        isSuccess = false;
+      }
+
+      const connBadge = document.getElementById('queueDeskConnBadge');
+      const lastSyncTimeEl = document.getElementById('queueDeskLastSyncTime');
+
+      if (isSuccess) {
+        if (connBadge) connBadge.classList.add('hidden');
+      } else {
+        // 서버 실패: 연결 장애 및 마지막 갱신 시각 표시
+        if (connBadge) {
+          connBadge.classList.remove('hidden');
+          if (lastSyncTimeEl) lastSyncTimeEl.textContent = lastStaffQueueSuccessTime || '- (연결 전)';
+        }
+
+        // 마지막 정상 자료 유지 & 실패를 대기 0팀으로 표시하지 않음
+        if (lastKnownStaffQueueData) {
+          // 직전 정상 조회 결과가 0팀이었더라도 조회가 실패한 현재는 '대기 0팀'으로 단정하지 않고 미확인 처리
+          if (lastKnownStaffQueueData.waiting_count > 0) {
+            waitingCount = lastKnownStaffQueueData.waiting_count;
+          } else {
+            waitingCount = null;
+          }
+          heldList = lastKnownStaffQueueData.held_teams || [];
+          calledTeams = lastKnownStaffQueueData.called_teams || [];
+        } else {
+          waitingCount = null;
+        }
+      }
+
+      // 내 창구 배정 팀 확인
+      if (Array.isArray(calledTeams)) {
+        const myDeskTeam = calledTeams.find(t => t.desk_no === currentDeskNo);
+        if (myDeskTeam) {
+          currentCalledQueueEntry = myDeskTeam;
+        } else if (currentCalledQueueEntry && currentCalledQueueEntry.desk_no === currentDeskNo && isSuccess) {
+          currentCalledQueueEntry = null;
+        }
+      }
+
+      const waitEl = document.getElementById('queueDeskWaitCount');
+      const badgeEl = document.getElementById('queueAheadRealtimeBadge');
+
+      if (isSuccess && waitingCount !== null) {
+        if (waitEl) waitEl.textContent = waitingCount;
+        if (badgeEl) {
+          badgeEl.textContent = `대기 ${waitingCount}팀`;
+          badgeEl.className = 'text-amber-400 font-bold';
+        }
+      } else if (!isSuccess && waitingCount !== null && waitingCount > 0) {
+        // 조회 실패했으나 직전 확인된 대기팀(1팀 이상)이 있는 경우: 연결 장애 및 이전 수치 병기
+        if (waitEl) waitEl.textContent = waitingCount;
+        if (badgeEl) {
+          badgeEl.textContent = `대기 ${waitingCount}팀 (연결 장애)`;
+          badgeEl.className = 'text-rose-400 font-bold';
+        }
+      } else {
+        // 조회 실패 및 대기 인원 미확인 시 절대 '대기 0팀'을 표시하지 않음
+        if (waitEl) waitEl.textContent = '-';
+        if (badgeEl) {
+          badgeEl.textContent = '대기 확인 불가 (연결 장애)';
+          badgeEl.className = 'text-rose-400 font-bold';
+        }
+      }
+
+      const waitTime = BongplayQueue.calculateWaitTime({
+        aheadCount: (waitingCount !== null ? waitingCount : 0),
+        activeDesksCount: (isDeskPaused ? 0 : 1),
+        isDeskPaused: isDeskPaused
+      });
+      const valEl = document.getElementById('queueEstTimeDeskVal');
+      if (valEl) {
+        if (!isSuccess && waitingCount === null) {
+          valEl.textContent = '확인 불가 (연결 장애)';
+        } else {
+          valEl.textContent = waitTime.text || '집계 중';
+        }
+      }
+
+      const emptyBox = document.getElementById('deskCalledEmptyBox');
+      const teamBox = document.getElementById('deskCalledTeamBox');
+      if (!emptyBox || !teamBox) return;
+
+      if (currentCalledQueueEntry && (currentCalledQueueEntry.status === 'called' || currentCalledQueueEntry.status === 'processing')) {
+        emptyBox.classList.add('hidden');
+        teamBox.classList.remove('hidden');
+
+        document.getElementById('deskCalledNumberBadge').textContent = currentCalledQueueEntry.formatted_number || ('#' + currentCalledQueueEntry.queue_number);
+        document.getElementById('deskCalledStatusBadge').textContent = (currentCalledQueueEntry.status === 'processing') ? '발권 진행 중' : '호출 중';
+        document.getElementById('deskCalledStatusBadge').className = (currentCalledQueueEntry.status === 'processing')
+          ? 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-950 text-blue-300 border border-blue-700'
+          : 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-700';
+
+        document.getElementById('deskCalledGuardianName').textContent = (currentCalledQueueEntry.guardian_name || '미입력') + ' 님 일행';
+        document.getElementById('deskCalledDetailsText').textContent = `연락처: ${currentCalledQueueEntry.guardian_phone || '-'} · 인원: ${calledPartyText(currentCalledQueueEntry)}`;
+        document.getElementById('deskCalledTimeText').textContent = '호출: ' + (currentCalledQueueEntry.called_at ? formatKstTime(currentCalledQueueEntry.called_at, true) : '-');
+
+        // E8: 호출 알림 상태 보조 표시 (get_queue_call_notifications, 실패해도 다음 팀 자동 호출 없음)
+        const notifBadge = document.getElementById('deskCalledNotifBadge');
+        if (notifBadge && window.BongplayID && typeof BongplayID.getQueueCallNotifications === 'function') {
+          const notificationQueueId = currentCalledQueueEntry.id;
+          BongplayID.getQueueCallNotifications(notificationQueueId).then(nRes => {
+            if (!notifBadge || !currentCalledQueueEntry || currentCalledQueueEntry.id !== notificationQueueId) return;
+            const latestNotif = (nRes && nRes.ok && Array.isArray(nRes.items)) ? nRes.items[0] : null;
+            if (!latestNotif) {
+              notifBadge.textContent = '알림 대기';
+              notifBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900 text-slate-400 border border-slate-700';
+            } else if (latestNotif.status === 'sent') {
+              notifBadge.textContent = '알림톡 발송 접수';
+              notifBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700';
+            }
+            else if (latestNotif.status === 'unknown') {
+              notifBadge.textContent = '알림톡 결과 확인 필요';
+              notifBadge.className = 'text-[10px] font-bold text-amber-300';
+            } else if (latestNotif.status === 'expired') {
+              notifBadge.textContent = '알림 발송 기한 종료';
+              notifBadge.className = 'text-[10px] font-bold text-slate-400';
+            } else if (latestNotif.status === 'failed') {
+              notifBadge.textContent = '알림 발송 실패 (전광판 안내 유지)';
+              notifBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-700';
+            } else if (latestNotif.status === 'suppressed') {
+              const rLabel = latestNotif.suppress_reason === 'cooldown_60s' ? '60초 쿨다운' : (latestNotif.suppress_reason === 'daily_cap_3' ? '일 3회 상한' : '번호 미유효');
+              notifBadge.textContent = `알림 미발송 (${rLabel})`;
+              notifBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+            } else {
+              notifBadge.textContent = '알림 대기';
+              notifBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-800';
+            }
+          }).catch(() => {});
+        }
+      } else {
+        emptyBox.classList.remove('hidden');
+        teamBox.classList.add('hidden');
+      }
+
+      const heldDrawer = document.getElementById('heldTeamsContainer');
+      const heldCountEl = document.getElementById('heldTeamsCount');
+      const heldListEl = document.getElementById('heldTeamsList');
+      if (heldDrawer && heldCountEl && heldListEl) {
+        if (Array.isArray(heldList) && heldList.length > 0) {
+          heldDrawer.classList.remove('hidden');
+          heldCountEl.textContent = heldList.length;
+          heldListEl.innerHTML = heldList.map(h => `
+            <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs flex items-center gap-2">
+              <span class="font-bold text-amber-400">${h.formatted_number || ('#' + h.queue_number)}</span>
+              <span class="text-white">${escapeHtml(h.guardian_name || '고객')}</span>
+              <span class="text-slate-500 text-[11px]">(${h.hold_reason || '부재'})</span>
+              <button type="button" onclick="handleRestoreHeldTeam('${h.id}')" class="px-2 py-0.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-lg text-[10px]">복귀 ↩️</button>
+            </div>
+          `).join('');
+        } else if (isSuccess) {
+          heldDrawer.classList.add('hidden');
+        }
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // 서버 계약 원장(visit_entries, occupancy) 동기화 — 다중 단말(단말 1·단말 2) 간 상태 일관성 보장
+    async function syncServerVisitEntries(optionalLast4) {
+      if (!window.BongplayID) return;
+      if (typeof BongplayID.isExplicitTestMode === 'function' && BongplayID.isExplicitTestMode()) return;
+      try {
+        const todayYmd = getActiveOperatingDate();
+        if (typeof BongplayID.getVisitOccupancy === 'function') {
+          await BongplayID.getVisitOccupancy(todayYmd);
+        }
+        if (typeof BongplayID.searchVisitEntries === 'function') {
+          await BongplayID.searchVisitEntries({
+            last4: optionalLast4 ? String(optionalLast4).replace(/\D/g, '').slice(0, 4) : '',
+            include_exited: true,
+            business_date: todayYmd
+          });
+        }
+      } catch (e) {
+        console.warn('syncServerVisitEntries warning:', e);
       }
     }
 
@@ -609,28 +1559,63 @@
     async function loadData() {
       try {
         const raw = localStorage.getItem('bongplay_safety_consents');
+        let localList = [];
         if (raw) {
-          consents = JSON.parse(raw);
+          try { localList = JSON.parse(raw) || []; } catch (e) { localList = []; }
+        }
+
+        if (isLocalMockDbAllowed() && localList.length > 0) {
+          consents = localList;
         } else if (window.BongplaySync) {
           let res = null;
           const staffCode = window.BongplayAuth ? BongplayAuth.getAccessCode() : null;
-          if (BongplaySync.rpc && staffCode) {
+          if (BongplaySync.rpc && staffCode && (!BongplaySync.isConfigured || BongplaySync.isConfigured())) {
             const rpcRes = await BongplaySync.rpc('get_today_consents_secure', { p_access_code: staffCode });
-            if (rpcRes.ok && Array.isArray(rpcRes.data)) res = rpcRes;
+            if (isUnauthorizedStaff(rpcRes)) {
+              handleStaffAuthFailure(rpcRes.error || rpcRes.message || 'UNAUTHORIZED_STAFF');
+              return;
+            }
+            if (rpcRes && rpcRes.ok && Array.isArray(rpcRes.data)) res = rpcRes;
           }
           if (!res) {
             res = await BongplaySync.select('safety_consents', '?select=*&order=updated_at.desc&limit=200');
           }
-          if (res && res.ok && Array.isArray(res.data)) {
-            consents = res.data;
+          if (res && res.ok && Array.isArray(res.data) && res.data.length > 0) {
+            // 로컬에 pending_server_confirmation 상태가 있으면 덮어쓰지 않고 보존
+            const localById = {};
+            localList.forEach(c => { if (c && c.id) localById[c.id] = c; });
+            consents = res.data.map(srv => {
+              const loc = localById[srv.id];
+              let po = null;
+              try {
+                const rawPo = localStorage.getItem('bongplay_pending_order_' + srv.id);
+                if (rawPo) po = JSON.parse(rawPo);
+              } catch (e) {}
+              if (!(srv.is_issued || srv.isIssued) && ((loc && loc.ticketing_status === 'pending_server_confirmation') || (po && (po.pending_server_confirmation || po.payment_approved)))) {
+                return Object.assign({}, srv, {
+                  ticketing_status: 'pending_server_confirmation',
+                  pending_request_id: (po && po.confirm_request_id) || (loc && loc.pending_request_id) || null,
+                  pending_order_id: (po && po.order_id) || (loc && loc.pending_order_id) || null
+                });
+              }
+              return srv;
+            });
+            try { localStorage.setItem('bongplay_safety_consents', JSON.stringify(consents)); } catch (e) {}
+          } else {
+            consents = localList;
           }
+        } else {
+          consents = localList;
         }
+
+        await syncServerVisitEntries();
       } catch (e) {
         console.warn('Failed to load consents:', e);
       }
 
       updateSummaryStats();
       renderAdminList();
+      renderWristbandReturnSection();
     }
 
     // Date Utilities
@@ -638,7 +1623,7 @@
       if (item.created_date) return item.created_date;
       if (item.createdDate) return item.createdDate;
       if (item.arrival_at) return item.arrival_at.slice(0, 10);
-      return BongplaySync.toLocalDateStr(new Date());
+      return getActiveOperatingDate();
     }
 
     // 4. Weekly Day Tabs
@@ -658,7 +1643,7 @@
 
       const monday = getMondayOfOffset(currentWeekOffset);
       const dayNames = ['월', '화', '수', '목', '금', '토', '일'];
-      const todayYmd = BongplaySync.toLocalDateStr(new Date());
+      const todayYmd = getActiveOperatingDate();
 
       for (let i = 0; i < 7; i++) {
         const targetDate = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
@@ -680,7 +1665,7 @@
 
         card.innerHTML = `
           <div class="flex items-center justify-between">
-            <span class="text-[10px] font-bold ${i >= 5 ? 'text-amber-400' : 'text-slate-400'}">${dayNames[i]}요일</span>
+            <span class="text-[10px] font-bold ${i === 3 ? 'text-rose-400' : (i >= 5 ? 'text-amber-400' : 'text-slate-400')}">${dayNames[i]}요일${i === 3 ? '(휴무)' : ''}</span>
             ${isToday ? '<span class="text-[8px] px-1 py-0.2 rounded bg-brand-500 text-slate-950 font-black">오늘</span>' : ''}
           </div>
           <div class="font-mono text-xs font-black mt-1 text-slate-200">${ymd.slice(5)}</div>
@@ -700,6 +1685,7 @@
       renderDateFilterBar();
       updateSummaryStats();
       renderAdminList();
+      renderWristbandReturnSection();
     }
 
     function onCustomDateChange(e) {
@@ -718,39 +1704,45 @@
       renderAdminList();
     }
 
-    // 5. Update Statistics
+    // 5. Update Statistics (누적 입장 vs 현재 체류 vs 반납 퇴장 SSOT)
     function updateSummaryStats() {
-      const todayYmd = BongplaySync.toLocalDateStr(new Date());
+      const todayYmd = getActiveOperatingDate();
       const targetYmd = (activeDateFilter === 'today') ? todayYmd : activeDateFilter;
       
       const filtered = (targetYmd === 'all') ? consents : consents.filter(c => getConsentDateStr(c) === targetYmd);
+      const att = (window.BongplayID && typeof BongplayID.getDailyAttendance === 'function')
+        ? BongplayID.getDailyAttendance(targetYmd === 'all' ? null : targetYmd, filtered)
+        : { teams: filtered.length, totalAdults: 0, totalKids: 0, totalVis: 0, issuedTeams: 0, issuedVis: 0, issuedAdults: 0, issuedKids: 0, insideTeams: 0, insideVis: 0, returnedVis: 0, exitedTeams: 0, waitingTeams: 0, waitingVis: 0 };
 
-      const totalTeams = filtered.length;
-      const completedTeams = filtered.filter(c => c.isIssued || c.is_issued).length;
-      const waitingTeams = totalTeams - completedTeams;
+      document.getElementById('statTotalConsents').textContent = att.teams;
+      document.getElementById('statTotalPeopleSub').textContent = `총 ${att.totalVis}명 (성인 ${att.totalAdults} · 아동 ${att.totalKids})`;
+      document.getElementById('statCompletedConsents').textContent = att.issuedTeams;
+      const issuedEl = document.getElementById('statIssuedPeopleCount');
+      if (issuedEl) issuedEl.textContent = att.issuedVis;
+      document.getElementById('statCompletedPeopleSub').textContent = `발권 ${att.issuedVis}명 (어른 ${att.issuedAdults} · 아이 ${att.issuedKids})`;
 
-      let totalAdults = totalTeams;
-      let totalChildren = 0;
+      const insideEl = document.getElementById('statInsidePeopleCount');
+      if (insideEl) insideEl.textContent = att.insideVis;
+      const retEl = document.getElementById('statReturnedPeopleCount');
+      if (retEl) retEl.textContent = att.returnedVis || 0;
+      const insideSubEl = document.getElementById('statInsideBreakdownSub');
+      if (insideSubEl) insideSubEl.textContent = `체류 ${att.insideTeams}팀 · 퇴장완료 ${att.exitedTeams || 0}팀`;
 
-      filtered.forEach(c => {
-        const chCount = (c.children && Array.isArray(c.children)) ? c.children.length : 0;
-        totalChildren += chCount;
-      });
+      document.getElementById('statWaitingConsents').textContent = att.waitingTeams;
+      document.getElementById('statWaitingPeopleSub').textContent = `대기 ${att.waitingTeams}팀 (${att.waitingVis}명)`;
+      document.getElementById('statTotalChildren').textContent = att.totalKids;
 
-      document.getElementById('statTotalConsents').textContent = totalTeams;
-      document.getElementById('statTotalPeopleSub').textContent = `총 ${totalAdults + totalChildren}명 (성인 ${totalAdults} · 아동 ${totalChildren})`;
-      document.getElementById('statCompletedConsents').textContent = completedTeams;
-      document.getElementById('statCompletedPeopleSub').textContent = `발권 완료 ${completedTeams}팀`;
-      document.getElementById('statWaitingConsents').textContent = waitingTeams;
-      document.getElementById('statWaitingPeopleSub').textContent = `대기 ${waitingTeams}팀`;
-      document.getElementById('statTotalChildren').textContent = totalChildren;
+      const retSecInside = document.getElementById('returnSectionInsideCount');
+      const retSecIssued = document.getElementById('returnSectionIssuedCount');
+      if (retSecInside) retSecInside.textContent = att.insideVis;
+      if (retSecIssued) retSecIssued.textContent = att.issuedVis;
     }
 
     // 6. Render Table
     function renderAdminList() {
       const tbody = document.getElementById('consentTableBody');
       const search = (document.getElementById('adminSearchInput').value || '').trim().toLowerCase();
-      const todayYmd = BongplaySync.toLocalDateStr(new Date());
+      const todayYmd = getActiveOperatingDate();
       const targetYmd = (activeDateFilter === 'today') ? todayYmd : activeDateFilter;
 
       let list = (targetYmd === 'all') ? consents : consents.filter(c => getConsentDateStr(c) === targetYmd);
@@ -763,7 +1755,8 @@
           const name = (c.guardianName || c.guardian_name || '').toLowerCase();
           const phone = (c.guardianPhone || c.guardian_phone || '').replace(/[^0-9]/g, '');
           const pass = (c.passCode || c.pass_code || '').toLowerCase();
-          return name.includes(search) || phone.includes(search) || pass.includes(search);
+          const qNum = String(c.formatted_queue_number || c.queue_number || '').toLowerCase();
+          return name.includes(search) || phone.includes(search) || pass.includes(search) || qNum.includes(search);
         });
       }
 
@@ -776,43 +1769,68 @@
             </td>
           </tr>
         `;
-        lucide.createIcons();
+        window.lucide && window.lucide.createIcons();
         return;
       }
 
       tbody.innerHTML = list.map(rec => {
-        const isIssued = rec.isIssued || rec.is_issued;
+        const st = (window.BongplayID && typeof BongplayID.getConsentInsideState === 'function')
+          ? BongplayID.getConsentInsideState(rec)
+          : { isIssued: Boolean(rec.isIssued || rec.is_issued), issuedTotal: BongplayID.getPartyComposition(rec).total, insideCount: (rec.isIssued || rec.is_issued) ? BongplayID.getPartyComposition(rec).total : 0, returnedCount: 0, isExited: false };
+        const isIssued = Boolean(st.isIssued);
+        const isPendingConfirm = Boolean(!isIssued && (st.pendingServerConfirmation || rec.ticketing_status === 'pending_server_confirmation'));
         const passCode = rec.passCode || rec.pass_code || ('BP-' + (rec.id || '').slice(0, 6));
+        const qEntry = findQueueEntryForConsent(rec.id);
+        const qBadge = rec.formatted_queue_number || (rec.queue_number ? ('#' + String(rec.queue_number).padStart(3, '0')) : (qEntry ? (qEntry.formatted_number || ('#' + qEntry.queue_number)) : ''));
         const timeStr = BongplaySync.toLocalTimeStr(rec.arrival_at || rec.created_date || rec.updated_at);
         const children = rec.children || [];
         const chDesc = escapeHtml(children.map(ch => `${ch.name}(${ch.height ? ch.height + 'cm' : '키미입력'})`).join(', ') || '아동 없음');
 
+        let statusBadgeHtml = '';
+        if (isPendingConfirm) {
+          statusBadgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-950 text-amber-200 border border-amber-500">⏳ 서버 확인 대기 (결제 승인됨)</span>`;
+        } else if (!isIssued) {
+          statusBadgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-950 text-amber-300 border border-amber-800">발권대기${qBadge ? ' ' + escapeHtml(qBadge) : ''}</span>`;
+        } else if (st.isExited || st.insideCount === 0) {
+          statusBadgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">전원 퇴장 (${st.returnedCount}/${st.issuedTotal}명 반납)</span>`;
+        } else if (st.returnedCount > 0) {
+          statusBadgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-950 text-cyan-300 border border-cyan-700">일부 퇴장 · 체류 ${st.insideCount}/${st.issuedTotal}명</span>`;
+        } else {
+          statusBadgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-700">입장·체류 중 (${st.insideCount}명)</span>`;
+        }
+
         return `
-          <tr class="hover:bg-slate-800/40 transition cursor-pointer ${isIssued ? 'opacity-75' : 'bg-slate-900/30'}" onclick="openDetailModal('${escapeHtml(String(rec.id).replace(/'/g, ''))}')">
+          <tr class="hover:bg-slate-800/40 transition cursor-pointer ${isIssued ? 'opacity-90' : 'bg-slate-900/30'}" onclick="openDetailModal('${escapeHtml(String(rec.id).replace(/'/g, ''))}')">
             <td class="py-3 px-3 font-mono text-slate-300">${timeStr}</td>
             <td class="py-3 px-3">
+              ${qBadge ? `<span class="font-mono font-black text-amber-300 bg-amber-950/90 px-1.5 py-0.5 rounded border border-amber-700/70 mr-1">${escapeHtml(qBadge)}</span>` : ''}
               <span class="font-mono font-bold text-brand-400 bg-brand-950/80 px-2 py-0.5 rounded border border-brand-800/60">${escapeHtml(passCode)}</span>
             </td>
             <td class="py-3 px-3 font-bold text-white">${escapeHtml(rec.guardianName || rec.guardian_name || '미입력')}</td>
             <td class="py-3 px-3 font-mono text-slate-400">${escapeHtml(rec.guardianPhone || rec.guardian_phone || '-')}</td>
             <td class="py-3 px-3 text-slate-300">${escapeHtml(rec.residence || '일반')}</td>
-            <td class="py-3 px-3 text-slate-300 max-w-xs truncate" title="${chDesc}">${chDesc}</td>
+            <td class="py-3 px-3 text-slate-300 max-w-xs" title="${chDesc}">
+              <span class="inline-block px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[11px] font-black text-brand-300 mr-1 whitespace-nowrap">${escapeHtml(BongplayID.formatParty(BongplayID.getPartyComposition(rec), true))}</span>
+              <span class="align-middle">${chDesc}</span>
+            </td>
             <td class="py-3 px-3">
               <span class="inline-flex items-center gap-1 text-[11px] text-emerald-400">
                 <i data-lucide="check" class="w-3.5 h-3.5"></i> 서약완료
               </span>
             </td>
             <td class="py-3 px-3">
-              ${isIssued
-                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-950 text-blue-300 border border-blue-800">발권완료</span>'
-                : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-950 text-amber-300 border border-amber-800">발권대기</span>'
-              }
+              ${statusBadgeHtml}
             </td>
-            <td class="py-3 px-3 text-right" onclick="event.stopPropagation()">
+            <td class="py-3 px-3 text-right space-x-1 whitespace-nowrap" onclick="event.stopPropagation()">
               ${isIssued
-                ? `<button onclick="toggleTicketIssue('${escapeHtml(String(rec.id).replace(/'/g, ''))}', false)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-400 text-xs rounded-lg transition font-bold">발권취소</button>`
+                ? `${st.insideCount > 0 ? `<button onclick="selectReturnTeam('${escapeHtml(String(rec.id).replace(/'/g, ''))}', true)" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-600 text-white text-xs rounded-lg transition font-black">팔찌반납</button>` : ''}
+                   <button onclick="toggleTicketIssue('${escapeHtml(String(rec.id).replace(/'/g, ''))}', false)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-400 text-xs rounded-lg transition font-bold">발권취소</button>`
+                : isPendingConfirm
+                ? `<button onclick="openPaymentModal('${escapeHtml(String(rec.id).replace(/'/g, ''))}')" class="px-3 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs rounded-lg transition font-black shadow inline-flex items-center gap-1">
+                    🔄 서버 결과 확인
+                   </button>`
                 : `<button onclick="toggleTicketIssue('${escapeHtml(String(rec.id).replace(/'/g, ''))}', true)" ${!isSafetyInspectionPassed ? 'disabled title="안전점검 미완료로 발권이 잠겨 있습니다"' : ''} class="px-3 py-1 bg-brand-600 hover:bg-brand-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs rounded-lg transition font-black shadow flex items-center gap-1 inline-flex">
-                    <i data-lucide="ticket" class="w-3 h-3"></i> 즉시발권
+                    <i data-lucide="ticket" class="w-3 h-3"></i> 발권·입장
                    </button>`
               }
             </td>
@@ -820,14 +1838,740 @@
         `;
       }).join('');
 
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
+    }
+
+    /* ================= 매표소 고객용 뒷번호 4자리 키패드 (요구사항 2) ================= */
+    let customerPinDigits = '';
+
+    function openCustomerPinOverlay(calledEntry) {
+      customerPinDigits = '';
+      const entry = calledEntry || currentCalledQueueEntry;
+      const deskBadge = document.getElementById('customerPinDeskBadge');
+      const queueBadge = document.getElementById('customerPinQueueBadge');
+      if (deskBadge) deskBadge.textContent = `${currentDeskNo}번 창구`;
+      if (queueBadge) {
+        if (entry && (entry.formatted_number || entry.queue_number)) {
+          queueBadge.textContent = `호출 ${entry.formatted_number || ('#' + String(entry.queue_number).padStart(3, '0'))}`;
+        } else {
+          queueBadge.textContent = '창구 본인 확인';
+        }
+      }
+      const errBox = document.getElementById('customerPinError');
+      const dupBox = document.getElementById('customerPinDupBox');
+      if (errBox) { errBox.classList.add('hidden'); errBox.textContent = ''; }
+      if (dupBox) dupBox.classList.add('hidden');
+      renderCustomerPinDigits();
+      document.getElementById('customerPinOverlay').classList.remove('hidden');
+    }
+
+    function closeCustomerPinOverlay() {
+      document.getElementById('customerPinOverlay').classList.add('hidden');
+      customerPinDigits = '';
+    }
+
+    function renderCustomerPinDigits() {
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById('pinDigit' + i);
+        if (!el) continue;
+        const ch = customerPinDigits[i] || '';
+        el.textContent = ch || '-';
+        el.className = ch
+          ? 'h-16 rounded-2xl bg-brand-950 border-2 border-brand-500 flex items-center justify-center text-3xl font-black font-mono text-white shadow-inner'
+          : 'h-16 rounded-2xl bg-slate-950 border-2 border-slate-700 flex items-center justify-center text-3xl font-black font-mono text-slate-600';
+      }
+    }
+
+    function pressCustomerPinDigit(d) {
+      if (customerPinDigits.length >= 4) return;
+      customerPinDigits += String(d).replace(/\D/g, '').slice(0, 1);
+      const errBox = document.getElementById('customerPinError');
+      if (errBox) errBox.classList.add('hidden');
+      renderCustomerPinDigits();
+      if (customerPinDigits.length === 4) {
+        submitCustomerPin();
+      }
+    }
+
+    function clearCustomerPinDigits() {
+      customerPinDigits = '';
+      const errBox = document.getElementById('customerPinError');
+      const dupBox = document.getElementById('customerPinDupBox');
+      if (errBox) errBox.classList.add('hidden');
+      if (dupBox) dupBox.classList.add('hidden');
+      renderCustomerPinDigits();
+    }
+
+    async function submitCustomerPin() {
+      const errBox = document.getElementById('customerPinError');
+      const dupBox = document.getElementById('customerPinDupBox');
+      if (dupBox) dupBox.classList.add('hidden');
+      if (customerPinDigits.length !== 4) {
+        if (errBox) {
+          errBox.textContent = '휴대전화 뒤 4자리를 모두 눌러주세요.';
+          errBox.classList.remove('hidden');
+        }
+        return;
+      }
+
+      // [계약 E1·E2 및 대표 지시] 고객용 키패드는 현재 호출한 팀(currentCalledQueueEntry.id)과만 뒷번호를 대조하고,
+      // 직원 화면이나 다른 가족 목록(#customerPinDupBox)을 절대 노출하지 않는다.
+      if (!currentCalledQueueEntry || !currentCalledQueueEntry.id) {
+        if (errBox) {
+          errBox.textContent = '현재 창구에 호출된 대기번호가 없습니다. 직원이 대기번호를 먼저 호출해 주세요.';
+          errBox.classList.remove('hidden');
+        }
+        customerPinDigits = '';
+        renderCustomerPinDigits();
+        return;
+      }
+
+      if (window.BongplayID && typeof BongplayID.verifyVisitGuardianLast4 === 'function') {
+        const vRes = await BongplayID.verifyVisitGuardianLast4(currentCalledQueueEntry.id, customerPinDigits, {
+          desk_number: currentDeskNo,
+          staff_id: 'desk_staff_' + currentDeskNo
+        });
+        if (!vRes || !vRes.ok || vRes.matched === false) {
+          let errMsg = `입력하신 뒷번호(${customerPinDigits})가 현재 호출된 대기팀(${currentCalledQueueEntry.formatted_number || ('#' + currentCalledQueueEntry.queue_number)})과 일치하지 않습니다.`;
+          if (vRes && vRes.error === 'LAST4_LOCKED') {
+            errMsg = `🔒 ${vRes.message}`;
+          } else if (vRes && typeof vRes.attempts_left === 'number') {
+            errMsg += ` (남은 시도: ${vRes.attempts_left}회)`;
+          } else if (vRes && vRes.message) {
+            errMsg = vRes.message;
+          }
+          if (errBox) {
+            errBox.textContent = errMsg;
+            errBox.classList.remove('hidden');
+          }
+          customerPinDigits = '';
+          renderCustomerPinDigits();
+          return;
+        }
+        const targetConsentId = vRes.consent_id || currentCalledQueueEntry.consent_id;
+        await selectCustomerPinCandidate(targetConsentId, true);
+        return;
+      }
+
+      await selectCustomerPinCandidate(currentCalledQueueEntry.consent_id, false);
+    }
+
+    async function selectCustomerPinCandidate(consentId, alreadyVerified) {
+      if (!consentId) return;
+      const errBox = document.getElementById('customerPinError');
+      const rec = consents.find(c => c.id === consentId);
+      const pinToVerify = (customerPinDigits && customerPinDigits.length === 4)
+        ? customerPinDigits
+        : String((rec && (rec.guardianPhone || rec.guardian_phone)) || '').replace(/\D/g, '').slice(-4);
+
+      // 호출된 대기열 항목이 있거나 해당 팀의 대기열 항목이 있으면 발권 진행(processing) 전환 및 계약 E2(verify_visit_guardian_last4) 기록
+      const qEntry = findQueueEntryForConsent(consentId);
+      if (qEntry && window.BongplayQueue) {
+        let stRes = null;
+        if (qEntry.status === 'waiting') {
+          try { stRes = await BongplayQueue.startProcessing(qEntry.id, currentDeskNo); } catch (e) {}
+          qEntry.status = 'processing';
+        }
+        if (!alreadyVerified && window.BongplayID && typeof BongplayID.verifyVisitGuardianLast4 === 'function' && pinToVerify.length === 4) {
+          const vRes = await BongplayID.verifyVisitGuardianLast4(qEntry.id, pinToVerify);
+          if (!vRes || !vRes.ok || vRes.matched === false) {
+            if (errBox) {
+              errBox.textContent = (vRes && vRes.message)
+                ? vRes.message
+                : `본인 확인에 실패했습니다.${vRes && typeof vRes.attempts_left === 'number' ? ' (남은 시도: ' + vRes.attempts_left + '회)' : ''}`;
+              errBox.classList.remove('hidden');
+            }
+            return;
+          }
+        }
+        if (qEntry.status === 'called') {
+          try { stRes = await BongplayQueue.startProcessing(qEntry.id, currentDeskNo); } catch (e) {}
+        }
+        qEntry.status = 'processing';
+        currentCalledQueueEntry = (stRes && stRes.ok && stRes.item) ? stRes.item : qEntry;
+      }
+      closeCustomerPinOverlay();
+      await loadData();
+      await refreshDeskQueueView();
+      openPaymentModal(consentId);
+    }
+
+    /* ================= 팔찌 반납 · 퇴장 관리 데스크 (요구사항 3) ================= */
+    let selectedReturnConsentId = null;
+
+    function scrollToWristbandReturn() {
+      const sec = document.getElementById('wristbandReturnSection');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const inp = document.getElementById('returnPhoneLast4Input');
+      if (inp) setTimeout(() => inp.focus(), 250);
+    }
+
+    function handleReturnLast4Input(val) {
+      const clean = String(val || '').replace(/\D/g, '').slice(0, 4);
+      const inp = document.getElementById('returnPhoneLast4Input');
+      if (inp && inp.value !== clean) inp.value = clean;
+      renderWristbandReturnSection(clean);
+      if (clean.length === 4 && window.BongplayID && typeof BongplayID.isExplicitTestMode === 'function' && !BongplayID.isExplicitTestMode()) {
+        syncServerVisitEntries(clean).then(() => {
+          updateSummaryStats();
+          renderWristbandReturnSection(clean);
+        }).catch(() => {});
+      }
+    }
+
+    function clearReturnSearch() {
+      const inp = document.getElementById('returnPhoneLast4Input');
+      if (inp) inp.value = '';
+      const banner = document.getElementById('returnResultBanner');
+      if (banner) banner.classList.add('hidden');
+      renderWristbandReturnSection('');
+      if (window.BongplayID && typeof BongplayID.isExplicitTestMode === 'function' && !BongplayID.isExplicitTestMode()) {
+        syncServerVisitEntries('').then(() => {
+          updateSummaryStats();
+          renderWristbandReturnSection('');
+        }).catch(() => {});
+      }
+    }
+
+    function renderWristbandReturnSection(explicitLast4) {
+      const inp = document.getElementById('returnPhoneLast4Input');
+      const last4 = (explicitLast4 !== undefined ? explicitLast4 : (inp ? inp.value : '')).replace(/\D/g, '');
+      const todayYmd = getActiveOperatingDate();
+      const targetYmd = (activeDateFilter === 'today' || activeDateFilter === 'all') ? todayYmd : activeDateFilter;
+
+      const res = (window.BongplayID && typeof BongplayID.findStayTeamsByPhoneLast4 === 'function')
+        ? BongplayID.findStayTeamsByPhoneLast4(last4, targetYmd, true)
+        : { ok: true, matches: [], activeMatches: [], isDuplicate: false };
+
+      const dupNotice = document.getElementById('returnDuplicateNotice');
+      if (dupNotice) {
+        if (last4 && res.isDuplicate) {
+          dupNotice.innerHTML = `⚠️ 뒷번호 <b class="text-white font-mono">[${escapeHtml(last4)}]</b> 일치 팀이 <b class="text-amber-300">${res.matches.length}팀</b> 있습니다. 아래 목록에서 <b class="text-white">대기번호·보호자 성명·입장시각·인원</b>을 확인하여 반납할 팀을 선택해 주세요.`;
+          dupNotice.classList.remove('hidden');
+        } else {
+          dupNotice.classList.add('hidden');
+        }
+      }
+
+      const listHeader = document.getElementById('returnTeamsListHeader');
+      const countBadge = document.getElementById('returnTeamsCountBadge');
+      const listEl = document.getElementById('returnTeamsList');
+      if (listHeader) {
+        listHeader.textContent = last4 ? `뒷번호 [${last4}] 검색 결과` : `오늘 발권·체류 팀 목록 (${targetYmd})`;
+      }
+      if (countBadge) {
+        countBadge.textContent = `${res.matches.length}팀 (체류 ${res.activeMatches.length}팀)`;
+      }
+
+      if (!listEl) return;
+      if (!res.matches.length) {
+        listEl.innerHTML = `
+          <div class="p-6 rounded-2xl border border-slate-800 bg-slate-950/60 text-center text-xs text-slate-500">
+            ${last4 ? `뒷번호 [${escapeHtml(last4)}]로 조회된 오늘 입장 팀이 없습니다.` : '오늘 발권·입장된 체류 팀이 아직 없습니다.'}
+          </div>
+        `;
+        if (!selectedReturnConsentId) {
+          document.getElementById('returnActionEmpty')?.classList.remove('hidden');
+          document.getElementById('returnActionPanel')?.classList.add('hidden');
+        }
+        return;
+      }
+
+      // 만약 검색 결과가 1팀뿐이면 자동 선택, 동번호 중복(2팀 이상)이면 직원이 구분 선택하도록 유도
+      if (last4.length === 4 && res.matches.length === 1) {
+        selectedReturnConsentId = res.matches[0].consent_id || res.matches[0].entry_id;
+      } else if (selectedReturnConsentId && !res.matches.some(m => m.consent_id === selectedReturnConsentId || m.entry_id === selectedReturnConsentId)) {
+        selectedReturnConsentId = res.matches[0].consent_id || res.matches[0].entry_id;
+      }
+
+      listEl.innerHTML = res.matches.map(m => {
+        const teamKey = m.consent_id || m.entry_id;
+        const qEntry = findQueueEntryForConsent(teamKey);
+        const qLabel = m.formatted_queue_number || (qEntry ? (qEntry.formatted_number || ('#' + String(qEntry.queue_number).padStart(3, '0'))) : '대기번호 -');
+        const isSelected = selectedReturnConsentId === m.consent_id || selectedReturnConsentId === m.entry_id;
+        const entryTime = BongplaySync.toLocalTimeStr(m.entry_at);
+        const hasPendingRet = Boolean(m.pending_return && m.pending_return.request_id);
+        return `
+          <div data-return-team-card="${escapeHtml(teamKey)}"
+            onclick="selectReturnTeam('${escapeHtml(teamKey)}')"
+            class="p-3 rounded-2xl border cursor-pointer transition ${
+              isSelected
+                ? 'border-emerald-400 bg-emerald-950/50 ring-1 ring-emerald-400/50'
+                : (m.is_exited ? 'border-slate-800 bg-slate-950/40 opacity-65' : 'border-slate-800 bg-slate-950 hover:border-slate-700')
+            }">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/50 text-amber-300 font-mono font-black text-xs shrink-0">${escapeHtml(qLabel)}</span>
+                <span class="font-black text-white text-sm truncate">${escapeHtml(m.guardian_name)} 님</span>
+                <span class="font-mono text-xs text-slate-400 shrink-0">(${escapeHtml(m.phone_last4)})</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${
+                hasPendingRet
+                  ? 'bg-amber-950 text-amber-200 border border-amber-500'
+                  : m.is_exited
+                  ? 'bg-slate-800 text-slate-400 border border-slate-700'
+                  : (m.returned_count > 0 ? 'bg-cyan-950 text-cyan-300 border border-cyan-700' : 'bg-emerald-950 text-emerald-300 border border-emerald-700')
+              }">
+                ${hasPendingRet ? `⏳ 서버 확인 대기 (체류 ${m.inside_count}명)` : (m.is_exited ? '전원 퇴장 완료' : `체류 ${m.inside_count}명 / 누적 ${m.issued_total}명`)}
+              </span>
+            </div>
+            <div class="mt-1.5 flex items-center justify-between text-[11px] text-slate-400">
+              <span>${escapeHtml(m.party_text)} · 입장 ${escapeHtml(entryTime)}</span>
+              ${m.unsettled && m.unsettled.hasUnsettled
+                ? `<span class="text-rose-400 font-black">🚨 입장권 미정산 ${m.unsettled.amount.toLocaleString()}원</span>`
+                : (m.unsettled && m.unsettled.hasRefundDue
+                    ? `<span class="text-amber-300 font-black">⚠️ 퇴장 가능 · 환불 잔액 ${m.unsettled.refundAmount.toLocaleString()}원</span>`
+                    : `<span class="text-emerald-400 font-bold">정산 완료</span>`)}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderReturnActionPanel();
+    }
+
+    function selectReturnTeam(consentId, scrollIntoViewFlag) {
+      selectedReturnConsentId = consentId;
+      renderWristbandReturnSection();
+      if (scrollIntoViewFlag) {
+        scrollToWristbandReturn();
+      }
+    }
+
+    async function toggleConsentUnsettled(consentId, setAmount) {
+      if (!window.BongplayID) return;
+      const rec = consents.find(c => c.id === consentId) || { id: consentId };
+      const cur = BongplayID.getUnsettledForConsent(rec);
+      if (setAmount !== undefined) {
+        if (setAmount > 0) await BongplayID.setUnsettledCharge(consentId, setAmount, '추가 이용료/후불 미정산');
+        else await BongplayID.clearUnsettledCharge(consentId, '현장 정산 완료');
+      } else if (cur.hasUnsettled) {
+        await BongplayID.clearUnsettledCharge(consentId, '현장 정산 완료');
+      } else {
+        await BongplayID.setUnsettledCharge(consentId, 5000, '현장 추가 이용료 미정산');
+      }
+      await loadData();
+      renderReturnActionPanel();
+    }
+
+    function renderReturnActionPanel() {
+      const emptyEl = document.getElementById('returnActionEmpty');
+      const panelEl = document.getElementById('returnActionPanel');
+      if (!emptyEl || !panelEl) return;
+
+      const todayYmd = getActiveOperatingDate();
+      const targetYmd = (activeDateFilter === 'today' || activeDateFilter === 'all') ? todayYmd : activeDateFilter;
+      const staySearch = (window.BongplayID && typeof BongplayID.findStayTeamsByPhoneLast4 === 'function')
+        ? BongplayID.findStayTeamsByPhoneLast4('', targetYmd, true)
+        : { matches: [] };
+      const team = (staySearch.matches || []).find(m => m.consent_id === selectedReturnConsentId || m.entry_id === selectedReturnConsentId);
+      const rec = consents.find(c => c.id === selectedReturnConsentId || (team && c.id === team.consent_id));
+
+      if (!team && (!rec || !(rec.isIssued || rec.is_issued))) {
+        emptyEl.classList.remove('hidden');
+        panelEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      panelEl.classList.remove('hidden');
+
+      const teamId = (team && (team.consent_id || team.entry_id)) || (rec && rec.id);
+      const entryId = (team && team.entry_id) || (rec && rec.entry_id) || null;
+      const st = rec
+        ? BongplayID.getConsentInsideState(rec)
+        : {
+            issuedTotal: team.issued_total,
+            insideCount: team.inside_count,
+            returnedCount: team.returned_count
+          };
+      const unsettled = rec ? BongplayID.getUnsettledForConsent(rec) : (team.unsettled || BongplayID.getUnsettledForConsent({ id: teamId, entry_id: entryId }));
+      const tickets = rec ? BongplayID.getConsentWristbandTickets(rec) : (team.wristbands || BongplayID.getConsentWristbandTickets(team));
+      const qEntry = findQueueEntryForConsent(teamId);
+      const qLabel = (team && team.formatted_queue_number) ||
+        (rec && (rec.formatted_queue_number || (rec.queue_number ? ('#' + String(rec.queue_number).padStart(3, '0')) : ''))) ||
+        (qEntry ? (qEntry.formatted_number || ('#' + qEntry.queue_number)) : '#---');
+      const gName = (rec && (rec.guardianName || rec.guardian_name)) || (team && (team.guardian_name || team.guardian_masked)) || '고객';
+      const gPhone = (rec && (rec.guardianPhone || rec.guardian_phone)) || (team && team.guardian_phone) || '';
+      const pendingRet = (window.BongplayID && typeof BongplayID.getPendingReturnRequest === 'function')
+        ? (BongplayID.getPendingReturnRequest(entryId) || BongplayID.getPendingReturnRequest(teamId))
+        : null;
+      const openFollowups = Array.isArray(unsettled.open_followups) ? unsettled.open_followups : [];
+      const refundDueList = Array.isArray(unsettled.refund_due) ? unsettled.refund_due : [];
+      const typeLabel = { adult: '보호자(어른)', child: '어린이', infant: '영유아' };
+
+      panelEl.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-amber-500 text-slate-950 font-mono font-black text-xs">${escapeHtml(qLabel)}</span>
+              <h3 class="text-base font-black text-white">${escapeHtml(gName)} 님 일행</h3>
+              <span class="text-xs font-mono text-slate-400">${escapeHtml(gPhone)}</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">
+              발권 누적 <b class="text-blue-400">${st.issuedTotal}명</b> · 현재 체류 <b id="selectedTeamInsideCount" class="text-emerald-400">${st.insideCount}명</b> · 반납 완료 <b id="selectedTeamReturnedCount" class="text-amber-300">${st.returnedCount}명</b>
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="toggleConsentUnsettled('${escapeHtml(teamId)}')"
+              class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${unsettled.hasUnsettled ? 'border-emerald-600 bg-emerald-950 text-emerald-300' : 'border-slate-700 bg-slate-900 text-slate-400 hover:text-white'}">
+              ${unsettled.hasUnsettled ? '💳 미정산 정산완료 처리' : '+ 미정산 테스트 등록'}
+            </button>
+          </div>
+        </div>
+
+        ${pendingRet ? `
+          <div id="returnPendingConfirmBox" class="rounded-2xl border-2 border-amber-500 bg-amber-950/90 p-3 text-xs text-amber-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <b class="text-amber-300">⏳ [서버 확인 대기] 직전 반납 요청의 서버 응답 미확인</b>
+              <p class="text-[11px] text-amber-200/90 mt-0.5">요청 ID(<span class="font-mono font-bold">${escapeHtml(pendingRet.request_id)}</span>)가 대기 중입니다. 로컬 임의 차감 없이 기존 요청 ID로 서버 결과를 확인합니다.</p>
+            </div>
+            <button type="button" id="btnRetryPendingReturn" onclick="retryPendingWristbandReturn('${escapeHtml(entryId || teamId)}')"
+              class="shrink-0 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow">
+              🔄 기존 요청 ID로 반납 서버 결과 확인
+            </button>
+          </div>
+        ` : ''}
+
+        <!-- 1. 입장권 미수금 확인 박스 (매점 단독 주문 제외 · 환불 잔액은 반납 차단 제외) -->
+        <div id="returnUnsettledBox" class="rounded-2xl border p-3 text-xs ${
+          unsettled.hasUnsettled
+            ? 'border-rose-600 bg-rose-950/70 text-rose-100'
+            : 'border-emerald-800/70 bg-emerald-950/30 text-emerald-200'
+        }">
+          ${unsettled.hasUnsettled
+            ? `<div class="flex items-center justify-between gap-2">
+                 <div>
+                   <b class="text-rose-300">🚨 미정산 내역 발견 (입장권 미수금): ${unsettled.amount.toLocaleString()}원</b> (${escapeHtml(unsettled.note || '입장권 정산 필요')})
+                   <p class="text-[11px] text-rose-200/80 mt-0.5">입장권 미수금을 수납·정산하거나 아래 [현장 정산 확인]에 체크해야 퇴장 처리할 수 있습니다. (매점 단독 주문은 제외)</p>
+                 </div>
+               </div>
+               <label class="mt-2 inline-flex items-center gap-2 font-black text-amber-200 cursor-pointer">
+                 <input type="checkbox" id="chkUnsettledConfirmed" class="w-4 h-4 accent-emerald-500">
+                 <span>미정산 금액 현장 수납·정산 완료 확인</span>
+               </label>`
+            : `<div class="flex items-center justify-between">
+                 <span class="font-bold">✅ 미정산 내역 없음 (입장권 결제·수납 정산 완료 · 매점 단독 주문 제외)</span>
+                 <span class="text-[11px] text-emerald-400 font-mono">퇴장 가능</span>
+               </div>`
+          }
+        </div>
+
+        ${(unsettled.hasRefundDue || openFollowups.length > 0) ? `
+          <div id="returnRefundFollowupBox" class="rounded-2xl border-2 border-amber-500/80 bg-amber-950/75 p-3 text-xs text-amber-100 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <b class="text-amber-300">⚠️ 환불 잔액 / 정산 후속 확인 (팔찌 반납·퇴장은 차단하지 않음)</b>
+              <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-black text-[10px]">
+                ${unsettled.hasRefundDue ? `환불 잔액 ${unsettled.refundAmount.toLocaleString()}원 (refund_completed: false)` : `후속 확인 ${openFollowups.length}건`}
+              </span>
+            </div>
+            <p class="text-[11px] text-amber-200/90">
+              고객에게 돌려줄 환불 잔액이 남아 있으면 팔찌 반납과 퇴장은 즉시 처리되고, 원장(order_payments)에서 차액을 0원으로 정산한 뒤 후속 확인을 완료합니다.
+            </p>
+            ${openFollowups.length > 0 ? `
+              <div id="returnFollowupList" class="space-y-1.5 pt-1">
+                ${openFollowups.map(f => `
+                  <div class="p-2 rounded-xl bg-slate-950/90 border border-amber-600/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <span class="font-mono font-black text-amber-300">[${escapeHtml(f.kind)}]</span>
+                      <span class="font-mono text-slate-300">주문 ${escapeHtml(f.order_id)}</span> ·
+                      <b class="text-white">${Number(f.amount || 0).toLocaleString()}원</b>
+                      <span class="text-[10px] text-slate-400 ml-1">(ID: ${escapeHtml(f.followup_id)})</span>
+                    </div>
+                    <button type="button" onclick="resolveFollowupFromDesk('${escapeHtml(f.followup_id)}', '${escapeHtml(f.order_id)}', ${Number(f.amount || 0)}, '${escapeHtml(f.kind)}')"
+                      class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px]">
+                      💳 원장 정산 및 후속 확인 완료
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : refundDueList.map(r => `
+              <div class="p-2 rounded-xl bg-slate-950/80 border border-amber-700/50 text-[11px] text-amber-200">
+                주문 <b class="font-mono">${escapeHtml(r.order_id)}</b> · 환불 예정 잔액 <b class="text-white">${Math.abs(Number(r.balance || 0)).toLocaleString()}원</b> (반납 실행 시 후속 확인 자동 생성)
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <!-- 2. 팔찌(인원)별 상태 및 개별 반납 선택 -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-black text-slate-300">팔찌(인원)별 반납 상태 확인 (기반납 인원 재차감 차단)</span>
+            <span class="text-[11px] text-slate-500">체류 중인 팔찌만 선택 가능</span>
+          </div>
+          <div id="returnWristbandList" class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+            ${tickets.length > 0 ? tickets.map((t, idx) => {
+              const isReturned = t.return_status === 'returned' || Boolean(t.exited_at);
+              return `
+                <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${
+                  isReturned ? 'border-slate-800 bg-slate-900/40 opacity-60 cursor-not-allowed' : 'border-slate-700 bg-slate-900 hover:border-emerald-600/60 cursor-pointer'
+                }">
+                  <div class="flex items-center gap-2.5 min-w-0 text-xs">
+                    <input type="checkbox" name="returnTicketCheck" value="${escapeHtml(t.ticket_id)}"
+                      ${isReturned ? 'disabled' : ''}
+                      class="w-4 h-4 accent-emerald-500 rounded">
+                    <span class="font-mono font-bold text-slate-400">#${idx + 1}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 font-black text-[11px]">${escapeHtml(typeLabel[t.ticket_type] || t.ticket_type || '입장권')}</span>
+                    <span class="font-bold text-white truncate">${escapeHtml(t.product_name || t.product_id)}</span>
+                  </div>
+                  <span class="text-[11px] font-black shrink-0 ${isReturned ? 'text-slate-400' : 'text-emerald-400'}">
+                    ${isReturned ? `반납 완료 (${BongplaySync.toLocalTimeStr(t.exited_at)}) · 재차감 불가` : '체류 중 (반납 가능)'}
+                  </span>
+                </label>
+              `;
+            }).join('') : `
+              <div class="p-3 rounded-xl border border-slate-800 bg-slate-900 text-xs text-slate-300">
+                현재 체류 인원: <b>${st.insideCount}명</b> / 기반납 인원: <b>${st.returnedCount}명</b>
+              </div>
+            `}
+          </div>
+        </div>
+
+        <!-- 3. 일부 반납 / 전체 반납 실행 버튼 -->
+        <div class="pt-2 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" id="btnPartialReturnOne"
+            onclick="handleWristbandReturn('${escapeHtml(entryId || teamId)}', 'partial', 1)"
+            ${st.insideCount <= 0 ? 'disabled' : ''}
+            class="py-3 px-3 rounded-xl bg-cyan-700 hover:bg-cyan-600 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-black text-xs shadow transition">
+            1명 일부 반납 (체류 -1)
+          </button>
+
+          <button type="button" id="btnPartialReturnSelected"
+            onclick="handleSelectedWristbandReturn('${escapeHtml(entryId || teamId)}')"
+            ${st.insideCount <= 0 ? 'disabled' : ''}
+            class="py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:bg-slate-900 disabled:text-slate-600 disabled:cursor-not-allowed text-cyan-300 border border-cyan-700/60 font-black text-xs transition">
+            선택 팔찌 일부 반납
+          </button>
+
+          <button type="button" id="btnFullReturnAll"
+            onclick="handleWristbandReturn('${escapeHtml(entryId || teamId)}', 'full')"
+            ${st.insideCount <= 0 ? 'disabled' : ''}
+            class="py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-black text-xs shadow-lg shadow-emerald-600/20 transition">
+            전원 반납 · 전체 퇴장 (${st.insideCount}명)
+          </button>
+        </div>
+      `;
+    }
+
+    function showReturnResultBanner(msg, isError, pendingTargetId) {
+      const banner = document.getElementById('returnResultBanner');
+      if (!banner) return;
+      if (pendingTargetId) {
+        banner.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span>${escapeHtml(msg)}</span>
+            <button type="button" onclick="retryPendingWristbandReturn('${escapeHtml(pendingTargetId)}')"
+              class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs">
+              🔄 기존 요청 ID로 서버 결과 확인
+            </button>
+          </div>
+        `;
+        banner.className = 'rounded-2xl border-2 border-amber-500 bg-amber-950/90 px-4 py-3 text-xs font-bold text-amber-100';
+      } else {
+        banner.textContent = msg;
+        banner.className = isError
+          ? 'rounded-2xl border border-rose-700 bg-rose-950/90 px-4 py-3 text-xs font-bold text-rose-200'
+          : 'rounded-2xl border border-emerald-600 bg-emerald-950/90 px-4 py-3 text-xs font-bold text-emerald-200';
+      }
+      banner.classList.remove('hidden');
+    }
+
+    let isProcessingReturnUI = false;
+    async function handleWristbandReturn(consentId, mode, count, ticketIds, customRequestId, retryPendingFlag) {
+      if (isProcessingReturnUI) return;
+      isProcessingReturnUI = true;
+      try {
+        const confirmChk = document.getElementById('chkUnsettledConfirmed');
+        const settleConfirmed = Boolean(confirmChk && confirmChk.checked);
+        const reqId = customRequestId || (window.BongplayID && typeof BongplayID.generateRequestId === 'function' ? BongplayID.generateRequestId('ret') : ('ret_' + Date.now()));
+        const res = await BongplayID.processWristbandReturn(consentId, {
+          mode: mode || 'full',
+          returnCount: count,
+          ticketIds: ticketIds,
+          requestId: reqId,
+          retryPending: Boolean(retryPendingFlag),
+          confirmUnsettled: settleConfirmed,
+          staffId: 'desk_staff_' + currentDeskNo
+        });
+
+        if (!res || !res.ok) {
+          if (res && res.pending_server_confirmation) {
+            showReturnResultBanner(
+              `${res.message || '⏳ [서버 확인 대기] 반납 요청의 서버 응답을 확인하지 못했습니다.'} (요청 ID: ${res.request_id || reqId})`,
+              true,
+              res.entry_id || consentId
+            );
+            updateSummaryStats();
+            renderWristbandReturnSection();
+            return res;
+          }
+          showReturnResultBanner('❌ ' + (res && res.message ? res.message : '반납 처리에 실패했습니다.'), true);
+          return res;
+        }
+
+        showReturnResultBanner(`✅ ${res.message} (누적 ${res.issued_total}명 · 현재 체류 ${res.inside_count}명 · 반납 누적 ${res.returned_total}명)`, false);
+        if (Number(res.inside_count) === 0) {
+          const b=document.getElementById('returnResultBanner');
+          if(b){const a=document.createElement('a');a.href='/pages/review.html?ch=desk_return';a.target='_blank';a.rel='noopener';a.textContent=' → 만족도 설문 · 네이버 리뷰 안내 열기';a.className='block mt-3 underline text-white text-base';b.appendChild(a);}
+        }
+        await loadData();
+        renderReturnActionPanel();
+        return res;
+      } finally {
+        isProcessingReturnUI = false;
+      }
+    }
+
+    async function retryPendingWristbandReturn(targetId) {
+      const pending = (window.BongplayID && typeof BongplayID.getPendingReturnRequest === 'function')
+        ? BongplayID.getPendingReturnRequest(targetId)
+        : null;
+      const reqId = pending && pending.request_id ? pending.request_id : undefined;
+      return handleWristbandReturn(targetId, pending && pending.return_all ? 'full' : 'partial', undefined, pending ? pending.ticket_ids : undefined, reqId, true);
+    }
+
+    async function handleSelectedWristbandReturn(consentId) {
+      const checked = Array.from(document.querySelectorAll('#returnWristbandList input[name="returnTicketCheck"]:checked')).map(el => el.value);
+      if (checked.length === 0) {
+        showReturnResultBanner('⚠️ 일부 반납할 팔찌를 하나 이상 체크해 주세요. (또는 [1명 일부 반납] 버튼을 사용하세요)', true);
+        return;
+      }
+      return handleWristbandReturn(consentId, 'partial', checked.length, checked);
+    }
+
+    // 정산 후속 확인(visit_settlement_followups) 원장 정산 및 해결 처리 (계약 E8)
+    async function resolveFollowupFromDesk(followupId, orderId, amount, kind) {
+      if (!window.BongplayID || typeof BongplayID.resolveVisitFollowup !== 'function') return;
+      try {
+        const payKey = BongplayID.STORAGE_KEYS.ORDER_PAYMENTS || 'bongplay_order_payments';
+        const payments = JSON.parse(localStorage.getItem(payKey) || '[]');
+        const absAmt = Math.abs(Number(amount) || 0);
+        if (absAmt > 0 && orderId) {
+          const isRefund = (kind === 'refund_due');
+          payments.push({
+            payment_id: 'pay_fup_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            site_id: 'bongplay_bonghwa',
+            order_id: orderId,
+            payment_method: 'card',
+            payment_bucket: 'card',
+            amount: isRefund ? -absAmt : absAmt,
+            status: 'paid',
+            paid_at: new Date().toISOString()
+          });
+          localStorage.setItem(payKey, JSON.stringify(payments));
+        }
+        const res = await BongplayID.resolveVisitFollowup({
+          followup_id: followupId,
+          resolution_note: (kind === 'refund_due' ? '현장 환불 정산 완료' : '현장 미수금 정산 완료'),
+          request_id: BongplayID.generateRequestId('fup'),
+          staff_id: 'desk_staff_' + currentDeskNo
+        });
+        if (!res || !res.ok) {
+          showReturnResultBanner('❌ 후속 확인 해결 실패: ' + (res && res.message ? res.message : (res && res.error) || '원장 차액을 확인해 주세요.'), true);
+          return res;
+        }
+        showReturnResultBanner(`✅ 정산 후속 확인(${followupId})이 원장 대조 후 해결 완료(resolved)되었습니다.`, false);
+        await loadData();
+        renderReturnActionPanel();
+        return res;
+      } catch (e) {
+        showReturnResultBanner('❌ 후속 확인 처리 중 오류가 발생했습니다.', true);
+      }
+    }
+
+    // 비상 대피 사후 일괄 퇴장 기록 및 대피 시점 체류 명단 대조 (계약 E9)
+    async function handleEmergencyEvacuationDesk(customReason, customOccurredAt) {
+      if (!window.BongplayID || typeof BongplayID.recordEmergencyEvacuation !== 'function') return;
+      const reason = customReason || '비상 대피 발령 (입력·정산·팔찌 확인 없이 즉시 대피 후 안전 확보 인원 대조)';
+      const occurredAt = (customOccurredAt && !isNaN(new Date(customOccurredAt).getTime()))
+        ? new Date(customOccurredAt).toISOString()
+        : new Date().toISOString();
+      const reqId = BongplayID.generateRequestId('evac_req');
+      const res = await BongplayID.recordEmergencyEvacuation({
+        occurred_at: occurredAt,
+        reason: reason,
+        request_id: reqId,
+        staff_id: 'desk_staff_' + currentDeskNo
+      });
+      const box = document.getElementById('emergencyEvacResultBox');
+      if (!res || !res.ok) {
+        if (box) {
+          box.textContent = '❌ 비상 대피 사후 기록 실패: ' + (res && res.message ? res.message : '서버 확인 필요');
+          box.classList.remove('hidden');
+        }
+        return res;
+      }
+      const evDetail = (typeof BongplayID.getVisitEvacuation === 'function' && res.evacuation_id)
+        ? await BongplayID.getVisitEvacuation(res.evacuation_id)
+        : null;
+      const list = (evDetail && Array.isArray(evDetail.snapshot)) ? evDetail.snapshot : [];
+      const insideTeams = res.inside_at_event ? res.inside_at_event.teams : list.length;
+      const insideVisitors = res.inside_at_event ? res.inside_at_event.visitors : 0;
+      const closedNow = Number(res.closed_now_visitors || 0);
+      const followupsCnt = Array.isArray(res.followups) ? res.followups.length : 0;
+      if (box) {
+        box.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-rose-800/60">
+            <div>
+              <b class="text-rose-300">🚨 비상 대피 사후 기록 완료 (Evacuation ID: <span class="font-mono">${escapeHtml(res.evacuation_id)}</span>)</b>
+              <p class="text-[11px] text-slate-300 mt-0.5">
+                대피 시점 체류 <b class="text-white">${insideTeams}팀 (${insideVisitors}명)</b> · 즉시 대피 퇴장 처리 <b class="text-emerald-300">${closedNow}명</b> · 정산 후속 확인 생성 <b class="text-amber-300">${followupsCnt}건</b>
+              </p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-rose-950 border border-rose-600 text-rose-200 font-mono text-[11px] font-bold">
+              대피 시점 체류 명단 스냅숏 ${list.length}팀 보존됨
+            </span>
+          </div>
+          ${list.length > 0 ? `
+            <div class="space-y-1 max-h-40 overflow-y-auto pt-1">
+              ${list.map(item => `
+                <div class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between text-[11px]">
+                  <span>
+                    <b class="text-amber-300 font-mono">${escapeHtml(item.formatted_number || '#---')}</b> ·
+                    <span class="font-mono text-slate-300">${escapeHtml(item.entry_id)}</span>
+                  </span>
+                  <span class="font-bold text-emerald-300">대피 시점 체류 ${item.inside_at_event}명 (${escapeHtml(item.business_date || '')})</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<div class="text-[11px] text-slate-400">대피 시점에 시설 내 체류 중인 팀이 없었습니다 (0명).</div>`}
+        `;
+        box.classList.remove('hidden');
+      }
+      await loadData();
+      renderWristbandReturnSection();
+      return res;
     }
 
     // 7. 발권 처리 (BP-008: 결제 모달 경유) / 발권 취소
     //    [발권]은 더 이상 상태값만 바꾸지 않습니다. 권종·금액·결제수단을 받아
     //    order_items(결제원장) + ticket_ledger(발권원장)를 동시에 남깁니다.
+    function hasApprovedPendingOrder(consentId) {
+      try {
+        const p = JSON.parse(localStorage.getItem('bongplay_pending_order_' + consentId) || 'null');
+        return Boolean(p && p.payment_approved && p.order_id && p.confirm_request_id && Array.isArray(p.ticket_ids) && p.ticket_ids.length);
+      } catch (e) { return false; }
+    }
+
     function toggleTicketIssue(id, issueTarget) {
-      if (issueTarget) return openPaymentModal(id);
+      if (issueTarget) {
+        // [지시 ③] 대기·보류 고객의 즉시발권 차단 및 FIFO 호출 안내
+        const qEntry = findQueueEntryForConsent(id);
+        if (qEntry && !hasApprovedPendingOrder(id)) {
+          if (qEntry.status === 'waiting' || qEntry.status === 'held' || qEntry.status === 'no_show') {
+            const qNum = qEntry.formatted_number || ('#' + String(qEntry.queue_number || '').padStart(3, '0'));
+            alert(`⚠️ 해당 고객은 현재 대기열(${qNum})에 등록되어 있습니다.\n\n공정 대기 원칙(FIFO)에 따라 창구에서 순서대로 호출 후 발권해 주십시오.`);
+            return;
+          }
+          if (qEntry.status === 'called' || qEntry.status === 'processing') {
+            if (Number(qEntry.desk_no) !== Number(currentDeskNo)) {
+              alert(`⚠️ 해당 고객은 현재 다른 창구(${qEntry.desk_no}번 창구)에서 호출/처리 중입니다.`);
+              return;
+            }
+          }
+        }
+        return openPaymentModal(id);
+      }
       return cancelTicketIssue(id);
     }
 
@@ -839,6 +2583,10 @@
 
       const reason = (prompt('취소 사유를 입력하십시오. (예: 고객 요청, 오발권)', '고객 요청') || '현장 발권취소').trim();
 
+      try {
+        localStorage.removeItem('bongplay_pending_order_' + item.id);
+      } catch (e) {}
+
       let result = { order_items: 0, order_payments: 0, tickets: 0 };
       try {
         result = await BongplayID.cancelOrdersByConsent(item.id, reason);
@@ -849,12 +2597,17 @@
 
       item.isIssued = false;
       item.is_issued = false;
+      item.entry_at = null;
+      item.gate_status = 'cancelled';
+      item.inside_count = 0;
+      item.returned_count = 0;
       item.cancelled_at = new Date().toISOString();
       item.cancel_reason = reason;
       await BongplaySync.upsert('safety_consents', item);
 
       updateSummaryStats();
       renderAdminList();
+      renderWristbandReturnSection();
       if (selectedConsentId === id) closeDetailModal();
 
       alert(`↩️ 발권취소 완료\n\n· 품목 원장 ${result.order_items}건 · 수납 원장 ${result.order_payments}건 · 발권 ${result.tickets}매 취소 처리\n· 사유: ${reason}\n· 실적/마감 금액에서 자동 제외됩니다.`);
@@ -862,8 +2615,13 @@
 
     /* ================= 간이 매표·결제 모달 (BP-008) ================= */
     let payCtx = null;   // { consentId, cart: {product_id: qty}, residence }
+    let isConfirmingPayment = false;
 
     function openPaymentModal(consentId) {
+      if (window.BongplayID && typeof BongplayID.isThursdayClosed === 'function' && BongplayID.isThursdayClosed()) {
+        alert('🚫 목요일은 정기 휴무일입니다. 매표·발권 및 입장이 차단됩니다.');
+        return;
+      }
       if (!isSafetyInspectionPassed) {
         alert('🚨 금일 개장 전 안전점검이 완료되지 않았습니다!\n안전점검 일지에서 [적합(PASS)] 판정을 완료해야 발권이 가능합니다.');
         return;
@@ -871,20 +2629,225 @@
       const rec = consents.find(c => c.id === consentId);
       if (!rec) return;
 
-      const reco = BongplayID.recommendCartForConsent(rec, {});   // 12시 이전이면 조조권 프리셋
+      const reco = BongplayID.recommendCartForConsent(rec, {});
       const cart = {};
       reco.cart.forEach(l => { cart[l.product_id] = (cart[l.product_id] || 0) + l.quantity; });
 
+      // 기상 잠금(강풍·센서 미수신 등) 시 카트에 짚코스터 상품이 포함되어 있다면 기본권(실내+네트)으로 안전 전환
+      const weatherLock = BongplayID.getCoasterWeatherLock ? BongplayID.getCoasterWeatherLock() : { locked: false };
+      if (weatherLock.locked) {
+        const ids = BongplayID.CHILD_TICKET_IDS || ['tkt_allday', 'tkt_morning', 'tkt_basic'];
+        let hasCoasterChild = false;
+        let childQty = 0;
+        ids.forEach(id => {
+          const p = (BongplayID.PRODUCTS && BongplayID.PRODUCTS[id]) || (BongplayID.PRODUCT_CATALOG && BongplayID.PRODUCT_CATALOG.find(x => x.id === id));
+          if (p && BongplayID.isCoasterProduct(p) && cart[id]) {
+            hasCoasterChild = true;
+            childQty += cart[id];
+            delete cart[id];
+          }
+        });
+        if (hasCoasterChild && childQty > 0) {
+          cart['tkt_basic'] = (cart['tkt_basic'] || 0) + childQty;
+        }
+      }
+
       payCtx = { consentId: consentId, cart: cart, residence: reco.residence, morningPreset: reco.isMorningPreset, alloc: {} };
+
+      // [지시 ①] 부분 저장 및 '서버 확인 대기'(payment_approved) 뒤 결제 창 재열기·새로고침 복구
+      const retryBanner = document.getElementById('payRetryBanner');
+      const retryBannerText = document.getElementById('payRetryBannerText');
+      const retryBannerBtn = document.getElementById('payRetryBannerBtn');
+      if (retryBanner) retryBanner.classList.add('hidden');
+      try {
+        const rawPending = localStorage.getItem('bongplay_pending_order_' + consentId);
+        if (rawPending) {
+          const pending = JSON.parse(rawPending);
+          if (pending && pending.order_id) {
+            payCtx.pendingData = pending;
+            payCtx.softOpen = pending.softOpen === true;
+            payCtx.serviceAmount=pending.serviceAmount||0;payCtx.serviceReason=pending.serviceReason||"";
+            if (pending.confirm_request_id) {
+              payCtx.confirmRequestId = pending.confirm_request_id;
+            }
+            if (pending.ticket_ids && pending.ticket_ids.length > 0) {
+              payCtx.activeTicketIds = pending.ticket_ids;
+            }
+            if (pending.alloc && typeof pending.alloc === 'object') {
+              payCtx.alloc = Object.assign({}, pending.alloc);
+            }
+            if (pending.payment_approved && pending.cart && typeof pending.cart === 'object') {
+              payCtx.cart = Object.assign({}, pending.cart);
+            }
+            if (retryBanner) {
+              if (pending.payment_approved) {
+                if (retryBannerText) {
+                  retryBannerText.textContent = `⏳ [서버 확인 대기] 결제는 이미 승인되었으나 입장 서버 응답을 확인하지 못했습니다 (요청 ID: ${pending.confirm_request_id || '-'}). 재결제하지 않고 기존 요청 ID로 서버 결과를 확인합니다.`;
+                }
+                if (retryBannerBtn) {
+                  retryBannerBtn.textContent = '🔄 재결제 없이 서버 결과 확인';
+                }
+              } else {
+                if (retryBannerText) {
+                  retryBannerText.textContent = '⚠️ 이전 결제가 미확정(통신 끊김) 상태입니다. 발권·입장이 아직 처리되지 않았습니다(체류 0명 유지).';
+                }
+                if (retryBannerBtn) {
+                  retryBannerBtn.textContent = '동일 주문 재시도';
+                }
+              }
+              retryBanner.classList.remove('hidden');
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Pending order restore error:', e);
+      }
 
       document.getElementById('payPassCode').textContent = rec.passCode || rec.pass_code || ('BP-' + String(rec.id).slice(0, 6));
       const resident = BongplayID.isResidentDiscount(reco.residence);
       document.getElementById('payGuardianInfo').textContent =
-        `${rec.guardianName || rec.guardian_name || '보호자'} · 아동 ${reco.paidChildren + reco.infants}명(무료 ${reco.infants}) · ${resident ? '봉화군민 ✅' : (reco.residence || '관외')}`
-        + (reco.isMorningPreset ? ' · ⏰ 조조권 자동 적용 (12시 이전)' : '');
+        `${rec.guardianName || rec.guardian_name || '보호자'} · 서약 인원 ${BongplayID.formatParty(BongplayID.getPartyComposition(rec))}${reco.infants ? ` · 영유아 무료 ${reco.infants}` : ''} · ${resident ? '봉화군민 ✅' : (reco.residence || '관외')}`;
       document.getElementById('payApprovalNo').value = '';
       document.getElementById('payModal').classList.remove('hidden');
       renderPaymentModal();
+    }
+
+    /* ---- 입장 인원 (CLAUDE-014) ---- */
+    // 결제창: 서약에서 신고한 인원과 장바구니 입장권을 비교. 다르면 사유를 골라야 결제할 수 있다.
+    function renderPartyCheck() {
+      const box = document.getElementById('payPartyCheck');
+      if (!box || !payCtx) return;
+      const rec = consents.find(c => c.id === payCtx.consentId);
+      if (!rec) { box.classList.add('hidden'); return; }
+      const chk = BongplayID.comparePartyWithCart(rec, payCartArray());
+      const d = chk.declared, c = chk.cart;
+      const legacyNote = d.source === 'legacy' ? ' <span class="text-slate-400 font-bold">(이전 버전 서약 — 어른 수 미입력, 1명으로 가정)</span>' : '';
+      box.classList.remove('hidden');
+      if (!chk.mismatch) {
+        payCtx.partyReason = null;
+        box.className = 'rounded-2xl border border-emerald-700 bg-emerald-950/50 px-3 py-2 text-[12px] font-black text-emerald-200';
+        box.innerHTML = `✅ 서약 인원과 발권 인원이 같습니다 · ${escapeHtml(BongplayID.formatParty(c))}${legacyNote}`;
+        return;
+      }
+      const reasons = BongplayID.PARTY_ADJUST_REASONS || [];
+      const sel = payCtx.partyReason || '';
+      box.className = 'rounded-2xl border-2 border-amber-500 bg-amber-950/60 px-3 py-2.5 space-y-2';
+      box.innerHTML = `
+        <div class="text-[12px] font-black text-amber-200">⚠️ 서약 인원과 발권 인원이 다릅니다${legacyNote}</div>
+        <div class="grid grid-cols-2 gap-2 text-[12px]">
+          <div class="rounded-xl bg-slate-950/70 border border-slate-700 px-2.5 py-1.5"><span class="block text-[10px] text-slate-400">서약(고객 입력)</span><b class="text-white">${escapeHtml(BongplayID.formatParty(d, true))}</b></div>
+          <div class="rounded-xl bg-slate-950/70 border border-amber-600 px-2.5 py-1.5"><span class="block text-[10px] text-amber-300">발권(지금 장바구니)</span><b class="text-white">${escapeHtml(BongplayID.formatParty(c, true))}</b></div>
+        </div>
+        <label class="flex items-center gap-2 text-[12px] text-amber-100 font-bold">
+          <span class="shrink-0">변경 사유 <span class="text-rose-400">*</span></span>
+          <select id="payPartyReason" onchange="setPartyReason(this.value)" class="flex-1 bg-slate-950 border border-amber-600 rounded-lg px-2 py-1.5 text-slate-100 outline-none">
+            <option value="">선택해야 결제할 수 있습니다</option>
+            ${reasons.map(r => `<option value="${r.id}" ${r.id === sel ? 'selected' : ''}>${escapeHtml(r.label)}</option>`).join('')}
+          </select>
+        </label>
+        <p class="text-[10px] text-amber-200/80">결제하면 서약의 입장 인원이 발권 인원으로 바뀌고, 사유가 기록됩니다.</p>`;
+    }
+
+    function setPartyReason(v) {
+      if (payCtx) payCtx.partyReason = v || null;
+    }
+
+    // 호출 카드: 서약이 있으면 공통 함수, 없으면 대기열 인원
+    function calledPartyText(entry) {
+      const rec = entry && consents.find(c => c.id === entry.consent_id);
+      return rec ? BongplayID.formatParty(BongplayID.getPartyComposition(rec)) : `${(entry && entry.party_size) || 1}명`;
+    }
+
+    // 상세 창: 입장 인원 + 발권된 이용권 목록 (1장 취소) + 영수증 품목 명세 (양말 별도 표시 · 인원 미포함)
+    async function renderModalParty(rec) {
+      const sum = document.getElementById('modalPartySummary');
+      const list = document.getElementById('modalTicketList');
+      const receiptBox = document.getElementById('modalOrderReceiptBox');
+      if (!sum || !list) return;
+      const party = BongplayID.getPartyComposition(rec);
+      const srcLabel = { issued: '발권 확정 인원', declared: '고객이 입력한 인원', legacy: '이전 버전 서약 — 어른 1명으로 가정' }[party.source] || '';
+      sum.innerHTML = `<span class="text-white font-black">${escapeHtml(BongplayID.formatParty(party))}</span> <span class="text-[10px] text-slate-500">${escapeHtml(srcLabel)}</span>`;
+      if (!(rec.is_issued || rec.isIssued)) {
+        list.innerHTML = '<p class="text-[11px] text-slate-500">아직 발권 전입니다.</p>';
+        if (receiptBox) receiptBox.innerHTML = '';
+        return;
+      }
+      list.innerHTML = '<p class="text-[11px] text-slate-500">발권된 이용권을 불러오는 중…</p>';
+      if (receiptBox) {
+        const os = rec.order_summary || null;
+        const lines = (os && Array.isArray(os.lines)) ? os.lines : ((os && Array.isArray(os.items)) ? os.items : []);
+        if (os && lines.length > 0) {
+          let socksQty = 0;
+          let socksAmt = 0;
+          const itemLines = lines.map(it => {
+            const kind = it.kind || it.item_kind || (it.product_id === 'md_safety_socks' ? 'socks' : (it.product_category === 'ticket' ? 'ticket' : 'addon'));
+            const isSocks = kind === 'socks' || it.product_id === 'md_safety_socks';
+            const isTicket = kind === 'ticket' || it.creates_visitors === true;
+            const qty = Number(it.quantity || 0);
+            const amt = Number(it.amount != null ? it.amount : (it.paid_amount || 0));
+            if (isSocks) {
+              socksQty += qty;
+              socksAmt += amt;
+            }
+            const unitSuffix = isSocks ? '켤레 (별도 품목 · 인원 미포함)' : (isTicket ? `명 (인원 +${qty}명)` : '개 (체험추가 · 인원 미포함)');
+            return `<div data-modal-receipt-item="${escapeHtml(it.product_id)}" class="flex items-center justify-between text-[11px] ${isSocks ? 'text-sky-300 font-bold' : 'text-slate-300'}">
+              <span>${isSocks ? '🧦 ' : '• '}${escapeHtml(it.product_name || it.product_id)} × ${qty}${unitSuffix}</span>
+              <span class="font-mono">${amt.toLocaleString()}원</span>
+            </div>`;
+          }).join('');
+          const totalPaid = Number(os.paid_total != null ? os.paid_total : (os.item_total != null ? os.item_total : (os.total_paid || 0)));
+          const visCount = Number(os.visitor_count != null ? os.visitor_count : (os.headcount_from_tickets ?? party.total));
+          receiptBox.innerHTML = `
+            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+              <div class="flex items-center justify-between text-[11px] font-black text-slate-300 border-b border-slate-800 pb-1">
+                <span>🧾 매표 영수증 명세</span>
+                <span class="text-emerald-400">총 ${totalPaid.toLocaleString()}원 · 발권·입장 ${visCount}명</span>
+              </div>
+              ${itemLines}
+              ${socksQty > 0 ? `<div class="text-[10px] text-sky-400 font-bold pt-1 border-t border-slate-800/80">별도 품목 합계: 트램펄린 논슬립 양말 ${socksQty}켤레 ${socksAmt.toLocaleString()}원 (입장·체류 인원 미포함)</div>` : ''}
+            </div>`;
+        } else {
+          receiptBox.innerHTML = '';
+        }
+      }
+      const tickets = await BongplayID.loadConsentTickets(rec);
+      if (selectedConsentId !== rec.id) return;
+      const active = tickets.filter(t => t.status !== 'cancelled');
+      if (!tickets.length) {
+        list.innerHTML = '<p class="text-[11px] text-slate-500">이용권 기록을 찾지 못했습니다 (오프라인이면 동기화 후 다시 열어 주세요).</p>';
+        return;
+      }
+      const typeLabel = { adult: '어른', child: '아이', infant: '영유아' };
+      list.innerHTML = tickets.map(t => {
+        const off = t.status === 'cancelled';
+        const canCancel = !off && active.length > 1;
+        return `
+          <div class="p-2 rounded-xl border ${off ? 'border-slate-800 bg-slate-950/40 opacity-60' : 'border-slate-700 bg-slate-900'} flex items-center justify-between gap-2">
+            <div class="min-w-0 text-[11px]">
+              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 font-black mr-1">${typeLabel[t.ticket_type] || t.ticket_type || '-'}</span>
+              <span class="text-slate-200 font-bold">${escapeHtml(t.product_name || t.product_id || '')}</span>
+              <span class="text-slate-400 font-mono ml-1">${Number(t.price_paid || 0).toLocaleString()}원</span>
+              ${off ? '<span class="ml-1 text-rose-400 font-bold">취소됨</span>' : ''}
+            </div>
+            ${canCancel ? `<button type="button" onclick="cancelOneTicket('${escapeHtml(String(t.ticket_id).replace(/'/g, ''))}')" class="shrink-0 px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-900/60 border border-slate-700 text-[11px] font-bold text-rose-300">이 표만 취소</button>` : ''}
+          </div>`;
+      }).join('') + (active.length === 1 ? '<p class="text-[10px] text-slate-500 mt-1">마지막 1장은 목록의 [발권취소]로 처리합니다.</p>' : '');
+    }
+
+    async function cancelOneTicket(ticketId) {
+      const rec = consents.find(c => c.id === selectedConsentId);
+      if (!rec) return;
+      const reason = prompt('이 이용권 1장만 취소합니다.\n사유를 입력하세요 (예: 보호자 1명 미입장)');
+      if (!reason || !reason.trim()) return;
+      const res = await BongplayID.cancelSingleTicket(rec, ticketId, reason.trim(), {});
+      if (!res.ok) { alert('❌ ' + (res.message || res.error)); return; }
+      Object.assign(rec, res.consentPatch);
+      const methodLabel = { bank_transfer:'계좌이체', card: '카드', mobile_pay: '간편결제', cash: '현금', local_pay: '상품권', youth_voucher: '청소년바우처' }[res.refund_method] || res.refund_method || '';
+      alert(`↩️ 이용권 1장 취소 완료\n\n· 남은 입장 인원: ${BongplayID.formatParty(res.party)}\n· 환불 기록: ${res.refund_amount.toLocaleString()}원${methodLabel ? ' (' + methodLabel + ')' : ''}\n` +
+        (res.refund_method === 'card' || res.refund_method === 'mobile_pay' ? '· 결제 단말기에서 같은 금액을 부분취소해 주세요.' : '· 고객에게 금액을 돌려드리세요.'));
+      updateSummaryStats();
+      renderAdminList();
+      openDetailModal(rec.id);
     }
 
     function closePaymentModal() {
@@ -904,7 +2867,7 @@
       return Object.keys(payCtx.cart).map(pid => ({ product_id: pid, quantity: payCtx.cart[pid] }));
     }
 
-    // 아동 권종 일괄 변경: 종합권/조조권/기본권 사이를 클릭 한 번에 전환 (수량은 그대로 이동)
+    // 아동 권종 일괄 변경: 종합권/기본권 사이를 클릭 한 번에 전환 (수량은 그대로 이동)
     function swapChildTicket(productId) {
       if (!payCtx) return;
       const ids = BongplayID.CHILD_TICKET_IDS;
@@ -929,21 +2892,70 @@
     }
 
     function payRow(prod, qty, locked) {
-      const price = prod.list_price === 0 ? '무료' : prod.list_price.toLocaleString() + '원';
+      const isSocks = prod.id === 'md_safety_socks';
+      const price = prod.list_price === 0
+        ? '무료'
+        : prod.list_price.toLocaleString() + (isSocks ? '원 / 켤레 (기본 0켤레 · 할인 제외)' : '원');
       return `
-        <div class="flex items-center justify-between gap-2 bg-slate-950/70 border ${qty > 0 ? 'border-brand-800/70' : 'border-slate-800'} rounded-xl px-3 py-2">
+        <div data-product-id="${prod.id}" class="flex items-center justify-between gap-2 bg-slate-950/70 border ${qty > 0 ? (isSocks ? 'border-sky-700/80' : 'border-brand-800/70') : 'border-slate-800'} rounded-xl px-3 py-2">
           <div class="min-w-0">
             <div class="text-xs font-bold text-white truncate">${escapeHtml(prod.name)}
+              ${isSocks ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-700">별도 품목 · 인원 미포함</span>' : ''}
               ${locked ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-rose-900 text-rose-200 border border-rose-700">기상 잠금</span>' : ''}
             </div>
             <div class="text-[11px] font-mono text-amber-400">${price}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="adjustPayItem('${prod.id}', -1)" class="w-9 h-9 rounded-lg bg-slate-800 text-white font-bold">-</button>
-            <span class="w-8 text-center font-mono font-black text-sm ${qty > 0 ? 'text-emerald-400' : 'text-slate-600'}">${qty}</span>
-            <button type="button" onclick="adjustPayItem('${prod.id}', 1)" ${locked ? 'disabled' : ''} class="w-9 h-9 rounded-lg ${locked ? 'bg-slate-800 text-slate-600 cursor-not-allowed' : 'bg-brand-600 hover:bg-brand-500 text-white'} font-bold">+</button>
+            <button type="button" id="payMinus_${prod.id}" onclick="adjustPayItem('${prod.id}', -1)" class="w-9 h-9 rounded-lg bg-slate-800 text-white font-bold">-</button>
+            <span id="payQty_${prod.id}" class="w-8 text-center font-mono font-black text-sm ${qty > 0 ? 'text-emerald-400' : 'text-slate-600'}">${qty}</span>
+            <button type="button" id="payPlus_${prod.id}" onclick="adjustPayItem('${prod.id}', 1)" ${locked ? 'disabled' : ''} class="w-9 h-9 rounded-lg ${locked ? 'bg-slate-800 text-slate-600 cursor-not-allowed' : 'bg-brand-600 hover:bg-brand-500 text-white'} font-bold">+</button>
           </div>
         </div>`;
+    }
+
+    function renderPayReceiptPreview(pricing) {
+      const linesEl = document.getElementById('payReceiptLines');
+      const badgeEl = document.getElementById('payReceiptHeadcountBadge');
+      if (!linesEl) return;
+      const items = (pricing && Array.isArray(pricing.items)) ? pricing.items : [];
+      const party = BongplayID.partyFromCart(items);
+      if (badgeEl) {
+        badgeEl.textContent = `발권·입장 ${party.total}명 (어른 ${party.adults} · 아이 ${party.kids}${party.infants ? ' · 영유아 ' + party.infants : ''})`;
+      }
+      if (!items.length) {
+        linesEl.innerHTML = '<div class="text-slate-500">선택된 품목이 없습니다.</div>';
+        return;
+      }
+      let ticketAmount = 0;
+      let addonAmount = 0;
+      let socksQty = 0;
+      let socksAmount = 0;
+      const htmlLines = items.map(it => {
+        const isSocks = it.product_id === 'md_safety_socks';
+        const isTicket = it.product_category === 'ticket';
+        if (isTicket) ticketAmount += Number(it.paid_amount || 0);
+        else if (isSocks) {
+          socksQty += Number(it.quantity || 0);
+          socksAmount += Number(it.paid_amount || 0);
+        } else {
+          addonAmount += Number(it.paid_amount || 0);
+        }
+        const tag = isTicket ? '[이용권]' : (isSocks ? '🧦 [별도 품목 · 양말]' : '[체험추가]');
+        const unitLabel = isTicket ? `${it.quantity}명` : (isSocks ? `${it.quantity}켤레 (인원 미포함)` : `${it.quantity}개 (인원 미포함)`);
+        const rowClass = isSocks ? 'text-sky-300 font-bold bg-sky-950/30 border border-sky-800/50 rounded-lg px-2 py-1' : 'text-slate-300 flex items-center justify-between';
+        return `<div data-receipt-item="${escapeHtml(it.product_id)}" class="flex items-center justify-between ${rowClass}">
+          <span>${tag} ${escapeHtml(it.product_name)} × ${unitLabel}</span>
+          <span class="font-mono">${Number(it.paid_amount || 0).toLocaleString()}원</span>
+        </div>`;
+      });
+      const summaryParts = [`이용권 ${ticketAmount.toLocaleString()}원`];
+      if (addonAmount > 0) summaryParts.push(`체험추가 ${addonAmount.toLocaleString()}원`);
+      if (socksQty > 0) summaryParts.push(`논슬립 양말 ${socksQty}켤레 ${socksAmount.toLocaleString()}원`);
+      htmlLines.push(`<div id="payReceiptSummaryFooter" class="pt-1.5 mt-1 border-t border-slate-800 flex items-center justify-between text-[11px] font-black text-emerald-300">
+        <span>${summaryParts.join(' + ')}</span>
+        <span class="font-mono">합계 ${Number(pricing.summary.total || 0).toLocaleString()}원 (발권·입장 ${party.total}명)</span>
+      </div>`);
+      linesEl.innerHTML = htmlLines.join('');
     }
 
     function renderPaymentModal() {
@@ -966,11 +2978,29 @@
       document.getElementById('payTicketRows').innerHTML = BongplayID.getProductsList({ category: 'ticket' })
         .map(p => payRow(p, payCtx.cart[p.id] || 0, isLockedProduct(p))).join('');
 
-      // 추가 품목 행
-      const cat = document.getElementById('payAddonCategory').value;
-      document.getElementById('payAddonRows').innerHTML = BongplayID.getProductsList({ category: cat })
+      // 추가 품목 행 (체험 추가권 4종 + 트램펄린 논슬립 양말만 허용, 매점 F&B/굿즈 진입점 제거)
+      const addonProducts = (typeof BongplayID.getDeskTicketingAddonProducts === 'function')
+        ? BongplayID.getDeskTicketingAddonProducts()
+        : BongplayID.getProductsList({ category: 'addon_attraction' }).concat(
+            (BongplayID.PRODUCTS && BongplayID.PRODUCTS.md_safety_socks) ? [BongplayID.PRODUCTS.md_safety_socks] : []
+          );
+      document.getElementById('payAddonRows').innerHTML = addonProducts
         .map(p => payRow(p, payCtx.cart[p.id] || 0, isLockedProduct(p))).join('');
 
+      // 행사 혜택은 날짜와 직원 선택을 함께 확인한다.
+      const eventDay = BongplayID.isSoftOpenActive();
+      let eventBox = document.getElementById('softOpenOffer');
+      if (!eventBox) {
+        eventBox=document.createElement('label'); eventBox.id='softOpenOffer';
+        eventBox.className='block p-3 rounded-xl bg-emerald-950 text-emerald-200 font-bold text-sm';
+        eventBox.innerHTML='<input type="checkbox" id="softOpenEnabled"> 가오픈: 보호자 1명 무료 · 기본 2시간 + 2시간 (18시 종료)<p class="text-xs mt-1">인원은 전원 발권합니다. 퇴장 때 만족도 설문·네이버 리뷰를 안내해 주세요.</p>';
+        document.getElementById('payDiscountRule').parentElement.before(eventBox);
+        document.getElementById('softOpenEnabled').onchange=e=>{payCtx.softOpen=e.target.checked;renderPaymentModal();};
+      }
+      eventBox.hidden=!eventDay;
+      if(payCtx.softOpen===undefined) payCtx.softOpen=eventDay;
+      document.getElementById('softOpenEnabled').checked=payCtx.softOpen;
+      document.getElementById('softOpenEnabled').disabled=!!payCtx.pendingData?.payment_approved;
       // 할인 선택지
       const pricingAuto = BongplayID.computeCartPricing(payCartArray(), { residence: payCtx.residence });
       const sel = document.getElementById('payDiscountRule');
@@ -982,17 +3012,51 @@
       sel.value = prev;
       payCtx.forceRuleId = sel.value || null;
 
+      const oldTotal = payCtx.pricing ? payCtx.pricing.summary.total : 0;
       const pricing = BongplayID.computeCartPricing(payCartArray(), {
         residence: payCtx.residence,
-        forceRuleId: payCtx.forceRuleId
+        forceRuleId: payCtx.forceRuleId, softOpen: payCtx.softOpen
       });
+      // 수량 변경으로 차감액이 커지면 명시적으로 재입력을 요구한다.
+      payCtx.serviceError='';
+      try {applyServiceDiscount(pricing,payCtx.serviceAmount,payCtx.serviceReason);}
+      catch(e){payCtx.serviceError=e.message;}
       payCtx.pricing = pricing;
+      let serviceBox=document.getElementById('serviceBox');
+      if(!serviceBox){
+        serviceBox=document.createElement('details');serviceBox.id='serviceBox';serviceBox.style.cssText='padding:16px;border:1px solid #64748b;border-radius:12px;margin:16px 0';
+        serviceBox.innerHTML='<summary style="font-weight:800;cursor:pointer">서비스 · 쿠폰 차감</summary><p>실제 수납액에서 차감하며 할인 내역으로 기록합니다.</p><label>차감 금액 <input id="serviceAmount" type="number" min="0" step="1000" style="color:#111;padding:10px;width:150px" /></label><label style="display:block;margin:12px 0">쿠폰 종류·서비스 사유 <input id="serviceReason" maxlength="100" placeholder="예: 봉플레이 1만원 쿠폰 / 산타포레 1시간권 1매" style="color:#111;padding:10px;width:100%" /></label><button type="button" onclick="saveServiceDiscount()" style="padding:10px 20px;background:#45855c;color:white;border-radius:8px">차감 적용</button><p id="serviceError" style="color:#fca5a5"></p>';
+        document.getElementById('payTotal').parentElement.insertAdjacentElement('afterend',serviceBox);
+      }
+      document.getElementById('serviceAmount').value=payCtx.serviceAmount||0;
+      document.getElementById('serviceReason').value=payCtx.serviceReason||'';
+      document.getElementById('serviceError').textContent=payCtx.serviceError;
+      serviceBox.querySelectorAll('input,button').forEach(el=>el.disabled=!!payCtx.pendingData?.payment_approved);
+
+      const newTotal = pricing.summary.total;
+
+      // [R-03 / 벤 R1 지시 ⑤] 권종 변경 또는 수량 변경 시 결제 배분 자동 갱신
+      if (payCtx.alloc && oldTotal !== newTotal && oldTotal > 0) {
+        const allocatedMethods = Object.keys(payCtx.alloc).filter(m => (Number(payCtx.alloc[m]) || 0) > 0);
+        if (allocatedMethods.length === 1) {
+          payCtx.alloc[allocatedMethods[0]] = newTotal;
+        } else if (allocatedMethods.length > 1) {
+          const currentSum = allocatedMethods.reduce((s, m) => s + Number(payCtx.alloc[m] || 0), 0);
+          if (currentSum === oldTotal) {
+            const primaryMethod = allocatedMethods.slice().sort((a, b) => (Number(payCtx.alloc[b]) || 0) - (Number(payCtx.alloc[a]) || 0))[0];
+            const otherSum = currentSum - Number(payCtx.alloc[primaryMethod] || 0);
+            payCtx.alloc[primaryMethod] = Math.max(0, newTotal - otherSum);
+          }
+        }
+      }
 
       document.getElementById('paySubtotal').textContent = pricing.summary.subtotal.toLocaleString() + ' 원';
       document.getElementById('payDiscount').textContent = '-' + pricing.summary.discount.toLocaleString() + ' 원';
       document.getElementById('payDiscountLabel').textContent = pricing.summary.rule_label;
       document.getElementById('payTotal').textContent = pricing.summary.total.toLocaleString() + ' 원';
 
+      renderPayReceiptPreview(pricing);
+      renderPartyCheck();
       renderPaymentAllocation();
     }
 
@@ -1052,12 +3116,17 @@
 
       const btn = document.getElementById('payConfirmBtn');
       const ready = built.valid;
+      const isAlreadyApproved = Boolean(payCtx && payCtx.pendingData && payCtx.pendingData.payment_approved);
       btn.disabled = !ready;
       btn.className = ready
-        ? 'px-5 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white font-black text-sm shadow shrink-0'
+        ? (isAlreadyApproved
+            ? 'px-5 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow shrink-0'
+            : 'px-5 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white font-black text-sm shadow shrink-0')
         : 'px-5 py-3.5 rounded-2xl bg-slate-800 text-slate-500 font-black text-sm shrink-0 cursor-not-allowed';
       btn.textContent = ready
-        ? (built.payments.length > 1 ? `복합 결제 완료 (${built.payments.length}건)` : '결제 완료 & 발권')
+        ? (isAlreadyApproved
+            ? '🔄 재결제 없이 기존 요청 ID로 서버 결과 확인'
+            : (built.payments.length > 1 ? `복합 결제 완료 (${built.payments.length}건)` : '결제 완료 & 발권'))
         : (built.remain > 0 ? '결제수단을 선택하십시오' : '배분 금액이 총액을 초과했습니다');
     }
 
@@ -1080,125 +3149,533 @@
       else renderPaymentAllocation();
     }
 
+    function applyServiceDiscount(pricing, amount, reason) {
+      amount=Number(amount || 0);
+      if(!Number.isSafeInteger(amount)||amount<0||amount>pricing.items.filter(it=>it.product_id!=="md_safety_socks").reduce((a,it)=>a+it.paid_amount,0)) throw new Error('차감액은 양말을 제외한 결제 예정 금액 이하의 정수로 입력해 주세요.');
+      if(amount>0&&!String(reason||'').trim()) throw new Error('쿠폰 종류·서비스 사유를 입력해 주세요.');
+      let left=amount;
+      pricing.items.forEach(it=>{
+        const cut=it.product_id==="md_safety_socks"?0:Math.min(left,it.paid_amount);left-=cut;
+        if(cut){it.discount_amount+=cut;it.paid_amount-=cut;it.discount_rule=(it.discount_rule||'none')+'|service:'+String(reason).trim()+'|amount:'+cut;}
+      });
+      pricing.summary.total-=amount;pricing.summary.discount+=amount;
+      if(amount) pricing.summary.rule_label+=' + 서비스·쿠폰 '+amount.toLocaleString()+'원';
+      return pricing;
+    }
+    function saveServiceDiscount() {
+      if(!payCtx || payCtx.pendingData?.payment_approved) return;
+      const amount=Number(document.getElementById('serviceAmount').value);
+      const reason=document.getElementById('serviceReason').value.trim();
+      try {applyServiceDiscount(BongplayID.computeCartPricing(payCartArray(),{residence:payCtx.residence,forceRuleId:payCtx.forceRuleId,softOpen:payCtx.softOpen}),amount,reason);}
+      catch(e){alert(e.message);return;}
+      payCtx.serviceAmount=amount;payCtx.serviceReason=reason;renderPaymentModal();
+    }
+
+    function confirmIssueWithWristbands(methodLabel) {
+      return new Promise(resolve => {
+        const dialog = document.createElement('dialog');
+        dialog.style.cssText='max-width:480px;width:calc(100% - 40px);padding:28px;border:2px solid #73cba0;border-radius:20px;background:#151c2d;color:white;box-sizing:border-box';
+        dialog.setAttribute('aria-labelledby','issueWristbandTitle');
+        dialog.innerHTML='<h2 id="issueWristbandTitle" style="font-size:24px;font-weight:800;margin:0 0 20px">팔찌를 배부해 주세요</h2><strong style="display:block;font-size:22px;color:#a9f0bd;line-height:1.5;margin-bottom:18px">입장 인원 전원에게 팔찌를 배부한 후 발권해 주세요.</strong><p class="issue-method"></p><p>실물 단말기 승인을 확인해 주세요. 발권과 동시에 입장 처리됩니다.</p><div style="display:flex;gap:12px;margin-top:24px"><button type="button" data-cancel style="padding:14px;flex:1">취소</button><button type="button" data-issue style="padding:14px;flex:2;background:#4d996b;color:white;font-weight:800;border:0;border-radius:8px">팔찌 배부 확인 · 발권</button></div>';
+        dialog.querySelector('.issue-method').textContent=methodLabel+' 결제를 완료합니다.';
+        const done=value=>{dialog.close();dialog.remove();resolve(value);};
+        dialog.querySelector('[data-cancel]').onclick=()=>done(false);
+        dialog.querySelector('[data-issue]').onclick=()=>done(true);
+        dialog.addEventListener('cancel',e=>{e.preventDefault();done(false);});
+        document.body.appendChild(dialog);dialog.showModal();dialog.querySelector('[data-cancel]').focus();
+      });
+    }
+
     async function confirmPayment() {
+      if (isConfirmingPayment) return;
       if (!payCtx || !payCtx.pricing) return;
       const rec = consents.find(c => c.id === payCtx.consentId);
       if (!rec) return;
 
-      const pricing = payCtx.pricing;
-      if (pricing.items.length === 0) {
-        alert('판매할 품목을 선택해 주십시오.');
-        return;
-      }
-
-      // 기상 인터록 재확인 (담은 뒤 기상이 바뀐 경우 차단)
-      const lock = BongplayID.getCoasterWeatherLock();
-      const hasCoaster = pricing.items.some(it => BongplayID.isCoasterProduct(it));
-      if (lock.locked && hasCoaster) {
-        alert(`⚠️ [기상안전 인터록]\n짚코스터가 포함된 권종은 발권할 수 없습니다.\n사유: ${lock.reason}\n\n기본이용권(실내+네트)으로 변경해 주십시오.`);
-        return;
-      }
-
-      const approvalNo = document.getElementById('payApprovalNo').value.trim();
-
-      // 배분표 → 결제 건 (단일·복합 동일 경로)
-      const built = payCtx.built || BongplayID.buildPayments(payCtx.alloc || {}, pricing.summary.total);
-      if (!built.valid) {
-        alert(built.remain > 0
-          ? `결제수단 배분이 ${built.remain.toLocaleString()}원 부족합니다.\n수단 버튼을 눌러 잔여금을 배분해 주십시오.`
-          : `배분 금액이 결제 금액을 ${Math.abs(built.remain).toLocaleString()}원 초과했습니다.`);
-        return;
-      }
-
-      // 승인번호는 카드·간편결제 건에만 부여
-      const payments = built.payments.map(p => {
-        const m = BongplayID.getPaymentMethod(p.method);
-        return { method: p.method, amount: p.amount, approval_no: (m && m.needs_approval) ? (approvalNo || null) : null };
-      });
-      const needsApproval = payments.some(p => {
-        const m = BongplayID.getPaymentMethod(p.method);
-        return m && m.needs_approval;
-      });
-      if (needsApproval && !approvalNo) {
-        if (!confirm('단말기 승인번호가 비어 있습니다.\n승인번호가 없으면 마감 때 카드 매출 대사가 어렵습니다. 그래도 진행하시겠습니까?')) return;
-      }
-
-      // 대표 결제수단: 금액이 가장 큰 수단 (발권 원장 표기용)
-      const primaryMethod = payments.slice().sort((a, b) => b.amount - a.amount)[0].method;
-      const methodLabel = payments
-        .map(p => `${(BongplayID.getPaymentMethod(p.method) || {}).short || p.method} ${p.amount.toLocaleString()}원`)
-        .join(' + ');
-
-      if (!confirm(`${methodLabel} 으로 결제 완료 처리합니다.\n(실물 단말기 승인이 끝났는지 확인하십시오)`)) return;
-
-      const now = new Date().toISOString();
-      rec.visit_id = rec.visit_id || BongplayID.generateVisitId();
-      rec.household_id = rec.household_id || BongplayID.generateHouseholdId(rec.guardianPhone || rec.guardian_phone);
-
-      // 재발권인 경우 기존 주문·발권 원장을 먼저 자동 취소하여 중복 합산 방지
+      isConfirmingPayment = true;
       try {
-        if (rec.ticket_issued_at || (rec.ticket_ids && rec.ticket_ids.length > 0)) {
-          await BongplayID.cancelOrdersByConsent(rec.id, '재발권에 의한 이전 주문 대체');
+        const backendReady = window.BongplayBackendReadiness && await BongplayBackendReadiness.check();
+        if (!backendReady || !backendReady.ok) {
+          alert('발권 서버 연결을 확인할 수 없습니다. 결제·발권을 진행하지 않았습니다. 관리자에게 확인해 주세요.');
+          return;
         }
-      } catch (e) {}
 
-      // 1) 품목 원장(order_items) + 수납 원장(order_payments, 복합 결제는 2건)
-      const order = BongplayID.createOrder({
-        visit_id: rec.visit_id,
-        sales_channel: 'desk_ticketing',
-        payment_method: primaryMethod,
-        approval_no: approvalNo || null,
-        consent_id: rec.id,
-        staff_id: 'desk_staff',
-        items: pricing.items,
-        payments: payments
-      });
+        // [요구사항 2·5] 목요일 정기휴무일 발권·입장 원천 차단 (Fail-Closed)
+        if (window.BongplayID && typeof BongplayID.isThursdayClosed === 'function' && BongplayID.isThursdayClosed()) {
+          alert('🚫 목요일은 정기 휴무일입니다. 발권 및 입장이 차단됩니다 (체류 0명 유지).');
+          return;
+        }
 
-      if (!order || order.success === false) {
-        alert(order && order.message ? `❌ 발권/주문 실패: ${order.message}` : '❌ 주문 원장 생성에 실패했습니다 (폐지 품목 또는 결제 오류).');
-        return;
-      }
+        // [CLAUDE-014] 서약 인원 ↔ 발권 인원 대사: 다르면 사유를 골라야 결제할 수 있다
+        const partyCheck = BongplayID.comparePartyWithCart(rec, payCartArray());
+        if (partyCheck.mismatch && !payCtx.partyReason) {
+          renderPartyCheck();
+          const sel = document.getElementById('payPartyReason');
+          if (sel) { sel.scrollIntoView({ block: 'center', behavior: 'smooth' }); sel.focus(); }
+          alert(`서약 인원(${BongplayID.formatParty(partyCheck.declared, true)})과 발권 인원(${BongplayID.formatParty(partyCheck.cart, true)})이 다릅니다.\n결제창의 [변경 사유]를 선택한 뒤 다시 눌러 주세요.`);
+          return;
+        }
+        const partyReason = payCtx.partyReason;
 
-      // 2) 발권 원장 (ticket_ledger) — 입장권 계열 1매씩, 단가 포함
-      const ticketIds = Array.isArray(rec.ticket_ids) ? rec.ticket_ids.slice() : [];
-      let seq = ticketIds.length;
-      pricing.items.filter(it => it.product_category === 'ticket').forEach(it => {
-        const unitPaid = Math.round(it.paid_amount / it.quantity);
-        for (let i = 0; i < it.quantity; i++) {
-          seq++;
-          const tId = BongplayID.generateTicketId(rec.visit_id, seq);
-          ticketIds.push(tId);
-          BongplaySync.upsert('ticket_ledger', {
-            ticket_id: tId,
-            site_id: 'bongplay_bonghwa',
+        // [E1 보완] 결제 직전 안전점검 판정을 false로 초기화하고, 유효한 당일 PASS 확인 때만 허용
+        isSafetyInspectionPassed = false;
+        const todayKst = BongplaySync.toLocalDateStr(new Date());
+        let auditConfirmed = false;
+        try {
+          if (window.BongplaySync && typeof BongplaySync.select === 'function') {
+            const auditRes = await BongplaySync.select('safety_audits', `?audit_date=eq.${todayKst}&order=audit_at.desc,updated_at.desc&limit=1000`);
+            if (auditRes && auditRes.ok && (!auditRes.from_local_cache || isLocalMockDbAllowed()) && Array.isArray(auditRes.data) && auditRes.data.length > 0) {
+              const todayAudits = auditRes.data;
+              const hasFail = !BongplaySafetyState.passed(todayAudits);
+              todayAudits.sort(BongplaySafetyState.compare);
+              const latest = todayAudits[0];
+              if (!hasFail && latest && latest.decision === 'pass') {
+                auditConfirmed = true;
+              }
+            }
+          }
+        } catch (e) {
+          console.warn('결제 직전 안전점검 확인 중 예외:', e);
+          auditConfirmed = false;
+        }
+
+        isSafetyInspectionPassed = auditConfirmed;
+        if (!isSafetyInspectionPassed) {
+          const banner = document.getElementById('safetyInterlockBanner');
+          if (banner) banner.classList.remove('hidden');
+          alert('🚨 금일 개장 전 안전점검이 완료되지 않았거나 적합(PASS) 판정이 확인되지 않았습니다!\n안전점검 적합 승인 후 발권해 주십시오 (체류 0명 유지).');
+          return;
+        }
+
+        if(payCtx.serviceError){alert(payCtx.serviceError);return;}
+        const pricing = payCtx.pricing;
+        if (pricing.items.length === 0) {
+          alert('판매할 품목을 선택해 주십시오.');
+          return;
+        }
+
+        // 기상 인터록 재확인 (담은 뒤 기상이 바뀐 경우 차단)
+        const lock = BongplayID.getCoasterWeatherLock();
+        const hasCoaster = pricing.items.some(it => BongplayID.isCoasterProduct(it));
+        if (lock.locked && hasCoaster) {
+          alert(`⚠️ [기상안전 인터록]\n짚코스터가 포함된 권종은 발권할 수 없습니다.\n사유: ${lock.reason}\n\n기본이용권(실내+네트)으로 변경해 주십시오.`);
+          return;
+        }
+
+        const approvalNo = document.getElementById('payApprovalNo').value.trim();
+
+        // 배분표 → 결제 건 (단일·복합 동일 경로)
+        const built = payCtx.built || BongplayID.buildPayments(payCtx.alloc || {}, pricing.summary.total);
+        if (!built.valid) {
+          alert(built.remain > 0
+            ? `결제수단 배분이 ${built.remain.toLocaleString()}원 부족합니다.\n수단 버튼을 눌러 잔여금을 배분해 주십시오.`
+            : `배분 금액이 결제 금액을 ${Math.abs(built.remain).toLocaleString()}원 초과했습니다.`);
+          return;
+        }
+
+        // [지시 ①] 재시도, 모달 재열기, 새로고침 시 동일 order_id · ticket_ids · confirm_request_id 복구
+        let pendingData = payCtx.pendingData;
+        if (!pendingData) {
+          try {
+            const rawPending = localStorage.getItem('bongplay_pending_order_' + rec.id);
+            if (rawPending) pendingData = JSON.parse(rawPending);
+          } catch (e) {}
+        }
+        const alreadyPaymentApproved = Boolean(pendingData && pendingData.payment_approved);
+        if (alreadyPaymentApproved && (!pendingData.order_id || !pendingData.confirm_request_id || !Array.isArray(pendingData.ticket_ids) || !pendingData.ticket_ids.length)) {
+          throw Error('승인된 주문의 재시도 정보가 불완전합니다. 재결제하지 말고 원장을 확인해 주세요.');
+        }
+
+
+        // 승인번호는 카드·간편결제 건에만 부여
+        const payments = built.payments.map(p => {
+          const m = BongplayID.getPaymentMethod(p.method);
+          return { method: p.method, amount: p.amount, approval_no: (m && m.needs_approval) ? (approvalNo || null) : null };
+        });
+        const needsApproval = payments.some(p => {
+          const m = BongplayID.getPaymentMethod(p.method);
+          return m && m.needs_approval;
+        });
+        if (!alreadyPaymentApproved && needsApproval && !approvalNo) {
+          if (!confirm('단말기 승인번호가 비어 있습니다.\n승인번호가 없으면 마감 때 카드 매출 대사가 어렵습니다. 그래도 진행하시겠습니까?')) return;
+        }
+
+        // 대표 결제수단: 금액이 가장 큰 수단 (발권 원장 표기용)
+        const primaryMethod = (payments.slice().sort((a, b) => b.amount - a.amount)[0] || {method:'cash'}).method;
+        const methodLabel = payments
+          .map(p => `${(BongplayID.getPaymentMethod(p.method) || {}).short || p.method} ${p.amount.toLocaleString()}원`)
+          .join(' + ') || '전액 서비스·쿠폰 적용 · 수납 0원';
+
+        // [지시 ③] 원장 저장 전에 대기열 상태, 선택 서약서와 호출 고객 일치, 창구 및 processing 상태 검증
+        let qEntry = null;
+        if (window.BongplayQueue) {
+          qEntry = await resolveQueueForIssue(rec);
+          if (qEntry && !alreadyPaymentApproved) {
+            if (qEntry.status === 'waiting' || qEntry.status === 'held' || qEntry.status === 'no_show') {
+              const qNum = qEntry.formatted_number || ('#' + String(qEntry.queue_number || '').padStart(3, '0'));
+              alert(`⚠️ 해당 고객은 현재 대기열(${qNum})에 등록되어 있습니다.\n공정 대기 원칙(FIFO)에 따라 창구에서 순서대로 호출 후 발권해 주십시오.`);
+              return;
+            }
+            if (qEntry.consent_id && qEntry.consent_id !== rec.id) {
+              alert(`❌ 대기열 팀(${qEntry.formatted_number || qEntry.queue_number})과 결제 대상 서약서가 일치하지 않습니다.`);
+              return;
+            }
+            if (qEntry.desk_no && Number(qEntry.desk_no) !== Number(currentDeskNo)) {
+              alert(`❌ 해당 팀은 현재 ${qEntry.desk_no}번 창구에 배정되어 있습니다. (현재 창구: ${currentDeskNo}번)`);
+              return;
+            }
+            if (qEntry.status === 'called' || (BongplayQueue.STATUS && qEntry.status === BongplayQueue.STATUS.CALLED)) {
+              const startRes = await BongplayQueue.startProcessing(qEntry.id, currentDeskNo);
+              if (!startRes || !startRes.ok) {
+                alert('❌ 창구 발권 처리(processing) 상태 전환에 실패했습니다. 대기열 상태를 확인해 주십시오.');
+                return;
+              }
+              qEntry.status = 'processing';
+              if (currentCalledQueueEntry && currentCalledQueueEntry.id === qEntry.id) {
+                currentCalledQueueEntry.status = 'processing';
+              }
+            }
+            if (qEntry.status !== 'processing' && qEntry.status !== 'issued' && (!BongplayQueue.STATUS || (qEntry.status !== BongplayQueue.STATUS.PROCESSING && qEntry.status !== BongplayQueue.STATUS.ISSUED))) {
+              alert(`❌ 대기열 상태(${qEntry.status})가 발권 처리 중(processing)이 아닙니다. 순서대로 호출 후 진행해 주십시오.`);
+              return;
+            }
+          }
+        }
+
+        // 이미 결제가 승인된 건(payment_approved === true)은 단말기 재승인 confirm 창을 띄우지 않는다 (재결제 방지)
+        if (!alreadyPaymentApproved) {
+          if (!(await confirmIssueWithWristbands(methodLabel))) return;
+        }
+
+        const now = new Date().toISOString();
+        rec.visit_id = rec.visit_id || (pendingData && pendingData.visit_id) || BongplayID.generateVisitId();
+        rec.household_id = rec.household_id || BongplayID.generateHouseholdId(rec.guardianPhone || rec.guardian_phone);
+
+        const ticketItemCount = pricing.items
+          .filter(it => it.product_category === 'ticket')
+          .reduce((sum, it) => sum + (Number(it.quantity) || 1), 0);
+
+        let ticketIds = alreadyPaymentApproved ? pendingData.ticket_ids : payCtx.activeTicketIds;
+        if (!alreadyPaymentApproved && (!ticketIds || ticketIds.length !== ticketItemCount)) {
+          if (pendingData && Array.isArray(pendingData.ticket_ids) && pendingData.ticket_ids.length === ticketItemCount) {
+            ticketIds = pendingData.ticket_ids;
+          } else {
+            ticketIds = [];
+            let seq = (rec.ticket_ids && Array.isArray(rec.ticket_ids)) ? rec.ticket_ids.length : 0;
+            pricing.items.filter(it => it.product_category === 'ticket').forEach(it => {
+              for (let i = 0; i < it.quantity; i++) {
+                seq++;
+                ticketIds.push(BongplayID.generateTicketId(rec.visit_id, seq));
+              }
+            });
+          }
+          payCtx.activeTicketIds = ticketIds;
+        }
+
+        const candidateOrderId = (pendingData && pendingData.order_id) ||
+          (payCtx.activeOrder && payCtx.activeOrder.order_id) ||
+          BongplayID.generateOrderId(new Date());
+
+        const confirmRequestId = (pendingData && pendingData.confirm_request_id) ||
+          payCtx.confirmRequestId ||
+          (typeof BongplayID.generateRequestId === 'function' ? BongplayID.generateRequestId('ent') : ('ent_' + Date.now()));
+        payCtx.confirmRequestId = confirmRequestId;
+
+        const queueIdForEntry = alreadyPaymentApproved && pendingData.queue_id
+          ? pendingData.queue_id : ((qEntry && qEntry.id) || rec.queue_id);
+        if (alreadyPaymentApproved && qEntry && qEntry.id !== queueIdForEntry) {
+          throw Error('승인 당시 대기표와 현재 대기표가 다릅니다. 새 결제 없이 기존 주문을 확인해 주세요.');
+        }
+
+        // 재시도 시 동일 주문번호/티켓ID/request_id 유지를 위해 pendingData 기록
+        const savePendingOrderState = (isPayApproved, isPendingConfirm) => {
+          try {
+            const nextPending = {
+              order_id: candidateOrderId,
+              visit_id: rec.visit_id,
+              queue_id: queueIdForEntry,
+              ticket_ids: ticketIds,
+              confirm_request_id: confirmRequestId,
+              payment_approved: Boolean(isPayApproved),
+              pending_server_confirmation: Boolean(isPendingConfirm),
+              status_label: isPendingConfirm ? '서버 확인 대기' : (isPayApproved ? '결제 승인 완료' : '결제 진행 중'),
+              softOpen: payCtx.softOpen,
+              serviceAmount:payCtx.serviceAmount||0,serviceReason:payCtx.serviceReason||"",
+              alloc: Object.assign({}, payCtx.alloc || {}),
+              cart: Object.assign({}, payCtx.cart || {}),
+              created_at: (pendingData && pendingData.created_at) || now,
+              updated_at: new Date().toISOString()
+            };
+            pendingData = nextPending;
+            payCtx.pendingData = nextPending;
+            localStorage.setItem('bongplay_pending_order_' + rec.id, JSON.stringify(nextPending));
+          } catch (e) {}
+        };
+
+        savePendingOrderState(alreadyPaymentApproved, Boolean(pendingData && pendingData.pending_server_confirmation));
+
+        // =========================================================================
+        // [핵심] 이미 결제가 승인된 건(alreadyPaymentApproved === true)은
+        // 재결제(createOrder / ticket_ledger 재생성)를 절대 수행하지 않고,
+        // 기존 요청 ID(confirmRequestId)로 서버 입장 결과(confirm_visit_entry)만 확인한다!
+        // =========================================================================
+        if (!alreadyPaymentApproved) {
+          // [요구사항 2] 결제 실패 또는 통신 끊김(미확정) 시 입장 성공으로 표시하지 않음 (Fail-Closed, 체류 0명 유지)
+          if (window.__BONGPLAY_PAYMENT_FAIL_SIMULATED__ === true) {
+            const retryBanner = document.getElementById('payRetryBanner');
+            const retryText = document.getElementById('payRetryBannerText');
+            if (retryText) retryText.textContent = '❌ 단말기 결제 승인이 거절/실패되었습니다. 발권 및 입장이 처리되지 않았습니다 (체류 0명 유지).';
+            if (retryBanner) retryBanner.classList.remove('hidden');
+            alert('❌ 결제 승인 실패(미확정): 발권 및 입장 성공으로 표시하지 않습니다.');
+            return;
+          }
+          if (window.__BONGPLAY_NET_DISCONNECTED__ === true || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+            const retryBanner = document.getElementById('payRetryBanner');
+            const retryText = document.getElementById('payRetryBannerText');
+            if (retryText) retryText.textContent = `⚠️ 통신 끊김으로 주문(${candidateOrderId})이 미확정 상태입니다. 발권·입장이 처리되지 않았습니다(체류 0명 유지). 통신 복구 후 [동일 주문 재시도]를 눌러 주세요.`;
+            if (retryBanner) retryBanner.classList.remove('hidden');
+            alert('⚠️ 통신이 끊겨 결제·발권을 확정할 수 없습니다.\n입장 성공으로 표시하지 않으며(체류 0명 유지), 통신 복구 후 동일 주문으로 재시도해 주십시오.');
+            return;
+          }
+
+          // 재발권인 경우 기존 주문·발권 원장을 먼저 자동 취소하여 중복 합산 방지
+          try {
+            if (rec.ticket_issued_at || (rec.ticket_ids && rec.ticket_ids.length > 0)) {
+              await BongplayID.cancelOrdersByConsent(rec.id, '재발권에 의한 이전 주문 대체');
+            }
+          } catch (e) {}
+
+          // 1) 품목 원장(order_items) + 수납 원장(order_payments) — 동일 candidateOrderId 멱등 업서트
+          let order = BongplayID.createOrder({
+            order_id: candidateOrderId,
             visit_id: rec.visit_id,
-            household_id: rec.household_id,
-            consent_id: rec.id,
-            order_id: order.order_id,
-            product_id: it.product_id,
-            product_name: it.product_name,
-            ticket_type: it.product_id === 'tkt_guardian' ? 'adult' : (it.product_id === 'tkt_infant_free' ? 'infant' : 'child'),
-            price_paid: unitPaid,
+            sales_channel: 'desk_ticketing',
             payment_method: primaryMethod,
-            issued_at: now,
-            status: 'active'
+            approval_no: approvalNo || null,
+            consent_id: rec.id,
+            staff_id: 'desk_staff_' + currentDeskNo,
+            items: pricing.items,
+            payments: payments
+          });
+          payCtx.activeOrder = order;
+
+          if (!order || order.success === false) {
+            alert(order && order.message ? `❌ 발권/주문 실패: ${order.message}` : '❌ 주문 원장 생성에 실패했습니다 (폐지 품목 또는 결제 오류).');
+            return;
+          }
+
+          // 주문 원장 서버 저장 확정 대기 및 검증 (ok === true && !queued)
+          if (order.savePromise) {
+            let orderSaveRes = await order.savePromise;
+            if ((!orderSaveRes || !orderSaveRes.ok) && (typeof order.retrySave === 'function' || typeof order.resyncSave === 'function')) {
+              orderSaveRes = await (order.retrySave ? order.retrySave() : order.resyncSave());
+            }
+            if (!orderSaveRes || !orderSaveRes.ok) {
+              const isQueued = Boolean(orderSaveRes && orderSaveRes.queued);
+              const retryBanner = document.getElementById('payRetryBanner');
+              if (retryBanner) retryBanner.classList.remove('hidden');
+              alert(isQueued
+                ? '⚠️ 주문 원장(order_items/payments) 전송 대기 상태입니다 (오프라인/아웃박스). 입장 미확정 상태(체류 0명)를 유지하며, 서버 연결 후 재시도해 주세요.'
+                : '❌ 주문 원장 서버 저장에 실패했습니다. 다시 시도해 주세요.');
+              return;
+            }
+          }
+
+          // 2) 발권 원장 (ticket_ledger) — 발권과 동시에 입장(checked_in_at = now, return_status = 'inside') 기록
+          let tIdx = 0;
+          const ledgerPromises = [];
+          pricing.items.filter(it => it.product_category === 'ticket').forEach(it => {
+            const unitPaid = Math.round(it.paid_amount / it.quantity);
+            for (let i = 0; i < it.quantity; i++) {
+              const tId = ticketIds[tIdx++];
+              ledgerPromises.push(BongplaySync.upsert('ticket_ledger', {
+                ticket_id: tId,
+                site_id: 'bongplay_bonghwa',
+                visit_id: rec.visit_id,
+                household_id: rec.household_id,
+                consent_id: rec.id,
+                order_id: order.order_id,
+                product_id: it.product_id,
+                product_name: it.product_name + (payCtx.softOpen ? ' · 가오픈 4시간(18시 종료)' : ''),
+                ticket_type: it.product_id === 'tkt_guardian' ? 'adult' : (it.product_id === 'tkt_infant_free' ? 'infant' : 'child'),
+                price_paid: String(it.discount_rule||'').startsWith('softopen_20261127_guardian1_free_240m') ? (i === 0 ? 0 : Math.floor(it.paid_amount / Math.max(1,it.quantity-1)) + (i <= it.paid_amount % Math.max(1,it.quantity-1) ? 1 : 0)) : Math.floor(it.paid_amount / it.quantity) + (i < it.paid_amount % it.quantity ? 1 : 0),
+                payment_method: primaryMethod,
+                issued_at: now,
+                checked_in_at: now,
+                checked_in_gate: 'desk_ticketing',
+                return_status: 'inside',
+                status: 'active'
+              }));
+            }
+          });
+
+          const ledgerResults = await Promise.all(ledgerPromises);
+          const allLedgerConfirmed = ledgerResults.length === ledgerPromises.length &&
+            (ledgerPromises.length === 0 || ledgerResults.every(r => Boolean(r && r.ok === true && !r.queued)));
+
+          if (!allLedgerConfirmed) {
+            const hasQueued = ledgerResults.some(r => Boolean(r && r.queued));
+            const retryBanner = document.getElementById('payRetryBanner');
+            if (retryBanner) retryBanner.classList.remove('hidden');
+            alert(hasQueued
+              ? '⚠️ 발권 원장(ticket_ledger) 전송 대기 상태입니다 (오프라인/아웃박스). 입장 미확정 상태를 유지합니다.'
+              : '❌ 발권 원장(ticket_ledger) 서버 저장에 실패했습니다. 대기열 상태를 유지합니다.');
+            return;
+          }
+
+          // 결제 및 티켓 원장 저장 확정 -> 이제부터 payment_approved = true (재시도 시 재결제 금지)
+          savePendingOrderState(true, false);
+        }
+
+        // 3) 계약 E3(confirm_visit_entry) 및 대기열 발권 완료 확정 (서버 발권 확정 후 대기열에서 제외 + visit_entries/visit_entry_tickets 원장 생성)
+        const isProdMode = Boolean(window.BongplayID && typeof BongplayID.isExplicitTestMode === 'function' && !BongplayID.isExplicitTestMode());
+        if (qEntry || isProdMode) {
+          // 직원이 서약 목록에서 직접 [발권]을 열었거나 아직 당일 뒷번호 확인 원장이 없는 경우 대면 확인 기록 보완
+          if (qEntry && typeof BongplayID.verifyVisitGuardianLast4 === 'function' && !alreadyPaymentApproved) {
+            const gLast4 = String(rec.guardianPhone || rec.guardian_phone || '').replace(/\D/g, '').slice(-4);
+            if (gLast4.length === 4) {
+              try { await BongplayID.verifyVisitGuardianLast4(qEntry.id, gLast4); } catch (e) {}
+            }
+          }
+          if (typeof BongplayID.confirmVisitEntry === 'function') {
+            const entryRes = await BongplayID.confirmVisitEntry({
+              queue_id: queueIdForEntry,
+              order_id: candidateOrderId,
+              ticket_ids: ticketIds,
+              request_id: confirmRequestId,
+              staff_id: 'desk_staff_' + currentDeskNo
+            });
+            if (!entryRes || !entryRes.ok) {
+              const isPendingConfirm = Boolean(entryRes && (entryRes.pending_server_confirmation || entryRes.offline));
+              savePendingOrderState(true, isPendingConfirm);
+
+              if (isPendingConfirm) {
+                // 운영 모드에서 RPC 미설치·통신 끊김·응답 유실 시 로컬 입장 성공으로 표시하지 않고 '서버 확인 대기'로 남김
+                rec.isIssued = false;
+                rec.is_issued = false;
+                rec.inside_count = 0;
+                rec.ticketing_status = 'pending_server_confirmation';
+                rec.pending_request_id = confirmRequestId;
+                rec.pending_order_id = candidateOrderId;
+                try { localStorage.setItem('bongplay_safety_consents', JSON.stringify(consents)); } catch (e) {}
+              }
+
+              const retryBanner = document.getElementById('payRetryBanner');
+              const retryText = document.getElementById('payRetryBannerText');
+              const retryBtn = document.getElementById('payRetryBannerBtn');
+              if (retryText) {
+                retryText.textContent = isPendingConfirm
+                  ? `⏳ [서버 확인 대기] 결제는 이미 승인되었으나 입장 서버 응답을 확인하지 못했습니다 (요청 ID: ${confirmRequestId}). 로컬에서 입장 성공으로 표시하지 않으며(체류 0명 유지), 아래 버튼으로 재결제 없이 기존 요청 ID의 서버 결과를 확인해 주세요.`
+                  : `❌ 입장 확정(confirm_visit_entry) 실패: ${entryRes?.message || entryRes?.error || '입장 원장 생성에 실패했습니다.'}`;
+              }
+              if (retryBtn) {
+                retryBtn.textContent = '🔄 재결제 없이 서버 결과 확인';
+              }
+              if (retryBanner) retryBanner.classList.remove('hidden');
+              refreshPaymentAllocation();
+              updateSummaryStats();
+              renderAdminList();
+              renderWristbandReturnSection();
+
+              alert(isPendingConfirm
+                ? `⏳ [서버 확인 대기]\n${entryRes?.message || '입장 서버 응답을 확인하지 못했습니다.'}\n· 요청 ID: ${confirmRequestId}\n· 결제는 이미 승인되었으므로 재결제하지 않고 기존 요청 ID로 서버 결과를 확인합니다.`
+                : ('❌ 입장 확정(confirm_visit_entry) 실패: ' + (entryRes?.message || entryRes?.error || '입장 원장 생성에 실패했습니다.')));
+              return;
+            }
+            rec.entry_id = entryRes.entry_id || rec.entry_id;
+            if (entryRes.order_summary) {
+              rec.order_summary = entryRes.order_summary;
+            }
+          }
+          if (qEntry && window.BongplayQueue && typeof BongplayQueue.completeIssuance === 'function') {
+            const qRes = await BongplayQueue.completeIssuance(qEntry.id, candidateOrderId, ticketIds);
+            if (isUnauthorizedStaff(qRes)) {
+              handleStaffAuthFailure(qRes.message || '직원 인증 실패');
+              return;
+            }
+            if ((!qRes || !qRes.ok) && !isProdMode) {
+              alert('❌ 대기열 발권 확정 실패: ' + (qRes?.message || '대기열 완료 서버 응답에 실패했습니다. 대기열 및 서약서 미완료 상태를 유지합니다.'));
+              return;
+            }
+            if (currentCalledQueueEntry && currentCalledQueueEntry.id === qEntry.id) {
+              currentCalledQueueEntry = null;
+            }
+          }
+        }
+
+        // 4) 서버 입장 확정 완료 -> 발권 성공과 동시에 입장 표시 (entry_at = now, gate_status = 'entered', inside_count = issuedParty.total, returned_count = 0)
+        const issuedParty = BongplayID.partyFromCart(pricing.items);
+        if (!rec.order_summary && window.BongplayID && BongplayID.EntryExitContractAdapter && typeof BongplayID.EntryExitContractAdapter._buildVisitOrderSummary === 'function') {
+          rec.order_summary = BongplayID.EntryExitContractAdapter._buildVisitOrderSummary(candidateOrderId, 'bongplay_bonghwa');
+        }
+        rec.isIssued = true;
+        rec.is_issued = true;
+        rec.ticketing_status = 'issued';
+        rec.pending_request_id = null;
+        rec.pending_order_id = null;
+        rec.status = 'active';
+        rec.cancelled_at = null;
+        rec.cancel_reason = null;
+        rec.ticket_issued_at = rec.ticket_issued_at || now;
+        rec.entry_at = rec.entry_at || now;
+        rec.gate_status = 'entered';
+        rec.inside_count = issuedParty.total;
+        rec.returned_count = 0;
+        rec.exited_at = null;
+        rec.ticket_ids = ticketIds;
+
+        // [CLAUDE-014] 실제 발권 인원을 서약에 되써넣는다 → 반납·비상·현황 화면이 같은 인원을 본다
+        rec.adult_count = issuedParty.adults;
+        rec.child_count = issuedParty.kids;
+        rec.party_size = issuedParty.total;
+        if (partyCheck.mismatch) {
+          BongplayID.recordPartyAdjustment({
+            consent_id: rec.id, order_id: candidateOrderId, reason: partyReason,
+            declared: { adults: partyCheck.declared.adults, kids: partyCheck.declared.kids, total: partyCheck.declared.total, source: partyCheck.declared.source },
+            issued: { adults: issuedParty.adults, kids: issuedParty.kids, total: issuedParty.total }
           });
         }
-      });
 
-      // 3) 서약서 상태 갱신
-      rec.isIssued = true;
-      rec.is_issued = true;
-      rec.ticket_issued_at = rec.ticket_issued_at || now;
-      rec.ticket_ids = ticketIds;
-      await BongplaySync.upsert('safety_consents', rec);
+        const consentUpdatePayload = {
+          id: rec.id,
+          is_issued: true,
+          status: 'active',
+          cancelled_at: null,
+          cancel_reason: null,
+          ticket_issued_at: rec.ticket_issued_at,
+          entry_at: rec.entry_at,
+          gate_status: 'entered',
+          inside_count: issuedParty.total,
+          returned_count: 0,
+          exited_at: null,
+          ticket_ids: ticketIds,
+          adult_count: issuedParty.adults,
+          child_count: issuedParty.kids,
+          party_size: issuedParty.total,
+          updated_at: now
+        };
+        const consentSyncRes = await BongplaySync.upsert('safety_consents', Object.assign({}, rec, consentUpdatePayload));
+        try { localStorage.setItem('bongplay_safety_consents', JSON.stringify(consents)); } catch (e) {}
+        const consentConfirmed = Boolean(consentSyncRes && consentSyncRes.ok === true && !consentSyncRes.queued);
+        if (consentConfirmed || isProdMode) {
+          try { localStorage.removeItem('bongplay_pending_order_' + rec.id); } catch (e) {}
+        } else {
+          alert(consentSyncRes && consentSyncRes.queued
+            ? '⚠️ 발권·입장은 완료되었으나, 서약서 상태 동기화가 전송 대기(오프라인/아웃박스) 중입니다. 네트워크 복구 시 자동 동기화됩니다.'
+            : '⚠️ 발권·입장은 완료되었으나, 서약서 상태 동기화에 실패했습니다. 관리자에게 문의하세요.');
+        }
 
-      closePaymentModal();
-      closeDetailModal();
-      updateSummaryStats();
-      renderAdminList();
-
-      alert(`✅ 발권 완료\n\n· 결제: ${methodLabel}${approvalNo ? ' (승인 ' + approvalNo + ')' : ''}\n· 발권: ${ticketIds.length}매 (손목 띠지 교부 후 게이트 안내)\n· 원장: 결제·수납·발권·실적·마감에 자동 반영되었습니다.`);
+        const retryBanner = document.getElementById('payRetryBanner');
+        if (retryBanner) retryBanner.classList.add('hidden');
+        closePaymentModal();
+        closeDetailModal();
+        updateSummaryStats();
+        renderAdminList();
+        refreshDeskQueueView();
+        renderWristbandReturnSection();
+      } finally {
+        isConfirmingPayment = false;
+      }
     }
 
     // 8. Detail Modal
@@ -1206,6 +3683,7 @@
       const rec = consents.find(c => c.id === id);
       if (!rec) return;
       selectedConsentId = id;
+      renderModalParty(rec);
 
       document.getElementById('modalVoucherCode').textContent = rec.passCode || rec.pass_code || ('BP-' + rec.id.slice(0, 6));
       document.getElementById('modalGuardianName').textContent = rec.guardianName || rec.guardian_name || '-';
@@ -1263,7 +3741,7 @@
       }
 
       document.getElementById('detailModal').classList.remove('hidden');
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     function closeDetailModal() {
@@ -1290,6 +3768,8 @@
         '보호자성명': c.guardianName || c.guardian_name || '',
         '연락처': c.guardianPhone || c.guardian_phone || '',
         '거주지': c.residence || '일반',
+        '어른수': BongplayID.getPartyComposition(c).adults,
+        '총인원': BongplayID.getPartyComposition(c).total,
         '아동수': (c.children && c.children.length) || 0,
         '아동정보': (c.children || []).map(x => `${x.name}(${x.height||''}cm/${x.weight||''}kg)`).join('; '),
         '발권여부': (c.isIssued || c.is_issued) ? '발권완료' : '대기',
@@ -1307,5 +3787,7 @@
       }
     }
   </script>
+<a href="../forms/safety-consent-paper.html" target="_blank" rel="noopener" style="display:block;width:fit-content;margin:20px auto;padding:12px 24px;border:1px solid #475569;border-radius:12px;background:#1e293b;color:#e2e8f0;font-weight:700">수기 접수서 열기 · 인쇄</a>
+<script src="../assets/bongplay-extra-sales.js"></script>
 </body>
 </html>

@@ -1,0 +1,22 @@
+[hidden]{display:none!important}
+#consentWizard{border:1px solid #334155;border-radius:24px;background:#101c2d;padding:24px;scroll-margin-top:84px}
+#wizardProgress{font-size:13px;color:#6ee7b7;margin-bottom:12px}
+#wizardTitle{font-size:24px;font-weight:800;line-height:1.4;color:#f8fafc}
+#wizardHint{font-size:14px;line-height:1.6;color:#a8bbce;margin:10px 0 18px}
+#wizardValue{display:block;min-height:72px;padding:18px 12px;background:#06101e;border:2px solid #34d399;border-radius:16px;text-align:center;font-size:26px;font-weight:700;letter-spacing:1px;overflow-wrap:anywhere}
+#wizardKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+#wizardKeys button,#wizardChoices button{border:1px solid #3d5269;border-radius:14px;background:#22364b;color:#fff;min-height:60px;font-size:24px;touch-action:manipulation}
+#wizardKeys button[data-digit="지우기"],#wizardKeys button[data-digit="전체 지우기"]{font-size:14px}
+#wizardKeys button:active,#wizardChoices button:active{background:#35624f}
+#wizardChoices{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+#wizardChoices button[aria-pressed="true"]{border:2px solid #34d399;background:#164e3c}
+#wizardError{color:#fda4af;font-size:14px;min-height:24px;margin:12px 0}
+#wizardNavigation{display:flex;gap:12px}#wizardNavigation button{min-height:52px;padding:12px 24px;border-radius:14px;background:#29394b;font-weight:700;touch-action:manipulation}#wizardNavigation #wizardNext{flex:1;background:#158463}#wizardBack:disabled{opacity:.3}
+#wizardFullscreen{margin-left:auto;flex-shrink:0;min-height:44px;padding:8px 12px;border:1px solid #475569;border-radius:12px;font-size:13px;background:#1e293b;color:white}
+@media(max-width:480px){#consentWizard{padding:16px}#wizardTitle{font-size:21px}#wizardKeys button{min-height:52px}#wizardValue{font-size:22px}}
+@media print{#wizardFullscreen,#wizardKeys,#wizardNavigation{display:none}}
+
+/* Clear Korean sans-serif for tablet choices and controls. */
+#consentWizard, #consentWizard button, #wizardFullscreen {font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;}
+#wizardChoices button {font-size:21px;font-weight:600;letter-spacing:-.025em;line-height:1.5;padding:18px 10px;min-height:76px;word-break:keep-all;}
+#wizardKeys button {font-weight:600;font-variant-numeric:tabular-nums;}

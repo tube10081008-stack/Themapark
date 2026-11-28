@@ -98,7 +98,9 @@
         },
         body: JSON.stringify({ channel: channel, payload: payload })
       });
-      return res.ok;
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result && result.ok === true;
     } catch (e) {
       console.warn('[BongplayNotify] Serverless Proxy delivery failed:', e);
       return false;
@@ -236,28 +238,28 @@
     if (hasAlreadyNotified(eventId)) return false;
 
     var rev = Number(params.total_revenue || 0);
-    var targetBep = 660000; // 일일 BEP 기준 (연 2.4억 나누기 365일)
-    var bepRate = Math.round((rev / targetBep) * 100);
-    var visitors = Number(params.total_visitors || 0);
+    var targetBep = bongTodayPlan(new Date(date+'T12:00:00+09:00')).revGoal;
+    var bepRate = targetBep ? Math.round(rev / targetBep * 100) : null;
+    var visitors = params.total_visitors == null ? null : Number(params.total_visitors);
     var ticketRev = Number(params.ticket_revenue || 0);
-    var fnbRev = Number(params.fnb_revenue || (rev - ticketRev));
-    var isAchieved = rev >= targetBep;
+    var fnbRev = Number(params.fnb_revenue ?? (rev - ticketRev));
+    var isAchieved = targetBep > 0 && rev >= targetBep;
 
-    var statusText = isAchieved 
-      ? '🟢 **손익분기점(BEP) 초과 달성 [흑자 운영]**' 
+    var statusText = !targetBep ? '정기 휴무 · 목표 없음' : isAchieved 
+      ? '🟢 **손익분기점(BEP) 목표 달성**' 
       : '🔴 **손익분기점(BEP) 미달 [보완 필요]**';
 
     var embed = {
       title: '📊 [일일 결산 보고] ' + date + ' 영업 마감 및 BEP 달성 현황',
-      description: '대표님, 금일 영업 정산 및 손익분기점(BEP) 달성 결과를 종합 보고드립니다.\n금일 총 매출액은 **' + rev.toLocaleString() + '원**으로, 일일 목표액 대비 **' + bepRate + '%**를 달성하였습니다.\n\n' + statusText,
+      description: '대표님, 금일 영업 정산 및 손익분기점(BEP) 달성 결과를 종합 보고드립니다.\n금일 총 매출액은 **' + rev.toLocaleString() + '원**으로, 일일 목표액 대비 **' + (bepRate == null ? '—' : bepRate) + '%**를 달성하였습니다.\n\n' + statusText,
       color: isAchieved ? 3066993 : 15158332, // Emerald Green or Crimson Red
       fields: [
         { name: '일일 손익분기점(BEP)', value: targetBep.toLocaleString() + '원', inline: true },
-        { name: 'BEP 달성률', value: '**' + bepRate + '%**', inline: true },
-        { name: '총 방문객 수', value: visitors.toLocaleString() + '명', inline: true },
+        { name: 'BEP 달성률', value: '**' + (bepRate == null ? '—' : bepRate) + '%**', inline: true },
+        { name: '총 방문객 수', value: visitors == null ? '집계 미확인' : visitors.toLocaleString() + '명', inline: true },
         { name: '입장권 매출', value: ticketRev.toLocaleString() + '원', inline: true },
         { name: 'F&B 및 부가 매출', value: fnbRev.toLocaleString() + '원', inline: true },
-        { name: '고객 1인당 객단가', value: visitors > 0 ? Math.round(rev / visitors).toLocaleString() + '원' : '0원', inline: true },
+        { name: '고객 1인당 객단가', value: visitors > 0 ? Math.round(rev / visitors).toLocaleString() + '원' : '산출 불가', inline: true },
         { name: '정산 종합 의견', value: isAchieved 
           ? '안정적인 집객과 부가 매출 기여로 연간 2.4억 달성 궤도를 순조롭게 유지하고 있습니다.' 
           : '평일 비수기 집객 보완을 위한 지역 학교/단체 유치 및 패밀리 패키지 프로모션 점검을 권장합니다.', inline: false }

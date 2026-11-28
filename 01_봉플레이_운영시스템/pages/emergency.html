@@ -9,12 +9,12 @@
   <title>봉플레이 실내시설 비상 키오스크</title>
   
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/assets/vendor/tailwind-3.4.17.js"></script>
   <!-- Lucide Icons -->
-  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="/assets/vendor/lucide-0.468.0.js"></script>
   
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&display=swap');
+    
     html, body {
       max-width: 100vw;
       overflow-x: hidden !important;
@@ -73,9 +73,11 @@
     }
   </style>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/vendor/supabase-2.49.1.js"></script>
   <script src="../assets/bongplay-site.js"></script>
-  <script src="../assets/config.js"></script>
+  <script src="/assets/bongplay-season-plan.js"></script>
+<script src="../assets/config.js"></script>
+<script src="/assets/bongplay-finance.js"></script>
   <script src="../assets/bongplay-sync.js"></script>
   <script src="../assets/bongplay-id.js"></script>
   <script src="../assets/bongplay-notify.js"></script>
@@ -120,7 +122,7 @@
           </button>
 
           <!-- A4 Print -->
-          <button onclick="printEmergencyChart()" class="p-1.5 rounded-xl bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition" title="체계도 A4 인쇄">
+          <button onclick="window.print()" class="p-1.5 rounded-xl bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition" title="체계도 A4 인쇄">
             <i data-lucide="printer" class="w-4 h-4 text-slate-400"></i>
           </button>
 
@@ -135,6 +137,21 @@
 
     <!-- Main Tablet Workspace -->
     <main class="max-w-7xl mx-auto w-full px-4 py-4 space-y-4 flex-1">
+
+      <!-- 비상 대피 최우선 원칙 안내 배너 (대표 최종 결정 · 계약 E9) -->
+      <section id="emergencyEvacKioskBanner" class="rounded-2xl border-2 border-amber-500/80 bg-amber-950/85 p-3.5 sm:p-4 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="space-y-0.5">
+          <div class="text-xs sm:text-sm font-black text-amber-300">
+            🚨 비상시에는 입력·정산·팔찌 확인 없이 즉시 대피하고, 안전 확보 후 직원이 실제 인원을 대조합니다.
+          </div>
+          <p class="text-[11px] sm:text-xs text-amber-100/90">
+            고객의 안전한 대피가 최우선입니다. 매표·반납 키패드나 정산을 거치지 않고 즉시 외부 집결지로 대피시킨 뒤, 안전 확보 후 데스크에서 대피 시점 체류 명단 스냅숏을 대조·기록합니다.
+          </p>
+        </div>
+        <a href="/pages/consent-desk.html#wristbandReturnSection" class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs text-center shadow">
+          📋 사후 체류 인원 대조 데스크 ↗
+        </a>
+      </section>
 
       <!-- ======================================================== -->
       <!-- A. 119 신고 주소 HUD (대문짝 주소 + 주소 복사 + 신고 요령) -->
@@ -332,7 +349,7 @@
                   <p class="text-xs text-slate-400">사고 발생 시 지휘통제 및 3대 실무반 / 유관기관 협조 체계</p>
                 </div>
               </div>
-              <button onclick="printEmergencyChart()" class="text-xs bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold px-3 py-1.5 rounded-xl border border-slate-700 flex items-center space-x-1 self-start sm:self-auto">
+              <button onclick="window.print()" class="text-xs bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold px-3 py-1.5 rounded-xl border border-slate-700 flex items-center space-x-1 self-start sm:self-auto">
                 <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                 <span>벽면 부착용 A4 인쇄</span>
               </button>
@@ -401,7 +418,7 @@
                     </div>
                   </div>
                   <div class="text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">
-                    <span class="text-blue-400 font-bold">반장: 김지연 매니저</span> (운영총괄)
+                    <span class="text-blue-400 font-bold">반장: 임주형 CSO</span> (운영총괄)
                   </div>
                 </div>
 
@@ -424,12 +441,12 @@
                       <a href="tel:054-679-1299" class="text-emerald-400 font-mono font-bold hover:underline">054-679-1299</a>
                     </div>
                     <div class="flex items-center justify-between bg-slate-900/60 p-2 rounded-lg">
-                      <span class="text-slate-300">김주성 안전팀장 직통</span>
+                      <span class="text-slate-300">김주성 COO 직통</span>
                       <a href="tel:010-9135-9544" class="text-rose-400 font-mono font-bold hover:underline">010-9135-9544</a>
                     </div>
                   </div>
                   <div class="text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">
-                    <span class="text-rose-400 font-bold">반장: 김주성 안전팀장</span> (010-9135-9544 / 시설안전책임자)
+                    <span class="text-rose-400 font-bold">반장: 김주성 COO</span> (010-9135-9544 / 시설안전책임자)
                   </div>
                 </div>
 
@@ -490,14 +507,14 @@
                     <tr class="hover:bg-slate-800/30">
                       <td class="p-3 text-center font-bold text-blue-400 bg-blue-500/5">상황통제</td>
                       <td class="p-3">운영관리팀</td>
-                      <td class="p-3 font-bold text-white">김지연 매니저</td>
+                      <td class="p-3 font-bold text-white">임주형 CSO</td>
                       <td class="p-3 font-mono text-slate-300">내선 #101 (사무실)</td>
                       <td class="p-3">비상방송 송출, 군청 보고 및 유관기관 전파, 보험사 접수</td>
                     </tr>
                     <tr class="hover:bg-slate-800/30">
                       <td class="p-3 text-center font-bold text-rose-400 bg-rose-500/5">응급구호</td>
                       <td class="p-3">시설안전팀</td>
-                      <td class="p-3 font-bold text-white">김주성 안전팀장</td>
+                      <td class="p-3 font-bold text-white">김주성 COO</td>
                       <td class="p-3 font-mono font-bold text-rose-300"><a href="tel:010-9135-9544" class="hover:underline">010-9135-9544</a></td>
                       <td class="p-3">짚코스터 멈춤 구조, 1차 응급처치(CPR·지혈), 119 인계</td>
                     </tr>
@@ -557,7 +574,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             <div class="bg-slate-900/90 rounded-2xl p-4 border border-rose-500/30">
               <div class="text-xs font-black text-rose-400 mb-1">1. 심정지 CPR (골든타임 4분)</div>
-              <p class="text-xs text-slate-300">의식 확인 → 119 다이얼 → 매표소 AED 반출 → 가슴 중앙 5cm 깊이 분당 100~120회 압박</p>
+              <p class="text-xs text-slate-300">119에 신고하고 현장 상황을 전달한 뒤 구급상황요원의 지시에 따르세요.</p>
             </div>
             <div class="bg-slate-900/90 rounded-2xl p-4 border border-amber-500/30">
               <div class="text-xs font-black text-amber-400 mb-1">2. 짚코스터 비상 정지</div>
@@ -569,7 +586,7 @@
             </div>
             <div class="bg-slate-900/90 rounded-2xl p-4 border border-rose-500/30">
               <div class="text-xs font-black text-rose-400 mb-1">4. 시설 화재 발생</div>
-              <p class="text-xs text-slate-300">"불이야" 전파 → 소화기 초기 진화(초기 3분) → 야외 중앙 잔디광장으로 고객 유도 대피</p>
+              <p class="text-xs text-slate-300">"불이야" 전파 → 119 신고와 고객 대피 유도 → 옥외 놀이터 집결, 위험하면 인하원 주차장으로 이동</p>
             </div>
             <div class="bg-slate-900/90 rounded-2xl p-4 border border-indigo-500/30">
               <div class="text-xs font-black text-indigo-400 mb-1">5. 돌풍(12m/s 이상)·낙뢰</div>
@@ -645,7 +662,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
               <button onclick="playBroadcastText('fire')" class="p-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-rose-600/50 text-left space-y-1 transition active:scale-95">
                 <div class="text-xs font-bold text-rose-400">🔥 화재 대피 방송</div>
-                <p class="text-[11px] text-slate-300">직원의 안내에 따라 야외 잔디광장으로 신속히 대피 바랍니다.</p>
+                <p class="text-[11px] text-slate-300">직원의 안내에 따라 옥외 놀이터로 이동해 주세요. 해당 장소가 위험하면 인하원 주차장으로 이동해 주세요.</p>
               </button>
               <button onclick="playBroadcastText('weather')" class="p-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-amber-600/50 text-left space-y-1 transition active:scale-95">
                 <div class="text-xs font-bold text-amber-400">🌪️ 돌풍 운행중단 방송</div>
@@ -699,14 +716,14 @@
           <tr>
             <td class="border border-black p-1 text-center font-bold">안전총괄</td>
             <td class="border border-black p-1">봉플레이 시설안전팀</td>
-            <td class="border border-black p-1 font-bold">김주성 안전팀장</td>
+            <td class="border border-black p-1 font-bold">김주성 COO</td>
             <td class="border border-black p-1 font-bold">010-9135-9544</td>
             <td class="border border-black p-1">현장 안전점검, 긴급 인명구조 및 1차 응급처치 지휘</td>
           </tr>
           <tr>
             <td class="border border-black p-1 text-center font-bold">운영관리</td>
             <td class="border border-black p-1">봉플레이 운영관리팀</td>
-            <td class="border border-black p-1 font-bold">김지연 매니저</td>
+            <td class="border border-black p-1 font-bold">임주형 CSO</td>
             <td class="border border-black p-1 font-bold">내선 #101</td>
             <td class="border border-black p-1">비상방송 송출, 대외 보고 및 고객 퇴장 안내</td>
           </tr>
@@ -761,7 +778,7 @@
   <!-- ======================================================== -->
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
       initLiveClock();
       initDefaultDateTime();
       initWakeLock();
@@ -905,14 +922,23 @@
       if (!confirmed) return;
 
       playEmergencySound();
-      showToast('🚨 전 직원 비상벨 발령! 디스코드 긴급 출동 경보가 전송되었습니다.');
+      showToast('🚨 비상벨 발령 — 디스코드 전송 확인 중...');
 
-      if (window.BongplayNotify && typeof BongplayNotify.sendInstantBellAlert === 'function') {
-        await BongplayNotify.sendInstantBellAlert({
-          location: '실내 안내데스크 비상 키오스크',
-          caller: '현장 방문객 또는 직원'
-        });
+      let delivered = false;
+      try {
+        if (window.BongplayNotify && typeof BongplayNotify.sendInstantBellAlert === 'function') {
+          delivered = await BongplayNotify.sendInstantBellAlert({
+            location: '실내 안내데스크 비상 키오스크', caller: '현장 방문객 또는 직원'
+          });
+        }
+      } catch(e) { delivered = false; }
+      if (delivered === true) {
+        showToast('디스코드 서버가 비상 알림을 접수했습니다. 직원 수신 여부를 확인하세요.');
+      } else {
+        showToast('디스코드 전송 실패 — 직원에게 직접 연락하세요.');
+        alert('디스코드 전송을 확인하지 못했습니다. 직원에게 직접 연락하세요. 실제 비상상황은 현장 대응 절차를 진행하세요.');
       }
+
     }
 
     // 6. 탭 전환
@@ -929,7 +955,7 @@
       if (targetBtn) {
         targetBtn.className = 'tab-btn flex items-center space-x-1.5 px-3.5 py-2 rounded-xl font-extrabold text-xs transition bg-rose-600 text-white shadow';
       }
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     // 7. 보고서 저장 & 디스코드 수석비서 전파
@@ -1051,7 +1077,7 @@
       } catch (e) {
         console.warn('동의서 서버 조회 실패 (로컬 캐시로 계속):', e);
       }
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide) window.lucide && window.lucide.createIcons();
     }
 
     function closeConsentSearchModal() {
@@ -1134,6 +1160,7 @@
               <span><span class="text-slate-400 font-bold">보호자:</span> <span class="font-bold text-white">${escapeHtml(gName)}</span> (${escapeHtml(gPhone)})</span>
               ${telHref(gPhone) ? `<a href="${telHref(gPhone)}" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-black shrink-0">📞 즉시 통화</a>` : ''}
             </div>
+            <div class="text-xs font-black text-amber-200">입장 인원: ${escapeHtml(BongplayID.formatParty(BongplayID.getPartyComposition(c)))}</div>
             ${children.length > 0 ? `
               <div class="pt-1 border-t border-slate-800/60 flex flex-wrap gap-1.5 items-center">
                 <span class="text-[11px] text-slate-400 font-bold mr-1">동반 아동:</span>
@@ -1263,7 +1290,7 @@
 
     function playBroadcastText(type) {
       const messages = {
-        fire: "고객 여러분께 안내 말씀 드립니다. 시설 내에 비상 상황이 발생하였습니다. 직원의 유도에 따라 야외 잔디광장으로 대피 바랍니다.",
+        fire: "고객 여러분께 안내 말씀 드립니다. 시설 내에 비상 상황이 발생하였습니다. 직원의 유도에 따라 안전한 장소로 이동해 주세요.",
         weather: "고객 여러분께 안내 말씀 드립니다. 돌풍으로 인해 짚코스터 운행을 일시 중단합니다. 실내로 이동하여 주시기 바랍니다.",
         lost_child: "안내 말씀 드립니다. 미아를 보호하고 계신 분은 즉시 매표소 안내데스크로 인계해 주시기 바랍니다."
       };
@@ -1306,7 +1333,7 @@
       toast.className = 'fixed bottom-6 right-6 z-50 bg-slate-950 text-white px-4 py-2.5 rounded-2xl shadow-2xl border border-rose-500/60 text-xs font-bold flex items-center space-x-2 transition-all duration-300';
       toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i><span>${msg}</span>`;
       document.body.appendChild(toast);
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
       setTimeout(() => {
         toast.classList.add('opacity-0', 'translate-y-2');
         setTimeout(() => toast.remove(), 300);
