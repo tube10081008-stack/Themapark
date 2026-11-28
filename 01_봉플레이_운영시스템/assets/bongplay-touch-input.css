@@ -1,0 +1,18 @@
+.bp-touch-page{padding-right:310px!important}#bpTouchPad{position:fixed;right:12px;top:90px;width:280px;padding:16px;background:#142333;color:#fff;border:1px solid #476074;border-radius:20px;z-index:40;box-sizing:border-box}#bpTouchLabel{min-height:46px;font-size:18px;font-weight:700}.bpTouchKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#bpTouchPad button{min-height:58px;border:0;border-radius:12px;background:#2c4155;color:white;font-size:22px;font-weight:700;touch-action:manipulation}#bpTouchPad button[data-key="전체 지우기"],#bpTouchPad button[data-key="지우기"]{font-size:13px}#bpTouchNext,#bpFullScreen{width:100%;margin-top:10px;background:#147b5a!important;font-size:17px!important}.bp-touch-active{outline:3px solid #45d5a5!important}.bp-touch-field{caret-color:transparent}.bp-expanded{min-height:100dvh}@media(max-width:700px){.bp-touch-page{padding-right:0!important;padding-bottom:300px!important}#bpTouchPad{top:auto;bottom:0;right:0;width:100%;border-radius:16px 16px 0 0;padding:8px}.bpTouchKeys{grid-template-columns:repeat(6,1fr);gap:5px}#bpTouchPad button{min-height:48px}#bpTouchLabel{min-height:28px;font-size:15px}#bpTouchNext,#bpFullScreen{width:49%;margin-top:6px}}@media print{#bpTouchPad{display:none!important}.bp-touch-page{padding-right:0!important;padding-bottom:0!important}}
+
+/* Original screen retained; keypad only refined. */
+#bpTouchPad{background:linear-gradient(150deg,#192b3b,#10202d);border:1px solid #314557;border-radius:26px;padding:20px;box-shadow:0 18px 44px #0003}
+#bpTouchLabel{font-size:12px;min-height:24px;color:#9cafbf;font-weight:600;letter-spacing:.02em}
+#bpTouchDisplay{min-height:58px;padding:8px 0 16px;font-size:20px;line-height:1.4;font-weight:700;letter-spacing:.025em;font-variant-numeric:tabular-nums;color:#f0f6fb;overflow-wrap:anywhere}
+.bpTouchKeys{gap:9px}
+#bpTouchPad button{border-radius:14px;background:#263b4e;border:1px solid #ffffff08;box-shadow:0 2px 1px #0002;min-height:56px;font-size:25px;font-weight:500;transition:background .12s,transform .12s}
+#bpTouchPad button:hover{background:#334d62}#bpTouchPad button:active{transform:scale(.96);background:#405e74}
+#bpTouchPad button[data-key="지우기"],#bpTouchPad button[data-key="전체 지우기"]{background:#1c3040;color:#aebfcd;font-size:12px;box-shadow:none}
+#bpTouchNext{margin-top:16px;background:#1b9471!important;color:#fff;font-size:16px!important;font-weight:700!important}
+#bpFullScreen{background:transparent!important;border:0!important;box-shadow:none!important;color:#97acbd!important;font-size:12px!important;min-height:32px!important;margin-top:10px}
+@media(max-width:700px){#bpTouchPad{padding:10px 14px;border-radius:20px 20px 0 0}#bpTouchDisplay{min-height:28px;font-size:18px;padding:2px 0 8px}#bpTouchPad button{min-height:44px}#bpTouchNext{margin-top:8px}}
+
+header.bp-touch-header{z-index:50}
+header #bpFullScreen{width:auto!important;min-width:88px;min-height:44px!important;margin:0 0 0 auto!important;padding:8px 12px;border:1px solid #475569!important;border-radius:12px;background:#1e293b!important;color:#f1f5f9!important;font-size:13px!important;font-weight:700;white-space:nowrap;flex-shrink:0;cursor:pointer;touch-action:manipulation}
+header.bp-touch-header:has(> #bpFullScreen){flex-wrap:wrap}
+@media print{header #bpFullScreen{display:none!important}}

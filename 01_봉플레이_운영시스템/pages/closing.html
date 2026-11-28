@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>봉플레이 교대근무 및 시설 마감 정산 보드</title>
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/assets/vendor/tailwind-3.4.17.js"></script>
   <!-- Lucide Icons -->
-  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="/assets/vendor/lucide-0.468.0.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800;900&display=swap');
+    
     
     html, body {
       max-width: 100vw;
@@ -58,12 +58,16 @@
     }
   </style>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/vendor/supabase-2.49.1.js"></script>
   <script src="../assets/bongplay-site.js"></script>
-  <script src="../assets/config.js"></script>
+  <script src="/assets/bongplay-season-plan.js"></script>
+<script src="../assets/config.js"></script>
+<script src="/assets/bongplay-finance.js"></script>
   <script src="../assets/bongplay-sync.js"></script>
+  
   <script src="../assets/bongplay-notify.js"></script>
   <script src="../assets/bongplay-id.js"></script>
+  <script src="../assets/bongplay-closing-read.js"></script>
   <link rel="stylesheet" href="../assets/print.css">
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen w-full max-w-full overflow-x-hidden">
@@ -199,7 +203,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mb-5 text-xs">
               <div class="bg-slate-900 p-3 rounded-2xl border border-slate-800">
                 <span class="text-slate-400 block text-[11px]">기초 준비금 (시재)</span>
-                <input type="number" id="baseCash" value="100000" placeholder="100000" step="10000" oninput="calculateCashBalance()" class="w-full bg-transparent text-white font-mono font-bold text-sm outline-none mt-0.5">
+                <input type="number" id="baseCash" value="0" placeholder="0" step="10000" oninput="calculateCashBalance()" class="w-full bg-transparent text-white font-mono font-bold text-sm outline-none mt-0.5">
                 <span class="text-[10px] text-slate-500">개장 전 거스름돈</span>
               </div>
               <div class="bg-slate-900 p-3 rounded-2xl border border-slate-800">
@@ -683,7 +687,7 @@
     const STORAGE_KEY = 'bongplay_closing_board_data';
 
     document.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
       initDate();
       initBaseCash();
       renderClosingManagerOptions();
@@ -747,6 +751,7 @@
           </td>
           <td class="py-2.5 text-slate-400">
             <select onchange="updateStaff(${idx}, 'shift', this.value)" class="bg-slate-900 text-slate-200 rounded px-1.5 py-0.5 border border-slate-800 outline-none">
+              <option ${s.shift === '주말 근무' ? 'selected' : ''}>주말 근무</option>
               <option ${s.shift.includes('종일조') ? 'selected' : ''}>종일조 (09:00~19:00)</option>
               <option ${s.shift.includes('오전조') ? 'selected' : ''}>오전조 (09:00~14:30)</option>
               <option ${s.shift.includes('오후조') ? 'selected' : ''}>오후조 (13:30~19:00)</option>
@@ -768,7 +773,7 @@
         `;
         tbody.appendChild(tr);
       });
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     function addStaffRow() {
@@ -899,7 +904,7 @@
     //   · 원장이 연동되면 현금 매출 칸은 읽기 전용이 됩니다. (사람이 장부 금액을 고칠 수 없음)
     //   · 결제수단 3원화: 현금(cash) / 지류 상품권(local_pay) / 카드·간편결제(card 등)
     //     지류 상품권은 실물이 금고에 보관되므로 현금과 별도로 실사·대조합니다.
-    let systemLedger = { linked: false, cash: 0, card: 0, voucher: 0, youth: 0, orderCount: 0, ticketRevenue: 0, fnbRevenue: 0 };
+    let systemLedger = { linked: false, transfer:0, cash: 0, card: 0, voucher: 0, youth: 0, orderCount: 0, ticketRevenue: 0, fnbRevenue: 0 };
 
     function syncSystemLedger() {
       const todayStr = document.getElementById('closingDate').value || (BongplaySync ? BongplaySync.toLocalDateStr(new Date()) : new Date().toISOString().slice(0, 10));
@@ -913,7 +918,8 @@
           : [];
       } catch (e) { orders = []; }
 
-      if (orders.length > 0) {
+      const receipts = BongplayID.getPaymentsByDate(todayStr);
+      if (orders.length > 0 || receipts.length > 0) {
         let fnb = 0;
         orders.forEach(ord => {
           (ord.items || []).forEach(it => {
@@ -925,29 +931,32 @@
         const totals = BongplayID.getPaymentTotalsByDate(todayStr);
         let cash = totals.cash, card = totals.card, voucher = totals.local_pay;
         let youth = totals.youth_voucher || 0;
-        if (totals.total === 0) {
-          // 수납 원장이 없는 구버전 주문 대비 폴백 (주문 단위 결제수단)
-          orders.forEach(ord => {
-            const amt = Number(ord.final_amount || 0);
-            if (ord.payment_method === 'cash') cash += amt;
-            else if (ord.payment_method === 'local_pay') voucher += amt;
-            else card += amt;
-          });
-        }
+        let transfer = totals.bank_transfer || 0;
+        // Legacy fallback per order only. Net-zero receipts are still real receipts.
+        const paidOrderIds = new Set(receipts.map(p => p.order_id));
+        orders.filter(ord => !paidOrderIds.has(ord.order_id)).forEach(ord => {
+          const amt = Number(ord.final_amount || 0);
+          const bucket = BongplayID.getPaymentBucket(ord.payment_method);
+          if (bucket === 'cash') cash += amt;
+          else if (bucket === 'bank_transfer') transfer += amt;
+          else if (bucket === 'local_pay') voucher += amt;
+          else if (bucket === 'youth_voucher') youth += amt;
+          else card += amt;
+        });
         systemLedger = {
-          linked: true, cash: cash, card: card, voucher: voucher, youth: youth,
-          orderCount: orders.length, ticketRevenue: cash + card + voucher + youth - fnb, fnbRevenue: fnb
+          linked: true, transfer:transfer, cash: cash, card: card, voucher: voucher, youth: youth,
+          orderCount: orders.length, ticketRevenue: cash + card + voucher + youth + transfer - fnb, fnbRevenue: fnb
         };
 
         cashInput.value = cash;
         cashInput.readOnly = true;
         cashInput.title = 'POS 결제 원장에서 자동 집계된 값입니다 (수정 불가)';
         if (badge) {
-          badge.innerHTML = `🔒 결제원장 연동: 현금 ${cash.toLocaleString()} / 지류상품권 ${voucher.toLocaleString()} / 청소년바우처 ${youth.toLocaleString()} / 카드 ${card.toLocaleString()}원 (${orders.length}건)`;
+          badge.innerHTML = `🔒 결제원장 연동: 현금 ${cash.toLocaleString()} / 지류상품권 ${voucher.toLocaleString()} / 청소년바우처 ${youth.toLocaleString()} / 계좌이체 ${transfer.toLocaleString()} / 카드 ${card.toLocaleString()}원 (${orders.length}건)`;
           badge.className = 'text-[10px] text-emerald-400 font-bold block mt-0.5';
         }
       } else {
-        systemLedger = { linked: false, cash: 0, card: 0, voucher: 0, youth: 0, orderCount: 0, ticketRevenue: 0, fnbRevenue: 0 };
+        systemLedger = { linked: false, transfer:0, cash: 0, card: 0, voucher: 0, youth: 0, orderCount: 0, ticketRevenue: 0, fnbRevenue: 0 };
         if (cashInput.readOnly) {
           cashInput.value = 0;
         }
@@ -1026,9 +1035,22 @@
         }
       } catch (e) {}
 
-      // 저장 직전 결제 원장을 한 번 더 집계 (다른 PC에서 방금 결제된 건 반영)
-      if (window.BongplaySync && typeof BongplaySync.pullAll === 'function') {
-        try { await BongplaySync.pullAll(); } catch (e) {}
+      // 선택일 원장을 끝까지 조회한 경우에만 마감. 최근 며칠 캐시로 확정하지 않는다.
+      try {
+        const loaded = await BongplayClosingRead.readDay(window.BongplaySync, dateVal, BongplayID.SITE_ID);
+        function mergeDay(key, rows, field) {
+          const old = JSON.parse(localStorage.getItem(key) || '[]');
+          const keep = old.filter(r => {
+            const t = new Date(r[field] || r.created_at || '');
+            return !Number.isFinite(t.getTime()) || new Date(t.getTime()+9*3600000).toISOString().slice(0,10) !== dateVal;
+          });
+          localStorage.setItem(key, JSON.stringify(keep.concat(rows)));
+        }
+        mergeDay('bongplay_order_items', loaded.items, 'purchased_at');
+        mergeDay('bongplay_order_payments', loaded.payments, 'paid_at');
+      } catch(e) {
+        alert('마감을 확정하지 않았습니다. ' + e.message);
+        return;
       }
       syncSystemLedger();
 
@@ -1090,6 +1112,7 @@
         },
         notes: notesVal,
         system: systemLedger,
+        total_visitors: window.BongplayID ? BongplayID.getDailyAttendance(document.getElementById('closingDate').value).issuedVis : null,
         is_locked: true, // Ledger locked
         locked_at: new Date().toISOString(),
         savedAt: new Date().toISOString()
@@ -1121,9 +1144,9 @@
           is_locked: true,
           locked_at: data.locked_at
         });
-        if (res && res.ok === false) {
+        if (!res || res.ok !== true || res.queued || res.offline) {
           // 잠긴 행 수정 시도 등 서버 거부 → 로컬도 확정 처리하지 않음
-          alert('⚠️ 서버가 마감 저장을 거부했습니다. 이미 다른 기기에서 확정되었을 수 있습니다.\n' + (res.detail || res.reason || ''));
+          alert('⚠️ 서버가 마감 저장을 거부했습니다. 이미 다른 기기에서 확정되었을 수 있습니다.\n' + ((res && (res.detail || res.reason)) || '서버 확정 응답을 받지 못했습니다.'));
           if (typeof BongplaySync.pullAll === 'function') BongplaySync.pullAll();
           return;
         }
@@ -1131,19 +1154,20 @@
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       applyClosingLock(true, data.locked_at);
+      if(window.BongplayFinance){
+        try{const summary=await BongplayFinance.saveClosingSummary(data);
+          if(!summary?.ok||summary.queued||summary.offline)showToast('마감은 저장됐습니다. 대시보드 집계 전송은 확인 대기 중입니다.');
+        }catch(e){console.warn('마감은 저장됨, 매출 집계 재동기화 필요');}
+      }
 
       // Discord #마감 채널 일일 결산 리포트 자동 발송 (추정 비율 없이 결제 원장 실제값 사용)
       if (window.BongplayNotify && typeof BongplayNotify.sendClosingReport === 'function') {
-        let todayVisitors = 0;
-        try {
-          const actuals = JSON.parse(localStorage.getItem('bongtteurak_actual_records_v4') || '[]');
-          const rec = actuals.find(a => a.date === data.date);
-          if (rec) todayVisitors = Number(rec.visitors || rec.totalVisitors || 0);
-        } catch(e) {}
+        let todayVisitors = null;
+        try { todayVisitors = BongplayID.getDailyAttendance(data.date).issuedVis; } catch(e) {console.warn('마감 방문객 집계 미확인',e);}
 
         BongplayNotify.sendClosingReport({
           date: data.date,
-          total_revenue: systemLedger.linked ? systemLedger.cash + systemLedger.card : sales,
+          total_revenue: systemLedger.linked ? systemLedger.cash + systemLedger.card + systemLedger.voucher + systemLedger.youth + (systemLedger.transfer || 0) : sales,
           total_visitors: todayVisitors,
           ticket_revenue: systemLedger.linked ? systemLedger.ticketRevenue : null,
           fnb_revenue: systemLedger.linked ? systemLedger.fnbRevenue : null
@@ -1228,9 +1252,24 @@
         data = { ...rp, ...data };
       }
 
-      const defBase = (window.BongplaySite && typeof BongplaySite.defaultBaseCash === 'function')
+      let defBase = (window.BongplaySite && typeof BongplaySite.defaultBaseCash === 'function')
         ? BongplaySite.defaultBaseCash()
         : 100000;
+      if(window.BongplayFinance && selectedDate>=BongplayFinance.startDate) defBase=0;
+      // 최근 확정 마감의 실물 현금만 이월한다. 같은 날짜의 확정 기록과 작성 중 초안이 우선이다.
+      try {
+        const parse = (key, fallback) => {try{return JSON.parse(localStorage.getItem(key)) || fallback;}catch{return fallback;}};
+        const cache=window.BongplaySync?.getCached('closing_records');
+        const cachedRows=Array.isArray(cache)?cache:cache?.date?[cache]:Object.values(cache||{});
+        const rows=[...cachedRows,
+          ...parse('bongplay_closing_records_history',[]),parse(STORAGE_KEY,{})];
+        const prev=rows.filter(r=>r && r.is_locked && r.date && r.date<selectedDate && (!window.BongplayFinance || r.date>=BongplayFinance.startDate))
+          .sort((a,b)=>b.date.localeCompare(a.date)).find(r=>{
+            const n=r.actual_cash ?? r.cash_actual ?? r.cash?.actualCash;
+            return n!=null && n!=='' && Number.isFinite(Number(n)) && Number(n)>=0;
+          });
+        if(prev) defBase=Number(prev.actual_cash ?? prev.cash_actual ?? prev.cash.actualCash);
+      } catch(e){console.warn('전일 마감 시재 확인 실패',e);}
       const defManager = (window.BongplaySite && typeof BongplaySite.defaultManager === 'function')
         ? BongplaySite.defaultManager()
         : '홍성현';
@@ -1278,7 +1317,7 @@
         applyClosingLock(false);
         document.getElementById('closingManager').value = d.manager || defManager;
         document.getElementById('handoverNotes').value = d.notes || '';
-        document.getElementById('baseCash').value = d.baseCash || defBase;
+        document.getElementById('baseCash').value = d.baseCash === '' || d.baseCash == null ? defBase : d.baseCash;
         document.getElementById('cashSales').value = d.cashSales || 0;
         document.getElementById('cashExpenses').value = d.cashExpenses || 0;
         document.getElementById('count50k').value = d.count50k || 0;
@@ -1339,6 +1378,7 @@
         `■ 일자: ${dt}\n` +
         `■ 마감자: ${mgr}${mgrPhone}\n` +
         `────────────────────\n` +
+        `■ 계좌이체 매출: ${(systemLedger.transfer || 0).toLocaleString()}원 (현금 시재 제외)\n` +
         `■ 현금 시재 정산:\n` +
         ` • 장부 마감액: ${book}\n` +
         ` • 금고 실사액: ${act}\n` +
@@ -1366,7 +1406,7 @@
       document.getElementById('prtSignName').innerText = document.getElementById('closingManager').value;
 
       document.getElementById('prtBaseCash').innerText = Number(document.getElementById('baseCash').value).toLocaleString() + '원';
-      document.getElementById('prtCashSales').innerText = '+' + Number(document.getElementById('cashSales').value).toLocaleString() + '원';
+      document.getElementById('prtCashSales').innerText = '+' + Number(document.getElementById('cashSales').value).toLocaleString() + '원\n계좌이체 '+(systemLedger.transfer||0).toLocaleString()+'원 (시재 제외)';
       document.getElementById('prtCashExp').innerText = '-' + Number(document.getElementById('cashExpenses').value).toLocaleString() + '원';
       document.getElementById('prtBookBal').innerText = document.getElementById('bookBalanceText').innerText;
       document.getElementById('prtActualCash').innerText = document.getElementById('actualCashText').innerText;
@@ -1398,7 +1438,7 @@
       toast.className = 'fixed bottom-6 right-6 z-50 bg-slate-950 text-white px-5 py-3 rounded-2xl shadow-2xl border border-amber-500/50 text-xs font-bold flex items-center space-x-2 transition-all duration-300';
       toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-amber-400"></i><span>${msg}</span>`;
       document.body.appendChild(toast);
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
       setTimeout(() => {
         toast.classList.add('opacity-0', 'translate-y-2');
         setTimeout(() => toast.remove(), 300);
@@ -1426,7 +1466,7 @@
       if (tEl) tEl.classList.add('hidden');
       const mEl = document.getElementById('dbModal');
       if (mEl) mEl.classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide) window.lucide && window.lucide.createIcons();
     }
 
     function closeDbModal() {

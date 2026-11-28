@@ -159,20 +159,14 @@
     ]
   };
 
-  const STAFF = {
-    stf_jiyeon:  { id: 'stf_jiyeon',  name: '김지연 매니저', role: '매표 및 고객 안내' },
-    stf_jusung:  { id: 'stf_jusung',  name: '김주성 매니저', role: '안전 총괄 및 설비 점검' },
-    stf_park:    { id: 'stf_park',    name: '박기원 안전요원', role: '짚코스터/야외 어드벤처' },
-    stf_eunjung: { id: 'stf_eunjung', name: '조은정 주무관', role: '문화관광과 시설 행정' },
-    stf_barista: { id: 'stf_barista', name: '카페 바리스타', role: '식음료 제조 및 F&B 운영' }
-  };
+  const STAFF = Object.fromEntries(((global.BongplaySite && global.BongplaySite.staff) ? global.BongplaySite.staff() : []).map(s=>[s.id,{id:s.id,name:(s.name+' '+(s.title||'')).trim(),role:s.role||''}]));
 
   /* ---------- 3-1. 표준 상품 및 서비스 카탈로그 (P0-1 Item-level Master) ---------- */
   const PRODUCTS = {
     // 1. 이용권 (Tickets)
-    tkt_child_allday:   { id: 'tkt_child_allday',   name: '종합이용권 (어린이)', category: 'ticket', list_price: 21000 },
+    tkt_child_allday:   { id: 'tkt_child_allday',   name: '종합이용권 (어린이)', category: 'ticket', list_price: 24000 },
     tkt_adult_guardian: { id: 'tkt_adult_guardian', name: '보호자 입장권 (성인)', category: 'ticket', list_price: 5000 },
-    tkt_group_package:  { id: 'tkt_group_package',  name: '단체 패키지 이용권',   category: 'ticket', list_price: 15000 },
+    tkt_group_package:  { id: 'tkt_group_package',  name: '단체 패키지 이용권',   category: 'ticket', list_price: 19200 },
     // 2. 식음료 (F&B)
     fnb_apple_juice:    { id: 'fnb_apple_juice',    name: '봉화 사과 착즙주스',   category: 'fnb',    list_price: 4000 },
     fnb_americano:      { id: 'fnb_americano',      name: '아메리카노 (핫/아이스)',category: 'fnb',    list_price: 3500 },
@@ -180,11 +174,11 @@
     fnb_kids_cookie:    { id: 'fnb_kids_cookie',    name: '유기농 동물쿠키',       category: 'fnb',    list_price: 2500 },
     fnb_mineral_water:  { id: 'fnb_mineral_water',  name: '생수 (500ml)',         category: 'fnb',    list_price: 1000 },
     // 3. 부가 체험 (Add-ons)
-    addon_coaster_single:{ id: 'addon_coaster_single',name: '짚코스터 추가 1회권',category: 'addon_attraction', list_price: 5000 },
-    addon_net_challenge: { id: 'addon_net_challenge', name: '네트 어드벤처 추가권',category: 'addon_attraction', list_price: 5000 },
+    addon_coaster_single:{ id: 'addon_coaster_single',name: '짚코스터 추가 1회권',category: 'addon_attraction', list_price: 9000 },
+    addon_net_challenge: { id: 'addon_net_challenge', name: '네트 어드벤처 추가권',category: 'addon_attraction', list_price: 3000 },
     addon_sled_slope:    { id: 'addon_sled_slope',    name: '사계절 썰매 5회권',    category: 'addon_attraction', list_price: 3000 },
     // 4. 안전/굿즈 (Merchandise)
-    md_safety_socks:    { id: 'md_safety_socks',    name: '트램펄린 논슬립 양말', category: 'merchandise', list_price: 2500 },
+    md_safety_socks:    { id: 'md_safety_socks',    name: '트램펄린 논슬립 양말', category: 'merchandise', list_price: 3000 },
     md_forest_cape:     { id: 'md_forest_cape',     name: '봉플레이 방수 케이프',  category: 'merchandise', list_price: 12000 }
   };
 
@@ -194,7 +188,7 @@
       product_id: 'PROD_CHILD_BASIC_STD',
       product_name: '어린이 기본이용권 (2시간)',
       product_category: 'ticket_child',
-      price: 15000,
+      price: 18000,
       effective_from: '2026-01-01',
       effective_to: null,
       customer_type: 'child',
@@ -224,7 +218,7 @@
       product_id: 'PROD_CHILD_ALL_STD',
       product_name: '어린이 종합이용권 (실내+네트+짚코스터 1회)',
       product_category: 'ticket_child',
-      price: 21000,
+      price: 24000,
       effective_from: '2026-01-01',
       effective_to: null,
       customer_type: 'child',
@@ -236,7 +230,7 @@
     },
     PROD_ADULT_STD: {
       product_id: 'PROD_ADULT_STD',
-      product_name: '보호자 입장권 (음료 1잔 포함)',
+      product_name: '보호자 입장권',
       product_category: 'ticket_adult',
       price: 5000,
       effective_from: '2026-01-01',
@@ -246,13 +240,13 @@
       weekday_type: 'all',
       discount_rule_id: 'none',
       version: '2026.v1',
-      description: '보호자 입장 및 아메리카노/사과주스 교환권'
+      description: '보호자 입장, 네트 추가 3,000원'
     },
     PROD_GROUP_ALL: {
       product_id: 'PROD_GROUP_ALL',
       product_name: '단체 종합이용권 (20인 이상, 20% 할인)',
       product_category: 'ticket_group',
-      price: 16800,
+      price: 19200,
       effective_from: '2026-01-01',
       effective_to: null,
       customer_type: 'group',
@@ -260,13 +254,13 @@
       weekday_type: 'all',
       discount_rule_id: 'group_20pct',
       version: '2026.v1',
-      description: '20인 이상 유치원/초등 단체 종합이용권 (정가 21,000원에서 20% 할인, BEP 초과 마진 확보)'
+      description: '20인 이상 유치원/초등 단체 종합이용권 (정가 24,000원에서 20% 할인, BEP 초과 마진 확보)'
     },
     PROD_GROUP_BASIC: {
       product_id: 'PROD_GROUP_BASIC',
       product_name: '단체 기본이용권 (20인 이상)',
       product_category: 'ticket_group',
-      price: 10909,
+      price: 14400,
       effective_from: '2026-01-01',
       effective_to: null,
       customer_type: 'group',
@@ -296,7 +290,7 @@
       product_id: 'PROD_ADDON_COASTER',
       product_name: '실버 짚코스터 1회 탑승권',
       product_category: 'addon_attraction',
-      price: 5000,
+      price: 9000,
       effective_from: '2026-01-01',
       effective_to: null,
       customer_type: 'all',
@@ -451,11 +445,11 @@
       target_type: 'annual_bep',
       period_start: '2026-01-01',
       period_end: '2026-12-31',
-      target_visitors: 19606,
-      target_revenue: 236000000,
+      target_visitors: 16856,
+      target_revenue: 235984000,
       fixed_cost: 228900000,
-      variable_cost_per_person: 361,
-      blended_price: 12036,
+      variable_cost_per_person: 420,
+      blended_price: 14000,
       operating_days: 350,
       assumption_version: '2026.v1',
       approved_by: '홍성현 총괄',
@@ -466,44 +460,44 @@
       target_type: 'daily_baseline_bep',
       period_start: '2026-01-01',
       period_end: '2026-12-31',
-      target_visitors: 55,
-      target_revenue: 660000,
+      get target_visitors() { return bongTodayPlan().dayGoal; },
+      get target_revenue() { return bongTodayPlan().revGoal; },
       assumption_version: '2026.v1',
       approved_by: '홍성현 총괄',
-      description: '연간 BEP의 350일 균등 배분 시 일일 기준 손익분기 목표'
+      description: '해당 날짜의 계절별 운영 목표'
     },
     weekday_target: {
       target_id: 'weekday_target',
       target_type: 'weekday',
       period_start: '2026-01-01',
       period_end: '2026-12-31',
-      target_visitors: 30,
-      target_revenue: 360000,
+      get target_visitors() { return bongTodayPlan().dayGoal; },
+      get target_revenue() { return bongTodayPlan().revGoal; },
       assumption_version: '2026.v1',
       approved_by: '홍성현 총괄',
-      description: '평일 유치 운영 목표 (어린이집/유치원 단체 및 지역 주민 중심)'
+      description: '해당 날짜의 계절별 운영 목표'
     },
     weekend_target: {
       target_id: 'weekend_target',
       target_type: 'weekend',
       period_start: '2026-01-01',
       period_end: '2026-12-31',
-      target_visitors: 148,
-      target_revenue: 1780000,
+      get target_visitors() { return bongTodayPlan().dayGoal; },
+      get target_revenue() { return bongTodayPlan().revGoal; },
       assumption_version: '2026.v1',
       approved_by: '홍성현 총괄',
-      description: '주말 가족 단위 방문객 집중 유치 목표 (영주/안동/봉화)'
+      description: '해당 날짜의 계절별 운영 목표'
     },
     festival_target: {
       target_id: 'festival_target',
       target_type: 'festival',
       period_start: '2026-01-01',
       period_end: '2026-12-31',
-      target_visitors: 143,
-      target_revenue: 1720000,
+      get target_visitors() { return bongTodayPlan().dayGoal; },
+      get target_revenue() { return bongTodayPlan().revGoal; },
       assumption_version: '2026.v1',
       approved_by: '홍성현 총괄',
-      description: '봉화 은어/송이 축제 및 성수기 특별 이벤트 유치 목표'
+      description: '해당 날짜의 계절별 운영 목표'
     }
   };
 
@@ -755,8 +749,10 @@
         order_id: orderId,
         visit_id: visitId,
         items: [],
+        payments: [],
         total_amount: 0,
-        total_quantity: 0
+        total_quantity: 0,
+        savePromise: Promise.resolve({ ok: false, queued: false, error: 'EMPTY_ORDER_ITEMS', results: [] })
       };
     }
 
@@ -773,8 +769,10 @@
           order_id: orderId,
           visit_id: visitId,
           items: [],
+          payments: [],
           total_amount: 0,
-          total_quantity: 0
+          total_quantity: 0,
+          savePromise: Promise.resolve({ ok: false, queued: false, error: 'DEPRECATED_PRODUCT_BLOCKED', results: [] })
         };
       }
     }
@@ -789,6 +787,7 @@
 
       const record = {
         id: `${orderId}_${idx + 1}`,
+        item_id: `${orderId}_${idx + 1}`,
         order_id: orderId,
         site_id: SITE_ID,
         visit_id: visitId,
@@ -802,6 +801,9 @@
         discount_amount: discount,
         paid_amount: paid,
         payment_method: paymentMethod,
+        approval_no: orderParams.approval_no || null,
+        discount_rule: item.discount_rule || null,
+        consent_id: orderParams.consent_id || null,
         coupon_id: couponId,
         staff_id: staffId,
         created_at: now.toISOString()
@@ -810,31 +812,129 @@
       orderItems.push(record);
     });
 
+    const totalPaid = orderItems.reduce((sum, it) => sum + it.paid_amount, 0);
+    const paymentsInput = Array.isArray(orderParams.payments) && orderParams.payments.length > 0
+      ? orderParams.payments
+      : [{ method: paymentMethod, amount: totalPaid, approval_no: orderParams.approval_no || null }];
+
+    const orderPayments = paymentsInput
+      .filter(p => p && Number(p.amount) > 0)
+      .map((p, idx) => ({
+        id: `${orderId}_pay${idx + 1}`,
+        order_id: orderId,
+        site_id: SITE_ID,
+        consent_id: orderParams.consent_id || null,
+        visit_id: visitId,
+        method: p.method,
+        amount: Number(p.amount),
+        approval_no: p.approval_no || null,
+        paid_at: now.toISOString(),
+        status: 'paid',
+        staff_id: staffId
+      }));
+
     // Save locally
+    const savePromises = [];
     try {
       const existingRaw = localStorage.getItem(STORAGE_KEYS.ORDER_ITEMS) || '[]';
       const list = JSON.parse(existingRaw);
       orderItems.forEach(rec => list.unshift(rec));
       localStorage.setItem(STORAGE_KEYS.ORDER_ITEMS, JSON.stringify(list));
 
-      // Sync each item to Supabase
-      if (global.BongplaySync && typeof global.BongplaySync.upsert === 'function') {
-        orderItems.forEach(rec => {
-          global.BongplaySync.upsert('order_items', rec);
-        });
+      if (STORAGE_KEYS.ORDER_PAYMENTS) {
+        const payRaw = localStorage.getItem(STORAGE_KEYS.ORDER_PAYMENTS) || '[]';
+        const payList = JSON.parse(payRaw);
+        orderPayments.forEach(rec => payList.unshift(rec));
+        localStorage.setItem(STORAGE_KEYS.ORDER_PAYMENTS, JSON.stringify(payList));
       }
     } catch (e) {
-      console.error('Failed to save order items:', e);
+      console.error('Failed to save order items to localStorage:', e);
     }
 
-    return {
+    function syncOrderRecords() {
+      const savePromises = [];
+      try {
+        if (global.BongplaySync && typeof global.BongplaySync.upsert === 'function') {
+          orderItems.forEach(rec => {
+            try {
+              const p = global.BongplaySync.upsert('order_items', rec);
+              savePromises.push(Promise.resolve(p));
+            } catch (err) {
+              savePromises.push(Promise.resolve({ ok: false, error: err }));
+            }
+          });
+          orderPayments.forEach(rec => {
+            try {
+              const p = global.BongplaySync.upsert('order_payments', rec);
+              savePromises.push(Promise.resolve(p));
+            } catch (err) {
+              savePromises.push(Promise.resolve({ ok: false, error: err }));
+            }
+          });
+        }
+      } catch (e) {
+        console.error('Failed to sync order items:', e);
+      }
+
+      const expectedCount = orderItems.length + orderPayments.length;
+      return (savePromises.length > 0)
+        ? Promise.all(savePromises).then(results => {
+            const allConfirmed = results.length === expectedCount &&
+              results.length > 0 &&
+              results.every(r => Boolean(r && r.ok === true && !r.queued));
+            const hasQueued = results.some(r => Boolean(r && r.queued));
+            return {
+              ok: allConfirmed,
+              queued: hasQueued,
+              results: results
+            };
+          }).catch(err => ({
+            ok: false,
+            queued: false,
+            error: err,
+            results: []
+          }))
+        : Promise.resolve({
+            ok: false,
+            queued: false,
+            reason: 'no_sync_client',
+            results: []
+          });
+    }
+
+    const savePromise = syncOrderRecords();
+
+    const result = {
       success: true,
       order_id: orderId,
       visit_id: visitId,
       items: orderItems,
+      payments: orderPayments,
       total_amount: orderItems.reduce((sum, it) => sum + it.paid_amount, 0),
-      total_quantity: orderItems.reduce((sum, it) => sum + it.quantity, 0)
+      total_quantity: orderItems.reduce((sum, it) => sum + it.quantity, 0),
+      savePromise: savePromise,
+      retrySave: function() {
+        this.savePromise = syncOrderRecords();
+        return this.savePromise;
+      },
+      resyncSave: function() {
+        this.savePromise = syncOrderRecords();
+        return this.savePromise;
+      },
+      waitForSave: function() { return this.savePromise; }
     };
+
+    return result;
+  }
+
+  async function createOrderAsync(orderParams) {
+    const order = createOrder(orderParams);
+    if (order.savePromise) {
+      const syncRes = await order.savePromise;
+      order.server_confirmed = syncRes.ok;
+      order.sync = syncRes;
+    }
+    return order;
   }
 
   /* ---------- 4-3. 시설 이용 이벤트 로거 (P0-3 Facility Usage Events) ---------- */
@@ -1105,6 +1205,7 @@
     markVisitEntry,
     markVisitExit,
     createOrder,
+    createOrderAsync,
     isDeprecatedProduct,
     checkIsRepeatHousehold,
     recordFacilityEvent,

@@ -34,6 +34,9 @@
     return null;
   }
   function isOnline() {
+    if (typeof window !== 'undefined' && window.__BONGPLAY_NET_DISCONNECTED__ === true) {
+      return false;
+    }
     if (typeof window !== 'undefined' && window.navigator && typeof window.navigator.onLine === 'boolean') {
       return window.navigator.onLine;
     }
@@ -221,9 +224,14 @@
   /* ---------- 설정 ---------- */
   function getConfig() {
     try {
+      if (typeof window !== 'undefined' && window.__BONGPLAY_MOCK_MODE__ === true) return null;
       var s = getStorage();
       var raw = s ? s.getItem(CFG_KEY) : null;
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        var parsedCfg = JSON.parse(raw);
+        if (parsedCfg && parsedCfg.url && parsedCfg.key) return parsedCfg;
+        return null;
+      }
       if (global.BONGPLAY_CONFIG && global.BONGPLAY_CONFIG.SUPABASE_URL) {
         return {
           url: global.BONGPLAY_CONFIG.SUPABASE_URL.replace(/\/+$/, ''),
@@ -385,17 +393,18 @@
         var parsed = null;
         try { parsed = raw ? JSON.parse(raw) : null; } catch (e) { parsed = null; }
 
-        if (Array.isArray(parsed)) {
-          var idx = parsed.findIndex(function (it) { return it[pkField] === idVal || it.id === idVal; });
+        if (table === 'closing_records') {
+          var updatedClose = (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? Object.assign({}, parsed, row) : row;
+          localStorage.setItem(cacheKey, JSON.stringify(updatedClose));
+        } else {
+          if (!Array.isArray(parsed)) parsed = [];
+          var idx = parsed.findIndex(function (it) { return it && (it[pkField] === idVal || it.id === idVal); });
           if (idx >= 0) {
             parsed[idx] = Object.assign({}, parsed[idx], row);
           } else {
             parsed.unshift(row);
           }
           localStorage.setItem(cacheKey, JSON.stringify(parsed));
-        } else if (table === 'closing_records') {
-          var updatedClose = (parsed && typeof parsed === 'object') ? Object.assign({}, parsed, row) : row;
-          localStorage.setItem(cacheKey, JSON.stringify(updatedClose));
         }
       }
 
@@ -546,19 +555,21 @@
       updated_at: new Date().toISOString()
     });
 
+    payload = operatorPayload(table, payload);
+
     // 이미 알려진 누락 컬럼 제거
     if (invalidColumnCache[table]) {
       invalidColumnCache[table].forEach(function (col) {
-        delete payload[col];
+        if (['status','cancelled_at','cancel_reason','closing_status','adult_count','child_count','party_size'].indexOf(col) < 0) delete payload[col];
       });
     }
 
     // 1. 로컬 캐시 즉시 업데이트 (UI 반응성 보장)
     updateLocalCache(table, payload);
 
-    // 2. 오프라인 또는 설정 누락 시 즉시 아웃박스에 영구 보존
+    // 2. 오프라인 또는 설정 누락 시 처리
     var _fetch = getFetch();
-    if (!cfg || !isOnline() || !_fetch) {
+    if (!isOnline()) {
       var outId = payload[pkField] || ('out_' + Date.now());
       await enqueueOutbox({
         id: outId,
@@ -569,6 +580,11 @@
       });
       broadcast({ type: 'UPSERT_OFFLINE_QUEUED', table: table, row: payload, offline: true });
       return { ok: true, queued: true, offline: true, row: payload };
+    }
+    if (!cfg || !_fetch) {
+      // DB 미연결 로컬 모의(Mock) 모드에서는 온라인 상태에서 로컬 캐시 저장을 즉시 확정으로 처리
+      broadcast({ type: 'UPSERT_SUCCESS', table: table, row: payload, from_local_mock: true });
+      return { ok: true, queued: false, from_local_mock: true, row: payload };
     }
 
     // 3. 온라인 상태: Supabase로 전송 시도
@@ -605,7 +621,7 @@
             invalidColumnCache[table].push(missingCol);
             try { var sess = getSession() || sessionStorage; if (sess) sess.setItem('bongplay_invalid_columns', JSON.stringify(invalidColumnCache)); } catch (e) {}
           }
-          var criticalCols = ['status', 'cancelled_at', 'cancel_reason', 'closing_status'];
+          var criticalCols = ['status', 'cancelled_at', 'cancel_reason', 'closing_status', 'adult_count', 'child_count', 'party_size'];
           if (criticalCols.indexOf(missingCol) !== -1) {
             var outId = payload[pkField] || ('out_' + Date.now());
             await enqueueOutbox({
@@ -643,11 +659,26 @@
               // (예: 마감 확정된 closing_records, 과거 날짜 서약서) → 성공으로 오인하지 않음
               var patched = null;
               try { patched = await resPatch.json(); } catch (jsonErr) {}
-              await removeOutboxItem(payload[pkField]);
               if (Array.isArray(patched) && patched.length === 0) {
+                // [C5 / 벤 지시] POST 가 5xx 이거나 SAFETY_INTERLOCK_BLOCKED 등 일시 장애였던 경우:
+                // 신규 행이라 서버에 레코드가 아직 존재하지 않아 PATCH 대상이 0건일 뿐, 권한 정책 거부(RLS)가 아님.
+                // 미전송 데이터를 삭제하지 않고 Outbox 에 인큐하여 보존한다.
+                if (res.status >= 500 || /SAFETY_INTERLOCK_BLOCKED/.test(errBody || '')) {
+                  await enqueueOutbox({
+                    id: payload[pkField],
+                    table: table,
+                    action: 'upsert',
+                    payload: payload,
+                    created_at: new Date().toISOString()
+                  });
+                  return { ok: true, queued: true, row: payload };
+                }
+                // 실제 권한 오류(RLS 잠금/보존) 또는 4xx 인 경우에만 outbox 항목 정리 및 거부 반환
+                await removeOutboxItem(payload[pkField]);
                 console.warn('Upsert rejected by RLS (0 rows updated):', table, pkVal);
                 return { ok: false, reason: 'rls_denied', detail: '권한 정책에 의해 수정이 거부되었습니다 (잠금/보존 기록).' };
               }
+              await removeOutboxItem(payload[pkField]);
               broadcast({ type: 'UPSERT_SUCCESS', table: table, row: payload });
               return { ok: true, row: payload };
             }
@@ -706,7 +737,7 @@
 
     // 이미 알려진 누락 컬럼이 패치 대상에 포함된 경우:
     // 필수 상태/계약 필드는 버리지 않고 아웃박스에 영구 보존하며 schema_blocked로 대기
-    var criticalCols = ['status', 'cancelled_at', 'cancel_reason', 'closing_status'];
+    var criticalCols = ['status', 'cancelled_at', 'cancel_reason', 'closing_status', 'adult_count', 'child_count', 'party_size'];
     if (invalidColumnCache[table]) {
       var hasBlockedCritical = invalidColumnCache[table].some(function (c) {
         return criticalCols.indexOf(c) !== -1 && sendData[c] !== undefined;
@@ -885,6 +916,34 @@
   /* ============================================================
      2. 선입선출(FIFO) 아웃박스 자동 동기화 (Flush Engine)
      ============================================================ */
+  function operatorPayload(table, row) {
+    if (table === 'congestion_telemetry') {
+      var occupancy = row.headcount != null ? row.headcount : row.current_occupancy;
+      var capacity = Number(row.capacity);
+      return { id: row.id || row.telemetry_id, site_id: row.site_id,
+        zone_id: row.zone_id || row.facility_id,
+        headcount: Number.isFinite(Number(occupancy)) ? Number(occupancy) : 0,
+        congestion_rate: row.congestion_rate != null ? row.congestion_rate :
+          (capacity > 0 ? Math.round(Number(occupancy || 0) / capacity * 10000) / 100 : null),
+        timestamp: row.timestamp || row.measured_at || row.created_at,
+        updated_at: row.updated_at || new Date().toISOString() };
+    }
+    if (table === 'asset_measurements') {
+      var measurement = Object.assign({}, row);
+      delete measurement.device_id; delete measurement.device_label;
+      return measurement;
+    }
+    if (table !== 'operator_action_logs') return row;
+    var details = Object.assign({}, row.details || {});
+    Object.keys(row).forEach(function(k) {
+      if (['id','site_id','operator_id','action_type','details','timestamp','device_id','device_label','updated_at'].indexOf(k) < 0) details[k] = row[k];
+    });
+    return { id: row.id || row.action_id, site_id: row.site_id,
+      operator_id: row.operator_id || row.decided_by || null,
+      action_type: row.action_type, timestamp: row.timestamp || row.created_at,
+      details: details };
+  }
+
   async function flushOutbox() {
     if (isFlushing || !isOnline()) {
       return { processed: 0, pending: await refreshPendingCount() };
@@ -901,6 +960,7 @@
 
     for (var i = 0; i < items.length; i++) {
       var item = items[i];
+      item.payload = operatorPayload(item.table, item.payload);
       try {
         var success = false;
         if (item.action === 'upsert') {
@@ -933,14 +993,20 @@
                 },
                 body: JSON.stringify(pData)
               });
-              if (resPatch.ok) success = true;
+              if (resPatch.ok) {
+                var pJson = null;
+                try { pJson = await resPatch.json(); } catch (e) {}
+                if (!Array.isArray(pJson) || pJson.length > 0) {
+                  success = true;
+                }
+              }
             }
           } else if (res.status >= 400 && res.status < 500) {
             var errTxt = await res.text();
             var colMatch = errTxt.match(/Could not find the '([^']+)' column/);
             if (colMatch && colMatch[1]) {
               var missingColU = colMatch[1];
-              var criticalColsU = ['status', 'cancelled_at', 'cancel_reason', 'closing_status'];
+              var criticalColsU = ['status', 'cancelled_at', 'cancel_reason', 'closing_status', 'adult_count', 'child_count', 'party_size'];
               if (criticalColsU.indexOf(missingColU) !== -1) {
                 // 필수 상태 컬럼 누락: 아웃박스에서 삭제하지 않고 대기 유지
                 success = false;
@@ -1057,20 +1123,22 @@
             date: row.audit_at ? toLocalDatetimeLocalStr(new Date(row.audit_at))
                  : (row.audit_date ? row.audit_date + 'T00:00' : toLocalDatetimeLocalStr()),
             audit_date: row.audit_date,
+            facility_id: row.facility_id,
+            site_id: row.site_id,
             audit_at: row.audit_at || null,
             inspector: row.inspector || '점검자',
             manager: row.manager || '',
             weather: row.weather || '',
             temperature: row.temperature || '',
             signature: row.signature_data || null,
-            decision: row.decision || 'pass',
+            decision: row.decision || '',
             checklist: row.items || {},
             actionNotes: row.note || '',
             updated_at: row.updated_at
           };
         });
         cloudAudits.sort(function (a, b) {
-          return new Date(b.date || b.updated_at || 0) - new Date(a.date || a.updated_at || 0);
+          return new Date(b.date || 0) - new Date(a.date || 0) || new Date(b.updated_at || 0) - new Date(a.updated_at || 0);
         });
         localStorage.setItem('bongplay_safety_audit_logs', JSON.stringify(cloudAudits));
         results.safety_audits = cloudAudits.length;
@@ -1105,6 +1173,10 @@
             guardianPhone: row.guardian_phone,
             residence: row.residence,
             children: row.children || [],
+            adult_count: row.adult_count,
+            child_count: row.child_count,
+            party_size: row.party_size,
+            created_at: row.created_at,
             createdDate: row.created_date,
             created_date: row.created_date,
             timestamp: row.timestamp_text,
@@ -1112,20 +1184,41 @@
             signatureData: row.signature_data,
             consentMarketing: row.consent_marketing,
             status: row.status || 'active',
+            inside_count: row.inside_count,
+            returned_count: row.returned_count,
+            gate_status: row.gate_status,
+            queue_number: row.queue_number,
+            queue_id: row.queue_id,
             cancelled_at: row.cancelled_at || null,
             cancel_reason: row.cancel_reason || null,
             legal_hold_until: row.legal_hold_until || null,
             pii_masked_at: row.pii_masked_at || null
           };
         });
-        // 서버 응답에 없는 로컬 기록(어제 이전 접수분, 미전송분)을 덮어써 지우지 않도록 병합한다.
+        // 서버 응답에 없는 로컬 기록(어제 이전 접수분, 미전송분, 로컬 반납 상태)을 덮어써 지우지 않도록 병합한다.
         // 기기에 남기는 개인정보는 요일 탭 조회 범위인 최근 7일로 제한한다.
         try {
           var store = getStorage() || localStorage;
           var cloudIds = {};
-          cloudConsents.forEach(function (c) { cloudIds[c.id] = true; });
-          var keepFrom = toLocalDateStr(new Date(Date.now() - 7 * 86400000));
           var localConsents = JSON.parse((store ? store.getItem('bongplay_safety_consents') : null) || '[]');
+          var localMap = {};
+          localConsents.forEach(function (lc) { if (lc && lc.id) localMap[lc.id] = lc; });
+          cloudConsents = cloudConsents.map(function (c) {
+            cloudIds[c.id] = true;
+            var lc = localMap[c.id];
+            if (lc) {
+              if (c.inside_count == null && lc.inside_count != null) c.inside_count = lc.inside_count;
+              if (c.returned_count == null && lc.returned_count != null) c.returned_count = lc.returned_count;
+              if (!c.return_history && lc.return_history) c.return_history = lc.return_history;
+              if (!c.gate_status && lc.gate_status) c.gate_status = lc.gate_status;
+              if (c.queue_number == null && lc.queue_number != null) c.queue_number = lc.queue_number;
+              if (!c.queue_id && lc.queue_id) c.queue_id = lc.queue_id;
+              if (!c.entry_at && lc.entry_at) c.entry_at = lc.entry_at;
+              if (!c.exit_at && lc.exit_at) c.exit_at = lc.exit_at;
+            }
+            return c;
+          });
+          var keepFrom = toLocalDateStr(new Date(Date.now() - 7 * 86400000));
           localConsents.forEach(function (c) {
             var d = c.created_date || c.createdDate || (c.arrival_at || '').slice(0, 10);
             if (c && c.id && !cloudIds[c.id] && d && d >= keepFrom) cloudConsents.push(c);
@@ -1142,8 +1235,26 @@
       var rTickets = await select('ticket_ledger', '?select=*&order=issued_at.desc&limit=400');
       if (rTickets.ok && Array.isArray(rTickets.data)) {
         var storeL = getStorage() || localStorage;
-        if (storeL) storeL.setItem('bongplay_ticket_ledger', JSON.stringify(rTickets.data));
-        results.ticket_ledger = rTickets.data.length;
+        try {
+          var localTickets = JSON.parse((storeL ? storeL.getItem('bongplay_ticket_ledger') : null) || '[]');
+          var ltMap = {};
+          localTickets.forEach(function (lt) { if (lt && lt.ticket_id) ltMap[lt.ticket_id] = lt; });
+          var mergedTickets = rTickets.data.map(function (ct) {
+            var lt = ltMap[ct.ticket_id];
+            if (lt) {
+              delete ltMap[ct.ticket_id];
+              if (!ct.return_status && lt.return_status) ct.return_status = lt.return_status;
+              if (!ct.exited_at && lt.exited_at) ct.exited_at = lt.exited_at;
+            }
+            return ct;
+          });
+          Object.keys(ltMap).forEach(function (k) { mergedTickets.unshift(ltMap[k]); });
+          if (storeL) storeL.setItem('bongplay_ticket_ledger', JSON.stringify(mergedTickets));
+          results.ticket_ledger = mergedTickets.length;
+        } catch (tErr) {
+          if (storeL) storeL.setItem('bongplay_ticket_ledger', JSON.stringify(rTickets.data));
+          results.ticket_ledger = rTickets.data.length;
+        }
       }
 
       // 3-1. order_items (POS 결제 원장) — 마감 PC가 매표 PC의 결제를 집계할 수 있도록 최근 3일분 수신
@@ -1226,6 +1337,7 @@
             dataSource: s.data_source || 'manual'
           };
         });
+        if(window.BongplayFinance) cloudSales=cloudSales.filter(s=>s.date>=BongplayFinance.startDate);
         cloudSales.sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
         localStorage.setItem('bongtteurak_actual_records_v4', JSON.stringify(cloudSales));
 
@@ -1266,6 +1378,7 @@
         results.closing_records = rClosing.data.length;
       }
 
+      if(window.BongplayFinance) BongplayFinance.reconcile();
       notifyDataChange({ type: 'CLOUD_PULL_SUCCESS', results: results });
       return { ok: true, results: results };
     } catch (e) {

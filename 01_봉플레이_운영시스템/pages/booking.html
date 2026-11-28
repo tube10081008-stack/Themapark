@@ -6,17 +6,19 @@
   <title>리틀포레스트 봉플레이 - 실시간 현장 안내 & 단체예약</title>
   
   <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/assets/vendor/tailwind-3.4.17.js"></script>
   
   <!-- Lucide Icons -->
-  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="/assets/vendor/lucide-0.468.0.js"></script>
   <script>
     // 고객/단체 예약 신청 화면: 직원 로그인 잠금 제외 및 게스트 모드
     window.BONGPLAY_GUEST_MODE = true;
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/vendor/supabase-2.49.1.js"></script>
   <script src="../assets/bongplay-site.js"></script>
-  <script src="../assets/config.js"></script>
+  <script src="/assets/bongplay-season-plan.js"></script>
+<script src="../assets/config.js"></script>
+<script src="/assets/bongplay-finance.js"></script>
   <script src="../assets/bongplay-sync.js"></script>
   <script src="../assets/bongplay-id.js"></script>
 
@@ -44,7 +46,7 @@
   </script>
 
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&display=swap');
+    
     
     html, body {
       max-width: 100vw;
@@ -173,8 +175,8 @@
 
       <!-- Fast Action Link: Safety Consent Pass -->
       <a href="consent.html" class="mt-3 w-full py-2.5 bg-gradient-to-r from-emerald-600 via-brand-600 to-teal-600 hover:from-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-md flex items-center justify-center gap-2 transition active:scale-[0.98]">
-        <i data-lucide="qr-code" class="w-4 h-4"></i>
-        <span>입장 전 20초 [모바일 안전서약] 바로가기</span>
+        <i data-lucide="file-check-2" class="w-4 h-4"></i>
+        <span>입장 전 20초 [모바일 안전서약 · 대기번호 접수] 바로가기</span>
         <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-80"></i>
       </a>
     </section>
@@ -300,7 +302,7 @@
               신선한 프리미엄 에스프레소 아메리카노, 아이들을 위한 봉화 사과주스, 건강 간식류.
             </p>
             <div class="flex items-center gap-2 text-[10px] text-slate-500 mt-1.5 font-medium">
-              <span>보호자 입장권에 음료 1잔 포함</span>
+              <span>보호자 입장권에 웰컴 음료 제외</span>
             </div>
           </div>
         </div>
@@ -318,55 +320,17 @@
       </div>
 
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <!-- Ticket Items -->
-        <div class="divide-y divide-slate-800/80 text-xs">
-          <!-- Kid Standard (Child Basic Ticket) -->
-          <div class="py-2.5 flex items-center justify-between">
-            <div>
-              <div class="font-extrabold text-white text-sm flex items-center gap-1.5">
-                <span>어린이 기본이용권 (2시간)</span>
-              </div>
-              <div class="text-[11px] text-slate-400">실내 놀이공간 657.8㎡(약 199평) + 센트럴 네트 (건물 연면적 924.0㎡)</div>
-            </div>
-            <div class="text-right font-mono">
-              <strong class="text-brand-400 text-sm font-black">15,000원</strong>
-            </div>
-          </div>
-
-          <!-- Group Comprehensive (20+ persons, 20% discount) -->
-          <div class="py-2.5 flex items-center justify-between">
-            <div>
-              <div class="font-extrabold text-white text-sm flex items-center gap-1.5">
-                <span>단체 종합이용권 (20인 이상)</span>
-                <span class="text-[10px] bg-indigo-950 text-indigo-300 font-bold px-1.5 py-0.2 rounded border border-indigo-800/40">20% 할인</span>
-              </div>
-              <div class="text-[11px] text-slate-400">실내 돔 + 네트 + 짚코스터 1회 탑승 올인원 (BEP 마진 확보)</div>
-            </div>
-            <div class="text-right font-mono">
-              <strong class="text-indigo-300 text-sm font-black">16,800원</strong>
-              <div class="text-[10px] text-slate-500 line-through">정가 21,000원</div>
-            </div>
-          </div>
-
-          <!-- Guardian ticket + Cafe coffee -->
-          <div class="py-2.5 flex items-center justify-between">
-            <div>
-              <div class="font-extrabold text-white text-sm flex items-center gap-1.5">
-                <span>보호자 입장권</span>
-                <span class="text-[10px] bg-amber-950 text-amber-300 font-bold px-1.5 py-0.2 rounded border border-amber-800/40">커피 교환권 증정</span>
-              </div>
-              <div class="text-[11px] text-slate-400">숲속 쉼터 입장 + 아메리카노(또는 티) 1잔 무료 교환</div>
-            </div>
-            <div class="text-right font-mono">
-              <strong class="text-amber-400 text-sm font-black">5,000원</strong>
-              <div class="text-[10px] text-slate-500">음료 포함 실질 0원</div>
-            </div>
-          </div>
-        </div>
-
+        <div class="divide-y divide-slate-800 text-sm"><div class="py-2.5 flex items-center justify-between"><div><span class="font-bold text-white">어린이 기본이용권 (2시간)</span><p class="text-xs text-slate-400">실내 놀이공간 657.8㎡ 및 네트</p></div><div class="text-right"><strong class="text-brand-400">18,000원</strong></div></div>
+<div class="py-2.5 flex items-center justify-between"><div><span class="font-bold text-white">어린이 종합이용권</span><p class="text-xs text-slate-400">기본 2시간 및 짚코스터 1회</p></div><div class="text-right"><strong class="text-brand-400">24,000원</strong></div></div>
+<div class="py-2.5 flex items-center justify-between"><div><span class="font-bold text-white">단체 기본이용권 (20인 이상)</span><p class="text-xs text-slate-400">유료 20인 이상</p></div><div class="text-right"><strong class="text-brand-400">14,400원</strong><div class="text-slate-400">정가 18,000원</div></div></div>
+<div class="py-2.5 flex items-center justify-between"><div><span class="font-bold text-white">단체 종합이용권 (20인 이상)</span><p class="text-xs text-slate-400">유료 20인 이상</p></div><div class="text-right"><strong class="text-brand-400">19,200원</strong><div class="text-slate-400">정가 24,000원</div></div></div>
+<div class="py-2.5 flex items-center justify-between"><div><span class="font-bold text-white">보호자 입장권</span><p class="text-xs text-slate-400">웰컴 음료 제외</p></div><div class="text-right"><strong class="text-brand-400">5,000원</strong></div></div>
+<div class="py-2.5 flex items-center justify-between"><div><span class="font-bold text-white">보호자 네트 추가권</span><p class="text-xs text-slate-400">보호자 입장권과 함께 구매</p></div><div class="text-right"><strong class="text-brand-400">3,000원</strong></div></div>
+<div class="py-2.5 flex items-center justify-between"><div><span class="font-bold text-white">짚코스터 단독 이용권</span><p class="text-xs text-slate-400">1회 탑승</p></div><div class="text-right"><strong class="text-brand-400">9,000원</strong></div></div>
+<div class="py-2.5 flex items-center justify-between"><div><span class="font-bold text-white">짚코스터 추가 탑승권</span><p class="text-xs text-slate-400">1회 추가 탑승</p></div><div class="text-right"><strong class="text-brand-400">9,000원</strong></div></div></div>
         <!-- Local Discount Notice -->
         <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-          <span>🏛️ <strong>봉화군민 20% 우대 할인</strong> (현장 신분증 확인)</span>
+          <span>🏛️ <strong>봉화군민 20% 우대 할인</strong> (현장 신분증 확인) · 할인 중복 적용 불가</span>
         </div>
       </div>
     </section>
@@ -378,7 +342,7 @@
       </div>
       <h3 class="text-sm sm:text-base font-black text-white leading-snug">
         단체 방문 맞춤 우대 프로그램 안내<br>
-        <span class="text-emerald-400">단체 종합이용권(16,800원) 우대 및 원스톱 견학 행정 지원</span>
+        <span class="text-emerald-400">단체 종합이용권(19,200원) 우대 및 원스톱 견학 행정 지원</span>
       </h3>
       <p class="text-[11px] text-slate-300 mt-1.5 leading-relaxed">
         유치원·어린이집·초등학교 등 단체 방문 시 이동 편의 상담과 맞춤 견적을 봉플레이에서 원스톱으로 지원해 드립니다.
@@ -439,7 +403,7 @@
 
         <div class="pt-2 border-t border-slate-800/80 text-[11px] text-slate-400 space-y-1">
           <div>🅿️ <strong>주차장</strong>: 승용차 50대 + 대형 관광버스 10대 동시 무료 주차</div>
-          <div>🕒 <strong>운영 시간</strong>: 운영시간 확정 후 안내</div>
+          <div>🕒 <strong>운영 시간</strong>: 10:00~18:00 · 17:00 입장 마감 · 목요일 정기휴무</div>
         </div>
       </div>
     </section>
@@ -528,7 +492,7 @@
           </div>
           <div>
             <h3 class="font-black text-white text-sm">어린이집·학교 단체 견학 예약 문의</h3>
-            <p class="text-[10px] text-slate-400">단체 특별 우대(16,800원) 및 이동 지원 상담</p>
+            <p class="text-[10px] text-slate-400">단체 특별 우대(19,200원) 및 이동 지원 상담</p>
           </div>
         </div>
         <button onclick="closeGroupBookingModal()" class="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition">
@@ -689,7 +653,7 @@
       loadLiveStatus();
       loadGroupBookings();
       renderLiveStatus();
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
 
       // Live Date Stamp
       const d = new Date();
@@ -766,7 +730,7 @@
       document.getElementById('txtAdminNoticeInput').value = liveState.notice;
       document.getElementById('lblGroupBookingsCount').textContent = groupBookings.length;
       updateAdminButtonStyles();
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     function closeAdminController() {
@@ -833,7 +797,7 @@
     // -----------------------------------------------------------------
     function openGroupBookingModal() {
       document.getElementById('modalGroupBooking').classList.remove('hidden');
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     function closeGroupBookingModal() {
@@ -855,7 +819,7 @@
       const campaignId = window.BongplayID ? BongplayID.detectCampaignId() : 'cmp_school_group';
 
       const masterGroupProd = (window.BongplayID && BongplayID.MASTER_PRODUCTS) ? BongplayID.MASTER_PRODUCTS.PROD_GROUP_ALL : null;
-      const unitPrice = masterGroupProd ? masterGroupProd.price : 16800;
+      const unitPrice = masterGroupProd ? masterGroupProd.price : 19200;
       const quotedAmount = (kidCount || 0) * unitPrice;
       const nextActionAt = new Date(Date.now() + 86400000).toISOString();
 

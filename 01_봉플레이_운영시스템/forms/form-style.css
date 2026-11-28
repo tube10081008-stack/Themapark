@@ -3,7 +3,7 @@
    원본(슬로우스텝 재직증명서) 구조를 그대로 계승
    ============================================================ */
 
-@page { size: A4; margin: 18mm 16mm; }
+@page { size: A4; margin: 0; }
 
 :root{
   --ink:#111;
@@ -145,3 +145,23 @@ table.issuerbox td.v{ font-weight:600; text-align:left; }
   .seal{ border-color:#bbb; color:transparent; }
   .pagebreak{ page-break-before:always; }
 }
+
+@media print { .paper { padding: 18mm 16mm; } }
+
+@media print {
+  .paper { padding: 10mm 15mm; min-height:0; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+  .docno,.note,.usage,.stmt,.date,.signrow,.foot { margin-top:6px; margin-bottom:8px; }
+  table { margin-bottom:9px; break-inside:avoid; }
+  th, td { padding:3px 8px; font-size:13px; line-height:1.4; }
+  .f { min-height:18px; overflow-wrap:anywhere; }
+  caption,h1,h2,h3 { break-after:avoid; }
+  tr,.issuer,.signrow,.closing-block,footer { break-inside:avoid; }
+  .no-print,[data-netlify-deploy-id],#netlify-drawer,.netlify-badge {display:none!important;}
+}
+
+/* Delete/Backspace 후 남은 br도 빈칸으로 표시한다. */
+@media screen {
+ .f.is-empty::before { content:attr(data-ph); color:#888; pointer-events:none; }
+ .f[data-tab-value]:focus { outline:1px solid #739b86; background:#f0f8f3; }
+}
+@media print { .f.is-empty::before {content:""!important;} }

@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>봉플레이 일일 안전점검 일지 (법정 규격)</title>
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/assets/vendor/tailwind-3.4.17.js"></script>
   <!-- Lucide Icons -->
-  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="/assets/vendor/lucide-0.468.0.js"></script>
   <!-- Canvas Signature Pad -->
-  <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+  <script src="/assets/vendor/signature-pad-4.1.7.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800;900&display=swap');
+    
     html, body {
       max-width: 100vw;
       overflow-x: hidden !important;
@@ -76,9 +76,11 @@
     }
   </style>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/vendor/supabase-2.49.1.js"></script>
   <script src="../assets/bongplay-site.js"></script>
-  <script src="../assets/config.js"></script>
+  <script src="/assets/bongplay-season-plan.js"></script>
+<script src="../assets/config.js"></script>
+<script src="/assets/bongplay-finance.js"></script>
   <script src="../assets/bongplay-sync.js"></script>
   <script src="../assets/bongplay-id.js"></script>
   <link rel="stylesheet" href="../assets/print.css">
@@ -88,7 +90,7 @@
     @media print {
       @page {
         size: A4 portrait !important;
-        margin: 4mm 6mm 4mm 6mm !important;
+        margin: 10mm 9mm 8mm !important;
       }
       html, body {
         background: #fff !important;
@@ -116,7 +118,7 @@
         box-sizing: border-box !important;
         page-break-inside: avoid !important;
         /* 페이지 높이를 채워 하단 여백이 크게 남지 않도록 */
-        min-height: 268mm !important;
+        min-height: 0 !important;
         display: flex !important;
         flex-direction: column !important;
       }
@@ -148,7 +150,7 @@
       }
     }
   </style>
-</head>
+<style>@media print {html,body{height:auto!important;overflow:visible!important} #officialPrintReport{position:static!important;display:block!important;page-break-inside:auto!important} #officialPrintReport>div:first-child{flex-wrap:wrap;gap:1mm 3mm;break-inside:avoid} #officialPrintReport tr{break-inside:avoid}}</style></head>
 <body class="bg-slate-50 text-slate-800 min-h-screen w-full max-w-full overflow-x-hidden">
 
   <!-- ========================================== -->
@@ -601,7 +603,7 @@
       <div style="display: flex; justify-content: space-around; align-items: center; padding: 0 20px;">
         <div style="display: flex; align-items: center; gap: 8px;">
           <span>현장점검자: <b id="p-inspector-sign-name">-</b></span>
-          <div style="width: 60px; height: 22px; border: 1px dashed #777; display: flex; align-items: center; justify-content: center; position: relative;">
+          <div style="width: 100px; height: 36px; border: 1px dashed #777; display: flex; align-items: center; justify-content: center; position: relative;">
             <img id="p-sign-img-inspector" style="max-height: 100%; max-width: 100%; object-fit: contain; display: none;">
             <span id="p-sign-text-inspector" style="font-size: 6.5pt; color: #888;">(서명)</span>
           </div>
@@ -609,7 +611,7 @@
 
         <div style="display: flex; align-items: center; gap: 8px;">
           <span>안전관리책임자: <b id="p-manager-sign-name">-</b></span>
-          <div style="width: 60px; height: 22px; border: 1px dashed #777; display: flex; align-items: center; justify-content: center; position: relative;">
+          <div style="width: 100px; height: 36px; border: 1px dashed #777; display: flex; align-items: center; justify-content: center; position: relative;">
             <img id="p-sign-img-manager" style="max-height: 100%; max-width: 100%; object-fit: contain; display: none;">
             <span id="p-sign-text-manager" style="font-size: 6.5pt; color: #888;">(인)</span>
           </div>
@@ -941,9 +943,11 @@
       { id: '1_2', facility_id: 'outdoor_coaster', asset_id: 'zip_trolley_01', group: '야외 어드벤처', sub: '짚라인', title: '[짚라인] 롤러 트롤리 & 완충 스프링 브레이크', desc: '도착지 스프링 완충기 볼트 결속 확인, 트롤리 베어링 회전 소음 및 유격 점검' },
       { id: '1_3', facility_id: 'outdoor_coaster', asset_id: 'zip_harness_02', group: '야외 어드벤처', sub: '보호장구', title: '[하네스/헬멧] 안전 보호구 결속 및 위생 소독', desc: '어린이 및 성인용 전신 하네스 웨빙 헤짐 없음, 카라비너 잠금장치 정상 작동' },
       { id: '1_4', facility_id: 'outdoor_net', asset_id: 'net_tree_anchor', group: '야외 어드벤처', sub: '네트어드벤처', title: '[네트 어드벤처] 로프 결속 및 지지목 브래킷', desc: '네트 그물코 찢어짐 없음, 수목 보호대 이탈 없음, 2중 안전 샤클 체결 상태' },
-      { id: '1_5', facility_id: 'outdoor_coaster', asset_id: 'outdoor_ground_bark', group: '야외 어드벤처', sub: '하강바닥', title: '[하강구역 바닥] 우드칩(바크) 충격흡수재 두께(25cm)', desc: '낙하 위험구역 바크 포설 두께 25cm 이상 유지, 뾰족한 돌/유리 이물질 제거' },
       { id: '1_6', facility_id: 'outdoor_deck', asset_id: 'outdoor_deck_railing', group: '야외 어드벤처', sub: '데크시설', title: '[출발/도착 데크] 안전 난간 흔들림 및 미끄럼방지', desc: '목재 데크 결함(가시 돋침) 없음, 계단 미끄럼 방지 패드 부착 상태 양호' },
       { id: '1_7', facility_id: 'outdoor_coaster', asset_id: 'zip_support_wire', group: '야외 어드벤처', sub: '지지구조', title: '[지지 와이어] 기둥 간 지지(가이드) 와이어 장력 및 고정', desc: '기둥과 기둥 사이 지지 와이어 늘어짐·꼬임 없음, 턴버클/클립 체결 및 기둥 앵커 고정 상태 확인' },
+
+      { id: '1_8', facility_id: 'outdoor_coaster', asset_id: 'zip_route_trees', group: '야외 어드벤처', sub: '짚코스터 경로', title: '수목 성장에 따른 짚코스터 주행 경로 간섭', desc: '출발부터 도착까지 자란 가지가 탑승자나 장비의 이동 경로에 들어오는지 확인한다.' },
+      { id: '1_9', facility_id: 'outdoor_coaster', asset_id: 'zip_safety_net', group: '야외 어드벤처', sub: '짚코스터 안전그물', title: '짚코스터 안전그물과 고정부 상태', desc: '안전그물의 찢김·처짐·이탈 및 고정부 풀림을 확인한다.' },
 
       // 2. 실내 놀이동
       { id: '2_1', facility_id: 'indoor_junglegym', asset_id: 'jg_padding_bolts', group: '실내 놀이동', sub: '정글짐', title: '[대형 정글짐] 안전 폼패딩 마감 및 연결 볼트 너트', desc: '스틸 파이프 외벽 보호 쿠션 찢어짐 없음, 노출된 볼트 캡 마감 이상 없음' },
@@ -956,20 +960,15 @@
       { id: '2_8', facility_id: 'indoor_cafe', asset_id: 'indoor_restroom', group: '실내 놀이동', sub: '휴게실/화장실', title: '[휴게실·화장실] 청결 상태 및 위생 소모품', desc: '바닥 물기·미끄럼 제거, 변기·세면대 청소 완료, 휴지·비누·소독제 보충, 악취 및 배수 막힘 없음' },
 
       // 3. 야외 플레이존 (3_1~3_3 은 미구축 — 조성 완료 후 잠금 해제)
-      { id: '3_1', locked: true, lock_reason: '미구축 (조성 예정)', facility_id: 'outdoor_sand', asset_id: 'sand_screen_mesh', group: '야외 플레이존', sub: '모래놀이', title: '[모래놀이터] 모래 이물질 및 동물 배설물 검사', desc: '모래 전면 갈퀴질 완료, 덮개 차광막 개방 후 건조, 유리조각 등 위험물 전무' },
-      { id: '3_2', locked: true, lock_reason: '미구축 (조성 예정)', facility_id: 'outdoor_sled', asset_id: 'sled_turf_pegs', group: '야외 플레이존', sub: '슬로프썰매', title: '[슬로프 썰매장] 언덕 슬로프 인조잔디 고정 핀 돌출', desc: '잔디 매트 고정용 스틸 팩 돌출 여부 전수 확인, 하부 완충 블록 정상' },
-      { id: '3_3', locked: true, lock_reason: '미구축 (조성 예정)', facility_id: 'outdoor_water', asset_id: 'water_drain_valves', group: '야외 플레이존', sub: '수로/세족', title: '[체험 수로/세족장] 수질 청결 및 배수 밸브 상태', desc: '세족장 배수구 막힘 없음, 야외 수도꼭지 누수 없음, 미끄럼 방지 발판' },
       { id: '3_4', facility_id: 'outdoor_water', asset_id: 'well_lock_cover', group: '야외 플레이존', sub: '토목/관정', title: '[토목/관정 기반] 관정 덮개 잠금 및 사면 배수로', desc: '지하수 관정 보호 덮개 시건장치 확인, 토사 유실 방지 배수로 그레이팅 유격 없음' },
       { id: '3_5', facility_id: 'outdoor_deck', asset_id: 'sunshade_rope_pegs', group: '야외 플레이존', sub: '차광막', title: '[야외 차광막/텐트] 팩 지지 로프 결속 및 안전플래그', desc: '강풍 대비 스트링 장력 확인, 노란색 안전 플래그(어린이 걸림 방지) 장착' },
       { id: '3_6', facility_id: 'outdoor_deck', asset_id: 'outdoor_playzone_deck', group: '야외 플레이존', sub: '데크', title: '[야외 데크] 바닥판 고정·단차 및 미끄럼 상태', desc: '데크 판재 들뜸·갈라짐·가시 돋침 없음, 고정 피스 돌출 없음, 우천 후 미끄럼·결빙 구간 확인' },
       { id: '3_7', facility_id: 'outdoor_deck', asset_id: 'outdoor_pa_speaker', group: '야외 플레이존', sub: '방송설비', title: '[스피커/장내방송] 야외 스피커 송출 테스트', desc: '개장 전 시험 방송 1회 송출, 전 구역 음량 도달 확인, 비상 안내방송 정상 동작' },
 
       // 4. 소방 / 응급 / 방역
-      { id: '4_1', facility_id: 'indoor_cafe', asset_id: 'aed_battery_pack', group: '소방/응급구호', sub: '구급/AED', title: '[구급약품함 & AED] 의약품 유효기간 및 AED 배터리', desc: '소독약, 멸균거즈, 붕대, 밴드 수량 확보 및 AED 자체진단 정상 녹색불 점등' },
       { id: '4_2', facility_id: 'general', asset_id: 'fire_extinguisher_08', group: '소방/응급구호', sub: '소화기', title: '[분말소화기] 구역별 8개소 게이지 압력 및 안전핀', desc: '녹색 정상 압력 범위 확인, 소화기 전면 장애물 적치 금지 상태 점검' },
       { id: '4_3', facility_id: 'general', asset_id: 'emergency_exit_lights', group: '소방/응급구호', sub: '피난시설', title: '[비상 대피로 & 유도등] 비상구 개폐 및 유도등 점등', desc: '놀이동 비상구 2개소 잠금 해제, 피난 유도등 상시 점등, 복도 물건 적치 없음' },
       { id: '4_4', facility_id: 'general', asset_id: 'safety_signage_boards', group: '소방/응급구호', sub: '안내표지', title: '[법정 안전수칙 표지판] 기구별 이용 연령 표기 선명성', desc: '신장 제한(100cm~), 최대 이용 인원, 보호자 동반 탑승 안내판 훼손 없음' },
-      { id: '4_5', facility_id: 'indoor_cafe', asset_id: 'cctv_nvr_channel16', group: '소방/응급구호', sub: 'CCTV관제', title: '[CCTV 관제 모니터] 사각지대 녹화 정상 가동', desc: '16채널 카메라 끊김 없음, 녹화 저장 장치(HDD) 정상 작동 녹화 표시등 점등' }
     ];
 
     const CHECKLIST_STORAGE_KEY = 'bongplay_safety_audit_logs';
@@ -979,7 +978,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       renderScreenChecklistItems();
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
       initSiteDefaults();   // 점검자/책임자 기본값 · 단축 버튼 (기준정보 기반)
       initDateTime();
       initSignaturePad();
@@ -1261,6 +1260,7 @@
     }
 
     function setItemStatus(id, status) {
+      safetyFormDirty = true;
       currentChecklist[id] = status;
       renderItemButtons(id, status);
       updateStats();
@@ -1286,6 +1286,7 @@
     }
 
     function markAllPass() {
+      safetyFormDirty = true;
       // 점검 일시는 덮어쓰지 않는다.
       // (09:30 에 점검하고 이 버튼을 누르면 시각이 현재로 바뀌어 기록부에 잘못 찍히던 문제)
       initDateTime(); // 비어 있을 때만 현재 시각으로 채움
@@ -1317,11 +1318,12 @@
       if (passRadio) passRadio.checked = true;
       updateDecisionUI();
       updateStats();
-      showToast('22개 전 항목 및 실측 측정값이 [양호]로 체크되었습니다.');
+      showToast('전 점검 항목 및 실측 측정값이 [양호]로 체크되었습니다.');
     }
 
     function resetCurrentForm() {
       if (!confirm('현재 작성 중인 점검표를 초기화하시겠습니까?')) return;
+      safetyFormDirty = true;
       currentChecklist = {};
       inspectionItems.forEach(item => {
         renderItemButtons(item.id, null);
@@ -1466,7 +1468,7 @@
         `;
         grid.appendChild(div);
       });
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     function removePhoto(idx) {
@@ -1634,12 +1636,27 @@
       }
     }
 
-    function printOfficialReport() {
+    async function printOfficialReport() {
       prepareOfficialPrintReport();
+      const signatures = [...document.querySelectorAll('#officialPrintReport img[id^="p-sign-img"]')].filter(img=>img.style.display !== 'none' && img.src);
+      await Promise.all(signatures.map(img=>img.decode()));
+      await new Promise(resolve=>requestAnimationFrame(resolve));
       window.print();
     }
 
-    function saveChecklist() {
+    let safetySaveInFlight = false;
+    let safetyFormDirty = false;
+    document.addEventListener('input', () => { safetyFormDirty = true; });
+    document.addEventListener('change', () => { safetyFormDirty = true; });
+    document.addEventListener('pointerdown', e => { if (e.target && e.target.id === 'signaturePad') safetyFormDirty = true; });
+    async function saveChecklist() {
+      if (safetySaveInFlight) return;
+      safetySaveInFlight = true;
+      try { await persistChecklist(); }
+      catch (e) { alert('안전점검 서버 저장을 확인하지 못했습니다. 입력 내용은 유지됩니다. 연결 상태를 확인하고 다시 저장하세요.'); console.warn('Safety save failed', e.message); }
+      finally { safetySaveInFlight = false; }
+    }
+    async function persistChecklist() {
       const unchecked = activeInspectionItems().filter(item => !currentChecklist[item.id]);
       const decisionVal = document.querySelector('input[name="finalDecision"]:checked')?.value;
 
@@ -1675,7 +1692,7 @@
 
       const log = {
         id: 'LOG_' + Date.now(),
-        site_id: 'bongplay_main',
+        site_id: (window.BongplayID && BongplayID.SITE_ID) || 'bongplay_bonghwa',
         staff_id: staffId,
         facility_id: 'all_facilities',
         date: document.getElementById('inspectDateTime').value,
@@ -1737,10 +1754,11 @@
       if (logs.length > 60) logs = logs.slice(0, 60);
       localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(logs));
 
+      if (!window.BongplaySync) throw Error('동기화 모듈 없음');
       if (window.BongplaySync) {
-        BongplaySync.upsert('safety_audits', {
+        const saved = await BongplaySync.upsert('safety_audits', {
           id: log.id,
-          site_id: 'bongplay_main',
+          site_id: (window.BongplayID && BongplayID.SITE_ID) || 'bongplay_bonghwa',
           staff_id: staffId,
           facility_id: 'all_facilities',
           audit_date: (log.date || '').slice(0, 10),
@@ -1756,6 +1774,11 @@
           signature_data: log.signature
         });
 
+        if (!saved || !saved.ok || saved.queued || saved.offline) {
+          alert('안전점검은 기기에 보관되었지만 서버 전송이 완료되지 않았습니다. 발권 승인은 아직 확인되지 않았습니다. 연결 복구 후 다시 저장하세요.');
+          return;
+        }
+        safetyFormDirty = false;
         if (BongplaySync.broadcast) {
           BongplaySync.broadcast({ type: 'DATA_CHANGED', table: 'safety_audits', log: log });
         }
@@ -1834,12 +1857,13 @@
         `;
       }
       if (window.lucide && typeof lucide.createIcons === 'function') {
-        lucide.createIcons();
+        window.lucide && window.lucide.createIcons();
       }
     }
 
     function startFreshInspection() {
       if (!confirm('오늘의 점검표를 새로 작성하시겠습니까? 현재 화면의 내용이 빈 점검표로 초기화됩니다.')) return;
+      safetyFormDirty = true;
       currentChecklist = {};
       inspectionItems.forEach(item => renderItemButtons(item.id, null));
       ['meas_1_1_gap','meas_1_1_sag','meas_1_1_bolts','meas_1_2_noise','meas_1_2_play','meas_1_4_tension','meas_1_4_def','meas_1_5_depth','meas_4_1_battery','meas_4_1_pad','meas_4_2_pressure','meas_4_5_drop','meas_4_5_storage'].forEach(id => {
@@ -1893,7 +1917,7 @@
           list.appendChild(div);
         });
       }
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
       modal.classList.remove('hidden');
     }
 
@@ -2008,13 +2032,18 @@
         else wtrEl.value = '맑음';
       }
 
-      // 관측값이 없으면 실시간 기상 1회 수신 후 재적용
-      if (!hasTemp && typeof BongplayID.fetchLiveWeather === 'function' && !applyWeatherToForm._fetching) {
+      // 관측값이 없으면 실시간 기상을 이 화면에서 1회만 수신하고, 기온을 실제로 받았을 때만 재적용한다.
+      // fetchLiveWeather 는 실패해도 예외 없이 null 을 돌려준다. 결과를 확인하지 않고 다시 호출하면
+      // 수신 실패(오프라인·보안정책 차단·기온 null)가 이어질 때 요청이 끝없이 반복돼 화면이 멈춘다.
+      if (!hasTemp && typeof BongplayID.fetchLiveWeather === 'function' && !applyWeatherToForm._fetching && !applyWeatherToForm._tried) {
         applyWeatherToForm._fetching = true;
-        BongplayID.fetchLiveWeather().then(() => {
+        applyWeatherToForm._tried = true;
+        const markUnavailable = () => { if (tempEl && !tempEl.value) tempEl.placeholder = '기상 미수신 · 직접 입력'; };
+        BongplayID.fetchLiveWeather().then((rec) => {
           applyWeatherToForm._fetching = false;
-          applyWeatherToForm(true);
-        }).catch(() => { applyWeatherToForm._fetching = false; });
+          if (rec && rec.temperature !== null && rec.temperature !== undefined && isFinite(Number(rec.temperature))) applyWeatherToForm(true);
+          else markUnavailable();
+        }).catch(() => { applyWeatherToForm._fetching = false; markUnavailable(); });
       }
     }
 
@@ -2083,7 +2112,7 @@
       toast.className = 'no-print fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-700 text-xs font-bold flex items-center space-x-2 transition-all transform duration-300';
       toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i><span>${msg}</span>`;
       document.body.appendChild(toast);
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
       setTimeout(() => {
         toast.classList.add('opacity-0', 'translate-y-2');
         setTimeout(() => toast.remove(), 300);
@@ -2098,7 +2127,7 @@
     function openEquipmentModal() {
       document.getElementById('equipmentModal').classList.remove('hidden');
       renderEquipmentModal();
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     function closeEquipmentModal() {
@@ -2283,7 +2312,7 @@
           }).join('');
         }
       }
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     function adjustEquipUsage(assetId, delta) {
@@ -2307,7 +2336,7 @@
     function openAddEquipmentModal() {
       document.getElementById('modalAddEquipment').classList.remove('hidden');
       autoSuggestEquipId();
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     function closeAddEquipmentModal() {
@@ -2378,7 +2407,7 @@
       document.getElementById('editEquipDefectNote').value = item.last_defect_note || '';
 
       document.getElementById('modalEditEquipment').classList.remove('hidden');
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     function closeEditEquipmentModal() {
@@ -2431,7 +2460,7 @@
     function openFacilityIntervalModal() {
       document.getElementById('facilityIntervalModal').classList.remove('hidden');
       renderFacilityIntervalModal();
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     function closeFacilityIntervalModal() {
@@ -2510,7 +2539,7 @@
           }).join('');
         }
       }
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     function handleFacilityStatusChange(status) {
@@ -2546,7 +2575,7 @@
       document.getElementById('dbQueueCount').textContent = BongplaySync.getQueue().length;
       document.getElementById('dbTestResult').classList.add('hidden');
       document.getElementById('dbModal').classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide) window.lucide && window.lucide.createIcons();
     }
     function closeDbModal() {
       document.getElementById('dbModal').classList.add('hidden');
@@ -2622,14 +2651,14 @@
     function toggleMobileSubmenu() {
       const el = document.getElementById('mobileSubmenu');
       if (el) el.classList.toggle('hidden');
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide) window.lucide && window.lucide.createIcons();
     }
     if (window.BongplaySync) {
       BongplaySync.onStatusChange(updateDbBadge);
       updateDbBadge();
       if (BongplaySync.onDataChange) {
         BongplaySync.onDataChange((detail) => {
-          if (!detail || !detail.table || detail.table === 'safety_audits') {
+          if (!safetyFormDirty && !safetySaveInFlight && (!detail || !detail.table || detail.table === 'safety_audits')) {
             loadLatestOrNew();
             updateHistoryBadge();
           }

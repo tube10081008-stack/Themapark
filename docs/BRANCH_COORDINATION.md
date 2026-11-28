@@ -147,3 +147,6 @@ COORD-007 / Ben / ben/COORD-007-live-targets / 기준 ed5a2ce / 운영 대상 �
 
 ## BEN-014 고객 홈페이지 편입
 벤 / ben/BEN-014-customer-homepage / 기준 c826316 / 06_봉플레이_고객홈페이지 및 배포 문서 / 원본 보존 복사·정적 검증·Netlify ZIP 준비 / 진행 중
+
+## BEN-20261128-live-source
+- Ben / ben/BEN-20261128-live-source / 기준 345a6b7 / 운영 소스 93개와 배포 manifest, PR40 승인 건 재시도 통합 / 브라우저·DB 분리 검증 후 동일 소스 ZIP / 진행 중

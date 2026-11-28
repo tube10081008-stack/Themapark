@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>봉플레이 운영관리 — 사고기록 · 예약캘린더 · 일일브리핑</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="/assets/vendor/tailwind-3.4.17.js"></script>
+  <script src="/assets/vendor/lucide-0.468.0.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800;900&display=swap');
+    
     
     html, body {
       max-width: 100vw;
@@ -29,9 +29,11 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/vendor/supabase-2.49.1.js"></script>
   <script src="../assets/bongplay-site.js"></script>
-  <script src="../assets/config.js"></script>
+  <script src="/assets/bongplay-season-plan.js"></script>
+<script src="../assets/config.js"></script>
+<script src="/assets/bongplay-finance.js"></script>
   <script src="../assets/bongplay-sync.js"></script>
   <script src="../assets/bongplay-id.js"></script>
   <link rel="stylesheet" href="../assets/print.css">
@@ -118,7 +120,7 @@
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
         <p class="text-[10px] text-slate-500 font-bold mb-1">BEP 진행률</p>
         <p id="bBep" class="text-xl font-black text-white tabular-nums">-</p>
-        <p class="text-[10px] text-slate-500 mt-0.5">연 19,606명 기준</p>
+        <p class="text-[10px] text-slate-500 mt-0.5">연 16,856명 기준</p>
       </div>
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
         <p class="text-[10px] text-slate-500 font-bold mb-1">안전점검</p>
@@ -1091,7 +1093,7 @@
 
       <div>
         <label class="block text-slate-400 font-bold mb-1">작성자</label>
-        <input type="text" id="incReporter" placeholder="예: 김주성 안전매니저" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white">
+        <input type="text" id="incReporter" placeholder="예: 김주성 COO" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white">
       </div>
     </div>
 
@@ -1364,9 +1366,8 @@
   const SALES_KEY    = 'bongtteurak_actual_records_v4';
   const AUDIT_KEY    = 'bongplay_safety_audit_logs';
   const MASTER_T    = (window.BongplayID && window.BongplayID.MASTER_TARGETS) || {};
-  const BEP_ANNUAL  = (MASTER_T.annual_bep && MASTER_T.annual_bep.target_visitors) || 19606;
-  const BEP_ANNUAL_REV = (MASTER_T.annual_bep && MASTER_T.annual_bep.target_revenue) || 236000000;
-  const BEP_DAILY_BASELINE = (MASTER_T.daily_baseline_bep && MASTER_T.daily_baseline_bep.target_revenue) || 660000;
+  const BEP_ANNUAL  = (MASTER_T.annual_bep && MASTER_T.annual_bep.target_visitors) || 16856;
+  const BEP_ANNUAL_REV = (MASTER_T.annual_bep && MASTER_T.annual_bep.target_revenue) || 235984000;
 
   let incidents = [];
   let bookings  = [];
@@ -1398,7 +1399,7 @@
     if (name==='brief') renderBrief();
     if (name==='causal') renderCausalDashboard();
     if (name==='journey') renderJourneyView();
-    lucide.createIcons();
+    window.lucide && window.lucide.createIcons();
   }
 
   /* ================= 1. 일일 브리핑 ================= */
@@ -1598,14 +1599,14 @@
     document.getElementById('fnlKidCount').textContent = `${b.kidCount || 0}명`;
 
     document.getElementById('fnlStageSelect').value = b.funnel_stage || 'inquiry';
-    document.getElementById('fnlQuotedAmount').value = b.quoted_amount || (Number(b.kidCount || 0) * 15000);
+    document.getElementById('fnlQuotedAmount').value = b.quoted_amount ?? '';
     document.getElementById('fnlPaidAmount').value = b.paid_amount || 0;
     document.getElementById('fnlSalesOwner').value = b.sales_owner || siteDefaultOwner();
     document.getElementById('fnlNextActionAt').value = b.next_action_at ? b.next_action_at.slice(0, 10) : '';
     document.getElementById('fnlMemo').value = b.memo || '';
 
     document.getElementById('bookingFunnelModal').classList.remove('hidden');
-    lucide.createIcons();
+    window.lucide && window.lucide.createIcons();
   }
 
   function closeBookingFunnelModal() {
@@ -1679,7 +1680,7 @@
     now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
     document.getElementById('incDateTime').value = now.toISOString().slice(0,16);
     document.getElementById('incidentModal').classList.remove('hidden');
-    lucide.createIcons();
+    window.lucide && window.lucide.createIcons();
   }
   function closeIncidentModal(){ document.getElementById('incidentModal').classList.add('hidden'); }
 
@@ -1860,7 +1861,7 @@
     document.getElementById('cpHandler').value     = rec ? (rec.handler||'') : '';
 
     document.getElementById('complaintModal').classList.remove('hidden');
-    lucide.createIcons();
+    window.lucide && window.lucide.createIcons();
   }
   function closeComplaintModal(){
     document.getElementById('complaintModal').classList.add('hidden');
@@ -2039,7 +2040,7 @@
     if (elAB) elAB.textContent = `${avgBooking}명 (단체)`;
 
     const avgWalkin = consents.length > 0
-      ? (consents.reduce((sum, c) => sum + (1 + (c.participants ? c.participants.length : (c.children ? c.children.length : (Number(c.participantCount) || 0)))), 0) / consents.length).toFixed(1)
+      ? (consents.reduce((sum, c) => sum + (c.participants ? 1 + c.participants.length : BongplayID.getPartyComposition(c).total), 0) / consents.length).toFixed(1)
       : '3.2';
     const elAW = document.getElementById('cAvgWalkinGroup');
     if (elAW) elAW.textContent = `${avgWalkin}명 (가족)`;
@@ -2259,7 +2260,7 @@
       const hhId = c.household_id || '<span class="text-slate-600">-</span>';
       const gName = c.guardian_name || c.guardianName || '익명';
       const addr = c.address || c.residence || '관외(영주/안동)';
-      const pCount = (c.participants ? c.participants.length : (c.children ? c.children.length : 0)) + 1;
+      const pCount = c.participants ? c.participants.length + 1 : BongplayID.getPartyComposition(c).total;
       
       const hasInc = incs.some(i => i.visit_id && i.visit_id === c.visit_id);
       const hasCp = cps.some(cp => cp.visit_id && cp.visit_id === c.visit_id);
@@ -2281,7 +2282,7 @@
       `;
     }).join('');
 
-    lucide.createIcons();
+    window.lucide && window.lucide.createIcons();
   }
 
   function downloadAiCausalDataset() {
@@ -2378,7 +2379,7 @@
             <p class="text-xs text-slate-400">손님이 서약·발권·입장을 하면 실제 기록으로 여정이 자동 구성됩니다.</p>
           </div>
         `;
-        lucide.createIcons();
+        window.lucide && window.lucide.createIcons();
       }
       return;
     }
@@ -2510,7 +2511,7 @@
       }).join('');
     }
 
-    lucide.createIcons();
+    window.lucide && window.lucide.createIcons();
   }
 
   function selectJourneyVisit(vId) {
@@ -2555,7 +2556,7 @@
     document.getElementById('dbQueueCount').textContent = BongplaySync.getQueue().length;
     document.getElementById('dbTestResult').classList.add('hidden');
     document.getElementById('dbModal').classList.remove('hidden');
-    lucide.createIcons();
+    window.lucide && window.lucide.createIcons();
   }
   function closeDbModal(){ document.getElementById('dbModal').classList.add('hidden'); }
   function saveDbConfig() {
@@ -2672,7 +2673,7 @@
 
   /* ================= 초기화 ================= */
   document.addEventListener('DOMContentLoaded', () => {
-    lucide.createIcons();
+    window.lucide && window.lucide.createIcons();
     document.getElementById('briefDate').value = ymd(new Date());
     if (window.BongplaySync) { BongplaySync.onStatusChange(updateDbBadge); updateDbBadge(); }
     renderBrief();

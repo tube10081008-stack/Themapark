@@ -26,12 +26,14 @@
 
   var SITE = {
     version: '2026.09.20',
+    // 가오픈 행사: 종료일 미정. 종료 시 enabled=false 또는 ends_on 지정.
+    soft_open: { enabled: true, starts_on: '2026-11-27', ends_on: null },
 
     facility: {
       name: '리틀포레스트 봉플레이',
       short_name: '봉플레이',
       operator: '리플레이스(RE:PLAYCE)',
-      business_no: '',                       // 사업자등록번호 (확정 시 입력)
+      business_no: '736-08-03378',                       // 사업자등록번호 (확정 시 입력)
       legal_basis: '「어린이놀이시설 안전관리법」 제15조 및 동법 시행규칙 제16조'
     },
 
@@ -62,7 +64,6 @@
       close: '18:00',
       safety_check_deadline: '09:30',   // 개장 전 안전점검 마감 시각
       closing_window: '18:00~18:30',
-      morning_ticket_until_hour: 12     // 조조권 적용 시간 (12시 이전)
     },
 
     // 매점(식음료·굿즈) 방문고객 할인 — POS 에서 방문 가족을 연동하면 자동 적용
@@ -75,7 +76,7 @@
 
     // 시재금 (기초 준비금) 기준 설정 — 마감 시재의 기준치 (하드코딩 방지 SSOT)
     cash: {
-      default_base_cash: 100000                         // 기본 개장 준비금 (시재 100,000원)
+      default_base_cash: 0                         // 2026-11-27 대표 확정: 개장 시작 시재 0원
     },
 
     /* 현장 인력 — id 는 원장(staff_id)에 기록되는 값이므로 변경 시 주의 */
@@ -86,26 +87,18 @@
         is_manager: true, is_inspector: true, is_safety_officer: true, default_manager: true
       },
       {
-        id: 'staff_kim_js', name: '김주성', title: '매니저', role: '안전관리 매니저 / 야외 어드벤처',
+        id: 'staff_kim_js', name: '김주성', title: 'COO', role: 'COO · 운영총괄',
         phone: '010-9135-9544', shift: '종일조 (09:00~19:00)',
         is_inspector: true, default_inspector: true
       },
       {
-        id: 'staff_kim_jy', name: '김지연', title: '매니저', role: '운영 매니저 / 매표·정산·실내존',
+        id: 'staff_kim_jy', name: '임주형', title: 'CSO', role: 'CSO',
         phone: '', shift: '종일조 (09:00~19:00)',
         is_manager: true, is_inspector: true
       },
       {
-        id: 'staff_park', name: '박기원', title: '요원', role: '현장 안전요원',
-        phone: '', shift: '교대조', is_inspector: true
-      },
-      {
-        id: 'staff_lee', name: '이서준', title: '요원', role: '현장 운영요원',
-        phone: '', shift: '교대조', is_inspector: true
-      },
-      {
-        id: 'staff_coach', name: '안전코치(알바)', title: '', role: '짚라인 출발·도착 안전보조',
-        phone: '', shift: '오후조 (13:30~19:00)'
+        id: 'staff_kim_ny', name: '김나연', title: '주말 스태프', role: '주말 스태프',
+        phone: '', shift: '주말 근무'
       }
     ],
 
@@ -170,7 +163,7 @@
 
   function defaultBaseCash() {
     var c = SITE.cash || {};
-    return typeof c.default_base_cash === 'number' ? c.default_base_cash : 100000;
+    return typeof c.default_base_cash === 'number' ? c.default_base_cash : 0;
   }
 
   // 정원 기준값 정합성 보정: 정원을 줄였을 때 '주의/쾌적' 기준이 정원을 넘지 않도록
@@ -199,9 +192,8 @@
     var namePairs = [
       ['홍성현', 'staff_hong'],
       ['김주성', 'staff_kim_js'],
-      ['김지연', 'staff_kim_jy'],
-      ['박기원', 'staff_park'],
-      ['이서준', 'staff_lee']
+      ['임주형', 'staff_kim_jy'],
+      ['김나연', 'staff_kim_ny']
     ].map(function (p) {
       var s = byId(p[1]);
       return s ? [p[0], s.name] : null;

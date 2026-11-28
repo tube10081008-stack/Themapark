@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>봉플레이 총괄 마스터 대시보드 & 에이전틱 AI 오퍼레이터</title>
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/assets/vendor/tailwind-3.4.17.js"></script>
   <!-- Lucide Icons -->
-  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="/assets/vendor/lucide-0.468.0.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800;900&display=swap');
+    
     
     html, body {
       max-width: 100vw;
@@ -48,9 +48,11 @@
     }
   </style>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/vendor/supabase-2.49.1.js"></script>
   <script src="../assets/bongplay-site.js"></script>
-  <script src="../assets/config.js"></script>
+  <script src="/assets/bongplay-season-plan.js"></script>
+<script src="../assets/config.js"></script>
+<script src="/assets/bongplay-finance.js"></script>
   <script src="../assets/bongplay-sync.js"></script>
   <script src="../assets/bongplay-id.js"></script>
   <link rel="stylesheet" href="../assets/print.css">
@@ -177,7 +179,7 @@
     <!-- TOP KPI & TARGET SUMMARY CARDS (ZERO MOCKUP DATA) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       
-      <!-- KPI 1: 일일 매출 & 일일 BEP 달성률 -->
+      <section style="padding:16px;margin:12px;border:1px solid #839480;border-radius:12px"><strong>주 6일 운영 · 손익분기 방문 목표</strong><p id="seasonalGoal"></p><details><summary>계산 가정</summary>연 고정비 228,900,000원, 변동비 매출의 3%. 성수기 7~8월 40%, 준성수기 4~6·9~10월 35%, 나머지 25%. 목요일 제외. 방문객 100명당 월~수 기본 30·단체 기본 35·보호자 35, 금~일 기본 20·종합 30·단체 기본 5·단체 종합 5·보호자 40. 네트 추가는 각각 5·8건, 코스터 추가는 금~일 5건. 군민 할인·매점 매출은 기본 추정에서 제외. 실제 판매 구성에 따라 결과가 달라집니다.</details></section><script>document.getElementById("seasonalGoal").textContent=bongPlanText();</script><!-- KPI 1: 일일 매출 & 일일 BEP 달성률 -->
       <div class="bg-slate-900/80 border border-slate-800/80 rounded-3xl p-5 shadow-lg relative overflow-hidden flex flex-col justify-between">
         <div class="flex items-center justify-between mb-3">
           <span class="text-xs font-bold text-slate-400">오늘의 매출 & 일일 BEP</span>
@@ -191,7 +193,7 @@
             <span class="text-xs text-slate-400 font-bold">원</span>
           </div>
           <div class="flex items-center justify-between mt-2 text-xs">
-            <span class="text-slate-400">일 손익분기점 (66만 원)</span>
+            <span class="text-slate-400">오늘의 매출 목표</span>
             <span class="font-extrabold text-slate-400" id="todayBepRate">0.0% 달성 (실적 등록 대기)</span>
           </div>
           <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-2">
@@ -222,8 +224,8 @@
             <span class="text-xs text-slate-400 font-bold">원</span>
           </div>
           <div class="flex items-center justify-between mt-2 text-xs">
-            <span class="text-slate-400">월 BEP 목표 (1,980만 원)</span>
-            <span class="font-extrabold text-slate-400" id="monthBepRate">0.0% 달성 (잔여 1,980만 원)</span>
+            <span class="text-slate-400">이번 달 계절별 매출 목표</span>
+            <span class="font-extrabold text-slate-400" id="monthBepRate">0.0% 달성 (실적 확인 중)</span>
           </div>
           <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-2">
             <div id="monthProgressBar" class="h-full bg-blue-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
@@ -463,14 +465,14 @@
               </div>
             </a>
 
-            <!-- App 2: 사전 안전서약 & QR -->
+            <!-- App 2: 사전 안전서약 접수 -->
             <a href="consent.html" target="_blank" class="p-3 rounded-2xl bg-slate-950 hover:bg-slate-800/80 border border-slate-800/80 transition flex items-center space-x-2.5 group">
               <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
-                <i data-lucide="qr-code" class="w-4 h-4"></i>
+                <i data-lucide="file-check-2" class="w-4 h-4"></i>
               </div>
               <div>
-                <span class="font-bold text-white block">안전동의서 & QR</span>
-                <span class="text-[10px] text-slate-400">사전 서약 및 모바일 발권</span>
+                <span class="font-bold text-white block">고객 안전서약 접수</span>
+                <span class="text-[10px] text-slate-400">모바일·태블릿 대기번호 발급</span>
               </div>
             </a>
 
@@ -547,14 +549,14 @@
               </a>
             </div>
 
-            <!-- 김지연 매니저 -->
+            <!-- 임주형 CSO -->
             <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800">
               <div class="flex items-center space-x-2.5">
                 <div class="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-white font-black text-xs">
                   운영
                 </div>
                 <div>
-                  <span class="font-bold text-white block">김지연 매니저</span>
+                  <span class="font-bold text-white block">임주형 CSO</span>
                   <span class="text-[10px] text-slate-400">상황통제반장 · 매표/시재/실내존</span>
                 </div>
               </div>
@@ -563,14 +565,14 @@
               </span>
             </div>
 
-            <!-- 김주성 매니저 -->
+            <!-- 김주성 COO -->
             <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800">
               <div class="flex items-center space-x-2.5">
                 <div class="w-7 h-7 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-black text-xs">
                   안전
                 </div>
                 <div>
-                  <span class="font-bold text-white block">김주성 매니저</span>
+                  <span class="font-bold text-white block">김주성 COO</span>
                   <span class="text-[10px] text-slate-400">응급구호·현장통제반장 · 짚라인</span>
                 </div>
               </div>
@@ -640,7 +642,7 @@
         <div>
           <label class="block text-slate-400 font-bold mb-1">당일 총매출액 (원):</label>
           <input type="number" id="entryTodayRevInput" placeholder="0" min="0" step="10000" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono font-bold text-sm outline-none focus:border-emerald-500">
-          <span class="text-[10px] text-slate-500 mt-0.5 block">일일 손익분기점(BEP): 660,000원</span>
+          <span class="text-[10px] text-slate-500 mt-0.5 block">일일 목표는 계절별 방문 목표 기준</span>
         </div>
 
         <div>
@@ -791,8 +793,12 @@
 <script>
     const API_STORAGE_KEY = 'bongplay_gemini_api_key';
     const DASHBOARD_DATA_KEY = 'bongplay_dashboard_data';
-    const DAILY_BEP = 660000;
-    const MONTHLY_BEP = 19800000;
+    const dailyGoal = () => bongTodayPlan().revGoal;
+    function monthGoalNow(){
+      const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
+      const [y,m]=date.split('-').map(Number), prefix=date.slice(0,7);
+      return bongPeriodGoal(prefix+'-01',prefix+'-'+new Date(y,m,0).getDate()).revenue;
+    }
     
     // System Context Prompt — 시설·인력 정보는 기준정보(bongplay-site.js)에서 주입 (하드코딩 제거)
     const SITE = window.BongplaySite || null;
@@ -869,7 +875,7 @@ ${staffLines}
       // 1) 서약·발권·출입
       const consents = readLS('bongplay_safety_consents').filter(c => !/^vst_sim_/.test(String(c.visit_id || c.id || '')));
       const todayC = consents.filter(c => (c.created_date || c.createdDate || localDate(c.arrival_at)) === today);
-      const ppl = (c) => (Array.isArray(c.children) ? c.children.length : 0) + 1;
+      const ppl = (c) => BongplayID.getPartyComposition(c).total;
       const sumP = (arr) => arr.reduce((s, c) => s + ppl(c), 0);
       const issued = todayC.filter(c => c.isIssued || c.is_issued);
       const entered = todayC.filter(c => c.entry_at);
@@ -969,7 +975,7 @@ ${staffLines}
     const chatHistory = [];
 
     document.addEventListener('DOMContentLoaded', async () => {
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
       updateAIStatusBadge();
       loadRealtimeMetrics();
       fetchBonghwaWeather();
@@ -1055,7 +1061,7 @@ ${staffLines}
       const savedKey = localStorage.getItem(API_STORAGE_KEY) || '';
       document.getElementById('apiKeyInput').value = savedKey;
       document.getElementById('apiKeyModal').classList.remove('hidden');
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     function closeApiKeyModal() {
@@ -1120,7 +1126,7 @@ ${staffLines}
       } catch (e) {}
 
       document.getElementById('entryModal').classList.remove('hidden');
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     function closeEntryModal() {
@@ -1188,48 +1194,19 @@ ${staffLines}
         }
       } catch (e) {}
 
-      // 2. Realtime Consents & Issued Tickets Sync
-      let todayConsentsCount = 0;       // 총 서약 팀수
-      let todayTotalPeople = 0;         // 총 서약 인원수 (성인+아동)
-      let todayIssuedConsentsCount = 0; // 발권 완료 팀수
-      let todayTicketIssuedCount = 0;   // 발권 완료 인원수 (실제 입장객)
-      let todayWaitingConsentsCount = 0;// 발권 대기 팀수
-      let todayWaitingPeopleCount = 0;  // 발권 대기 인원수
-
-      try {
-        const cRaw = localStorage.getItem('bongplay_safety_consents') || localStorage.getItem('bongtteurak_consents_v1');
-        if (cRaw) {
-          const cList = JSON.parse(cRaw);
-          if (Array.isArray(cList)) {
-            cList.forEach(c => {
-              const cDate = c.createdDate || c.created_date || (c.arrival_at ? c.arrival_at.slice(0, 10) : '') || (c.timestamp ? c.timestamp.slice(0, 10) : '');
-              const isToday = cDate === todayStr || (c.created_at && c.created_at.slice(0, 10) === todayStr);
-              if (isToday) {
-                todayConsentsCount++;
-                const count = (c.children ? c.children.length : 0) + 1;
-                todayTotalPeople += count;
-                if (c.isIssued || c.is_issued) {
-                  todayIssuedConsentsCount++;
-                  todayTicketIssuedCount += count;
-                } else {
-                  todayWaitingConsentsCount++;
-                  todayWaitingPeopleCount += count;
-                }
-              }
-            });
-          }
-        }
-      } catch(e) {}
-
-      // If todayVis is less than issued tickets, sync it up
-      if (todayTicketIssuedCount > todayVis) {
-        todayVis = todayTicketIssuedCount;
-      }
+      const attendance = BongplayID.getDailyAttendance(todayStr);
+      let todayConsentsCount = attendance.totalTeams;
+      let todayTotalPeople = attendance.totalVis;
+      let todayIssuedConsentsCount = attendance.issuedTeams;
+      let todayTicketIssuedCount = attendance.issuedVis;
+      let todayWaitingConsentsCount = attendance.waitingTeams;
+      let todayWaitingPeopleCount = attendance.waitingVis;
+      todayVis = attendance.issuedVis;
 
       // Update Header Badge and KPI 1 Consent Counter
       const hdrBadge = document.getElementById('hdrConsentText');
       if (hdrBadge) {
-        hdrBadge.innerText = `서약 ${todayConsentsCount}팀(${todayTotalPeople}명) · 입장 ${todayIssuedConsentsCount}팀(${todayTicketIssuedCount}명)`;
+        hdrBadge.innerText = `서약 ${todayConsentsCount}팀(${todayTotalPeople}명) · 누적입장 ${todayIssuedConsentsCount}팀(${todayTicketIssuedCount}명) · 현재체류 ${attendance.insideVis || 0}명 · 반납 ${attendance.returnedVis || 0}명`;
       }
       const todayConsentEl = document.getElementById('todayConsentCountText');
       if (todayConsentEl) {
@@ -1243,14 +1220,15 @@ ${staffLines}
       const visEl = document.getElementById('todayVisitorText');
       const avgSpendEl = document.getElementById('todayAvgSpendText');
 
+      document.getElementById('seasonalGoal').textContent=bongPlanText(todayVis);
       revEl.innerText = todayRev.toLocaleString();
       visEl.innerText = todayIssuedConsentsCount > 0 ? `${todayVis}명 (${todayIssuedConsentsCount}팀)` : `${todayVis}명`;
 
       if (todayRev > 0) {
-        const rate = ((todayRev / DAILY_BEP) * 100).toFixed(1);
-        bepRateEl.innerText = `${rate}% 달성 (${todayRev >= DAILY_BEP ? '흑자 달성' : '목표 진행중'})`;
-        bepRateEl.className = todayRev >= DAILY_BEP ? 'font-extrabold text-emerald-400' : 'font-extrabold text-blue-400';
-        progEl.style.width = Math.min(100, Math.round((todayRev / DAILY_BEP) * 100)) + '%';
+        const rate = ((todayRev / (dailyGoal() || Infinity)) * 100).toFixed(1);
+        bepRateEl.innerText = `${rate}% 달성 (${todayRev >= dailyGoal() && dailyGoal() > 0 ? '매출 목표 달성' : '목표 진행중'})`;
+        bepRateEl.className = todayRev >= dailyGoal() && dailyGoal() > 0 ? 'font-extrabold text-emerald-400' : 'font-extrabold text-blue-400';
+        progEl.style.width = Math.min(100, Math.round((todayRev / (dailyGoal() || Infinity)) * 100)) + '%';
         avgSpendEl.innerText = todayVis > 0 ? Math.round(todayRev / todayVis).toLocaleString() + '원' : '-';
       } else {
         bepRateEl.innerText = '0.0% 달성 (실적 등록 대기)';
@@ -1269,13 +1247,13 @@ ${staffLines}
       monthRevEl.innerText = monthRev.toLocaleString();
 
       if (monthRev > 0) {
-        const mRate = ((monthRev / MONTHLY_BEP) * 100).toFixed(1);
-        const rem = Math.max(0, MONTHLY_BEP - monthRev);
+        const mRate = ((monthRev / monthGoalNow()) * 100).toFixed(1);
+        const rem = Math.max(0, monthGoalNow() - monthRev);
         monthBepRateEl.innerText = `${mRate}% 달성 (잔여 ${rem.toLocaleString()}원)`;
-        monthBepRateEl.className = monthRev >= MONTHLY_BEP ? 'font-extrabold text-emerald-400' : 'font-extrabold text-blue-400';
-        monthProgEl.style.width = Math.min(100, Math.round((monthRev / MONTHLY_BEP) * 100)) + '%';
+        monthBepRateEl.className = monthRev >= monthGoalNow() ? 'font-extrabold text-emerald-400' : 'font-extrabold text-blue-400';
+        monthProgEl.style.width = Math.min(100, Math.round((monthRev / monthGoalNow()) * 100)) + '%';
         monthRemEl.innerText = rem.toLocaleString() + '원';
-        monthEstEl.innerText = monthRev >= MONTHLY_BEP ? 'BEP 초과 달성' : '집계 진행중';
+        monthEstEl.innerText = monthRev >= monthGoalNow() ? 'BEP 초과 달성' : '집계 진행중';
       } else {
         monthBepRateEl.innerText = '0.0% 달성 (잔여 19,800,000원)';
         monthBepRateEl.className = 'font-extrabold text-slate-400';
@@ -1381,7 +1359,7 @@ ${staffLines}
             const act = Number(c.actualCash) || 0;
             const diff = Number(c.diff) || 0;
             cashActual.innerText = act.toLocaleString() + '원';
-            cashMgr.innerText = c.manager || '김지연 매니저';
+            cashMgr.innerText = c.manager || '임주형 CSO';
             cashProg.style.width = '100%';
 
             if (diff === 0 && act > 0) {
@@ -1432,22 +1410,7 @@ ${staffLines}
         }
       } catch (e) {}
 
-      try {
-        const cRaw = localStorage.getItem('bongplay_safety_consents') || localStorage.getItem('bongtteurak_consents_v1');
-        if (cRaw) {
-          const cList = JSON.parse(cRaw);
-          if (Array.isArray(cList)) {
-            let issuedVis = 0;
-            cList.forEach(c => {
-              const cDate = c.createdDate || c.created_date || (c.arrival_at ? c.arrival_at.slice(0, 10) : '') || (c.timestamp ? c.timestamp.slice(0, 10) : '');
-              if ((cDate === todayStr || (c.created_at && c.created_at.slice(0, 10) === todayStr)) && (c.isIssued || c.is_issued)) {
-                issuedVis += (c.children ? c.children.length : 0) + 1;
-              }
-            });
-            if (issuedVis > todayVis) todayVis = issuedVis;
-          }
-        }
-      } catch(e) {}
+      todayVis = BongplayID.getDailyAttendance(todayStr).issuedVis;
 
       const safetyState = document.getElementById('safetyStatusText').innerText;
       const cashState = document.getElementById('cashDiffStatusText').innerText;
@@ -1461,19 +1424,19 @@ ${staffLines}
 
       if (actionType === 'daily_analysis') {
         if (state.todayRev === 0) {
-          prompt = `현재 봉플레이는 금일 개장 전 또는 실적 등록 대기 상태(등록 매출 0원)입니다. 현재 안전점검 상태(${state.safetyState}), 일일 손익분기점(BEP 66만 원) 및 월 BEP(1,980만 원) 달성을 위한 홍성현 대표 총괄 지휘 하의 오전 사전 점검 및 고객 맞이 현장 지침을 브리핑해줘.`;
+          prompt = `현재 봉플레이는 금일 개장 전 또는 실적 등록 대기 상태(등록 매출 0원)입니다. 현재 안전점검 상태(${state.safetyState}), 오늘과 이번 달의 계절별 매출 목표 달성을 위한 홍성현 대표 총괄 지휘 하의 오전 사전 점검 및 고객 맞이 현장 지침을 브리핑해줘.`;
         } else {
-          const rate = ((state.todayRev / DAILY_BEP) * 100).toFixed(1);
-          prompt = `오늘 현재 실적: 당일 총매출 ${state.todayRev.toLocaleString()}원 (일 BEP 66만 원 대비 ${rate}%), 총입장객 ${state.todayVis}명, 안전점검 상태: ${state.safetyState}, 금고 마감 상태: ${state.cashState}를 토대로 홍성현 대표님께 보고할 [일일 마감 경영 브리핑 및 카카오톡 요약 보고서]를 작성해줘.`;
+          const rate = ((state.todayRev / (dailyGoal() || Infinity)) * 100).toFixed(1);
+          prompt = `오늘 현재 실적: 당일 총매출 ${state.todayRev.toLocaleString()}원 (일 매출 목표 대비 ${rate}%), 총입장객 ${state.todayVis}명, 안전점검 상태: ${state.safetyState}, 금고 마감 상태: ${state.cashState}를 토대로 홍성현 대표님께 보고할 [일일 마감 경영 브리핑 및 카카오톡 요약 보고서]를 작성해줘.`;
         }
       } else if (actionType === 'county_report') {
-        prompt = '봉화군청 문화관광과 관광개발팀 조은정 주무관님(054-679-6355) 앞으로 보낼 [리틀포레스트 봉플레이 주간 안전관리 및 운영 현황 공식 공문서 보고서] 초안을 작성해줘. 시설 소재지(유록길 22), 총괄관리자(홍성현 대표), 안전매니저(김주성)의 점검 내역을 포함하여 격식 있는 정통 행정 공문서 어투로 작성할 것.';
+        prompt = '봉화군청 문화관광과 관광개발팀 조은정 주무관님(054-679-6355) 앞으로 보낼 [리틀포레스트 봉플레이 주간 안전관리 및 운영 현황 공식 공문서 보고서] 초안을 작성해줘. 시설 소재지(유록길 22), 총괄관리자(홍성현 대표), COO(김주성)의 점검 내역을 포함하여 격식 있는 정통 행정 공문서 어투로 작성할 것.';
       } else if (actionType === 'safety_plan') {
         prompt = '어린이놀이시설 안전관리법 시행규칙 제16조에 따른 짚라인 와이어 장력, 하네스 결속, 네트 인장력, 하강바닥 바크 25cm 두께 유지 등 22개 점검 항목에 대해 기상 변화(비/돌풍 대비) 및 주말 단체객 대비 사전 예방 안전 조치 플랜을 수립해줘.';
       } else if (actionType === 'emergency_broadcast') {
-        prompt = '현장에서 발생할 수 있는 긴급 상황(예: 야외 갑작스런 돌풍으로 인한 짚라인 일시 중단 안내, 또는 미아 발생 코드아담 상황)에 대한 1초 스피커 안내방송 대본과 안전요원(김주성 매니저) 현장 조치 스크립트를 작성해줘.';
+        prompt = '현장에서 발생할 수 있는 긴급 상황(예: 야외 갑작스런 돌풍으로 인한 짚라인 일시 중단 안내, 또는 미아 발생 코드아담 상황)에 대한 1초 스피커 안내방송 대본과 안전요원(김주성 COO) 현장 조치 스크립트를 작성해줘.';
       } else if (actionType === 'strategy_bep') {
-        prompt = '봉화 인근 영주 및 안동 초등학교 단체 45명이 평일 자유이용권 방문을 희망할 때, 단체 20% 할인(17,600원) 적용 시 예상 매출 및 손익분기점(일 BEP 66만 원) 기여도와 추천 인력 배치(김지연, 김주성 매니저 외 추가 코치 필요 여부)를 분석해줘.';
+        prompt = '봉화 인근 영주 및 안동 초등학교 단체 45명이 평일 자유이용권 방문을 희망할 때, 단체 20% 할인(19,200원) 적용 시 예상 매출 및 손익분기점(일 매출 목표) 기여도와 추천 인력 배치(임주형, 김주성 COO 외 추가 코치 필요 여부)를 분석해줘.';
       }
 
       document.getElementById('userInput').value = prompt;
@@ -1592,7 +1555,7 @@ ${staffLines}
 
       chat.appendChild(div);
       chat.scrollTop = chat.scrollHeight;
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     function appendLoadingMessage() {
@@ -1612,7 +1575,7 @@ ${staffLines}
       `;
       chat.appendChild(div);
       chat.scrollTop = chat.scrollHeight;
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
       return id;
     }
 
@@ -1625,7 +1588,7 @@ ${staffLines}
       if (!confirm('AI 대화 기록을 초기화하시겠습니까?')) return;
       const chat = document.getElementById('chatMessages');
       chat.innerHTML = '';
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     function copyToClipboard(btn) {
@@ -1650,27 +1613,27 @@ ${staffLines}
         if (state.todayRev === 0) {
           return `[리틀포레스트 봉플레이 개장 전/운영 준비 브리핑]\n` +
             `■ 기준일시: ${todayText} 현재\n` +
-            `■ 총괄책임: 홍성현 대표 │ 마감매니저: 김지연 매니저 │ 안전매니저: 김주성 매니저\n` +
+            `■ 총괄책임: 홍성현 대표 │ 마감매니저: 임주형 CSO │ 안전매니저: 김주성 COO\n` +
             `────────────────────────────────\n` +
             `1. 매출 실적 현황:\n` +
             ` • 현재 등록된 실적: 0원 (0명) - 개장 전 또는 실적 입력 대기 상태입니다.\n` +
-            ` • 일 손익분기점(BEP) 목표: 660,000원 (자유이용권 30명 기준)\n` +
+            ` • 일 손익분기점(BEP) 목표: ${dailyGoal().toLocaleString()}원\n` +
             ` ※ 상단의 [+ 실적 등록/수정] 버튼을 통해 당일 매출을 입력하시면 실시간 달성률이 자동 산출됩니다.\n` +
             `────────────────────────────────\n` +
             `2. 현장 안전 및 운영 체크:\n` +
             ` • 법정 안전점검 상태: ${state.safetyState}\n` +
             ` • 금고 시재 마감 상태: ${state.cashState}\n` +
-            ` • 권장 조치: 김주성 안전매니저의 짚라인 와이어·네트 22개 법정 점검 완료 및 김지연 운영매니저의 매표 포스 준비 확인 필요.\n` +
+            ` • 권장 조치: 김주성 COO의 짚라인 와이어·네트 22개 법정 점검 완료 및 임주형 CSO의 매표 포스 준비 확인 필요.\n` +
             `────────────────────────────────\n` +
             `💡 AI 운영 제언: 오전 10시 이전 사전 온라인 예약 현황을 점검하고, 현장 발권 대기선 유도 테이프 및 손소독제를 배치하십시오.`;
         } else {
-          const rate = ((state.todayRev / DAILY_BEP) * 100).toFixed(1);
+          const rate = ((state.todayRev / (dailyGoal() || Infinity)) * 100).toFixed(1);
           return `[리틀포레스트 봉플레이 일일 경영 마감 브리핑]\n` +
             `■ 정산일시: ${todayText}\n` +
-            `■ 총괄책임: 홍성현 대표 │ 마감매니저: 김지연 매니저\n` +
+            `■ 총괄책임: 홍성현 대표 │ 마감매니저: 임주형 CSO\n` +
             `────────────────────────────────\n` +
             `1. 매출 및 BEP 달성 현황:\n` +
-            ` • 당일 총매출: ${state.todayRev.toLocaleString()}원 (일 BEP 66만 원 대비 ${rate}% 달성)\n` +
+            ` • 당일 총매출: ${state.todayRev.toLocaleString()}원 (일 매출 목표 대비 ${rate}% 달성)\n` +
             ` • 총 입장객: ${state.todayVis.toLocaleString()}명\n` +
             ` • 1인당 평균 객단가: ${state.todayVis > 0 ? Math.round(state.todayRev / state.todayVis).toLocaleString() + '원' : '-'}\n` +
             `────────────────────────────────\n` +
@@ -1678,7 +1641,7 @@ ${staffLines}
             ` • 시재 정산 결과: ${state.cashState}\n` +
             ` • 법정 안전점검: ${state.safetyState}\n` +
             `────────────────────────────────\n` +
-            `💡 AI 전략 제언: 등록된 실적 데이터를 기반으로 주간 수지 추세를 분석 중이며, 일 BEP(66만 원) 안정적 유지를 위해 주중 관내 유치원 단체 유치 캠페인을 지속할 것을 권고합니다.`;
+            `💡 AI 전략 제언: 등록된 실적 데이터를 기반으로 주간 수지 추세를 분석 중이며, 일 매출 목표 안정적 유지를 위해 주중 관내 유치원 단체 유치 캠페인을 지속할 것을 권고합니다.`;
         }
       }
 
@@ -1694,7 +1657,7 @@ ${staffLines}
           `- 아    래 -\n` +
           ` 가. 시설명: 리틀포레스트 봉플레이 (BongPlay)\n` +
           ` 나. 소재지: 경상북도 봉화군 봉화읍 유록길 22\n` +
-          ` 다. 안전관리총괄: 대표 홍성현 (010-5931-4144) / 점검자: 안전매니저 김주성\n` +
+          ` 다. 안전관리총괄: 대표 홍성현 (010-5931-4144) / 점검자: COO 김주성\n` +
           ` 라. 점검 결과: 22개 법정 항목(짚라인 와이어 장력, 롤러 완충기, 네트 인장 결속, 비상구급함 등) 전수 점검 완료.\n` +
           ` 마. 특이사항: 관정 시건 및 배수로 정비 이상 무.\n\n` +
           `붙임: 일일 법정 안전점검표 출력본 1부.  끝.\n\n` +
@@ -1704,25 +1667,25 @@ ${staffLines}
       if (prompt.includes('단체') || prompt.includes('BEP') || prompt.includes('할인')) {
         return `[에이전틱 단체 유치 수익성 및 BEP 시뮬레이션]\n` +
           `■ 대상: 초등학교/유치원 단체 45명 (평일 방문)\n` +
-          `■ 단체 요금 적용: 20% 할인 기준 1인 17,600원 (정가 22,000원)\n` +
+          `■ 단체 요금 적용: 20% 할인 기준 1인 19,200원 (정가 24,000원)\n` +
           `────────────────────────────────\n` +
           `1. 예상 매출 분석:\n` +
-          ` • 입장료 수입: 45명 × 17,600원 = 792,000원\n` +
+          ` • 입장료 수입: 45명 × 19,200원 = 864,000원\n` +
           ` • 카페/음료 부가매출 (구매율 60% 추정): 45명 × 0.6 × 4,000원 = 108,000원\n` +
-          ` • 총 예상 매출: 900,000원\n` +
+          ` • 총 예상 매출: 972,000원\n` +
           `────────────────────────────────\n` +
-          `2. 일일 BEP(66만 원) 대비 판정:\n` +
-          ` • 단체 1건 유치만으로 당일 일일 BEP(66만 원)의 136.4%를 즉시 달성합니다.\n` +
+          `2. 일일 매출 목표 대비 판정:\n` +
+          ` • 단체 1건 유치만으로 당일 일일 매출 목표의 ${dailyGoal() ? (972000 / dailyGoal() * 100).toFixed(1)+'% 수준입니다.' : '해당일은 정기휴무입니다.'}\n` +
           `────────────────────────────────\n` +
           `3. 인력 배치 전략 권고:\n` +
-          ` • 김지연 매니저: 단체 통합 발권 및 실내존 인솔\n` +
-          ` • 김주성 매니저: 짚라인 코스 하강 전담 체결\n` +
+          ` • 임주형 CSO: 단체 통합 발권 및 실내존 인솔\n` +
+          ` • 김주성 COO: 짚라인 코스 하강 전담 체결\n` +
           ` • 45명 순차 하강 대기 시간(약 40분) 단축을 위해, 보조 안전코치 1명을 출발 타워에 집중 배치할 것을 권장합니다.`;
       }
 
       if (prompt.includes('급여') || prompt.includes('보너스') || prompt.includes('KPI') || prompt.includes('인센티브') || prompt.includes('성과급')) {
         return `[봉플레이 핵심 인력 성과연동 보상 4층 체계 브리핑]\n` +
-          `■ 총괄관리자: 홍성현 대표 │ 대상: 김지연 매니저(운영), 김주성 매니저(안전)\n` +
+          `■ 총괄관리자: 홍성현 대표 │ 대상: 임주형 CSO(운영), 김주성 COO(안전)\n` +
           `────────────────────────────────\n` +
           `1. 1층 기본급 (확정 고정급):\n` +
           ` • 1년차: 연 2,800만 원 (월 233만 원)\n` +
@@ -1756,7 +1719,7 @@ ${staffLines}
       return `[봉플레이 AI 코파일럿 브리핑]\n` +
         `홍성현 대표님의 지시사항을 정밀 검토하였습니다:\n\n` +
         `• 사업장: 리틀포레스트 봉플레이 (봉화읍 유록길 22)\n` +
-        `• 현장 책임: 홍성현 대표(총괄) / 김지연 매니저(운영) / 김주성 매니저(안전)\n` +
+        `• 현장 책임: 홍성현 대표(총괄) / 임주형 CSO(운영) / 김주성 COO(안전)\n` +
         `• 관할 부처: 봉화군청 문화관광과 조은정 주무관 (054-679-6355)\n\n` +
         `등록된 실제 현장 수치와 22개 법정 안전기준을 바탕으로 추가 분석이 준비되어 있습니다. 필요하신 세부 분석을 편하게 말씀해 주세요!`;
     }
@@ -1809,7 +1772,7 @@ ${staffLines}
       toast.className = 'fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-purple-500/50 text-xs font-bold flex items-center space-x-2 transition-all duration-300';
       toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i><span>${msg}</span>`;
       document.body.appendChild(toast);
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
       setTimeout(() => {
         toast.classList.add('opacity-0', 'translate-y-2');
         setTimeout(() => toast.remove(), 300);
@@ -1827,7 +1790,7 @@ ${staffLines}
       document.getElementById('dbQueueCount').textContent = BongplaySync.getQueue().length;
       document.getElementById('dbTestResult').classList.add('hidden');
       document.getElementById('dbModal').classList.remove('hidden');
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
     function closeDbModal() {
       document.getElementById('dbModal').classList.add('hidden');

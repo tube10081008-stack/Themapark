@@ -11,14 +11,16 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   
   <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/assets/vendor/tailwind-3.4.17.js"></script>
   <!-- Chart.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="/assets/vendor/chart-4.4.8.js"></script>
   <!-- Lucide Icons -->
-  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/vendor/lucide-0.468.0.js"></script>
+  <script src="/assets/vendor/supabase-2.49.1.js"></script>
   <script src="../assets/bongplay-site.js"></script>
-  <script src="../assets/config.js"></script>
+  <script src="/assets/bongplay-season-plan.js"></script>
+<script src="../assets/config.js"></script>
+<script src="/assets/bongplay-finance.js"></script>
   <script src="../assets/bongplay-sync.js"></script>
   <script src="../assets/bongplay-id.js"></script>
   <script src="../assets/bongplay-notify.js"></script>
@@ -86,7 +88,11 @@
   <!-- config / sync / id 는 상단에서 이미 로드됨 (중복 로드 시 동기화·실시간 구독·기상 폴링이 두 번 돌았음) -->
   <script src="../assets/bongplay-wakelock.js"></script>
   <link rel="stylesheet" href="../assets/print.css">
-</head>
+<script src="../assets/bongplay-safety-state.js"></script>
+<style>
+    #posModal > div {max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain}
+    #posProductsContainer {flex:none;min-height:10rem;height:clamp(10rem,32vh,21rem);overflow-y:auto}
+  </style></head>
 <body class="min-h-screen bg-[#070b12] text-slate-100 flex flex-col font-sans antialiased overflow-y-auto lg:overflow-hidden w-full max-w-full overflow-x-hidden">
 
   <!-- ================================================================= -->
@@ -106,7 +112,7 @@
             매출·BEP 관제실
           </span>
           <span id="hdrOpModeBadge" class="px-2 py-0.5 text-[10px] font-extrabold bg-blue-500/15 text-blue-400 border border-blue-500/30 rounded-md whitespace-nowrap">
-            평일 (목표 36만)
+            평일
           </span>
         </div>
         <p class="text-[10px] text-slate-400 font-medium hidden md:block">손익분기 매출액(2.36억) 실시간 추적 시스템</p>
@@ -256,7 +262,7 @@
               <span id="valDailyRate" class="text-3xl sm:text-4xl font-black font-mono text-white tabular-nums tracking-tight">0.0%</span>
               <span class="text-[10px] text-slate-400 font-bold uppercase">달성</span>
             </div>
-            <span id="badgeDailyGapPill" class="text-[11px] font-bold font-mono text-slate-400">목표 36만 원</span>
+            <span id="badgeDailyGapPill" class="text-[11px] font-bold font-mono text-slate-400">목표 집계 중</span>
           </div>
 
           <div class="flex items-center justify-between text-xs font-mono pt-0.5 border-t border-slate-800/60">
@@ -265,7 +271,7 @@
               <strong id="valDailyActualRev" class="text-blue-400 font-bold text-sm">0 원</strong>
             </div>
             <div class="text-[11px] text-slate-400">
-              목표: <span id="valDailyTargetRev" class="text-slate-300">36만 원</span>
+              목표: <span id="valDailyTargetRev" class="text-slate-300">—</span>
             </div>
           </div>
         </div>
@@ -276,7 +282,7 @@
             <div id="barDaily" class="bg-gradient-to-r from-blue-600 to-cyan-400 h-full rounded-full transition-all duration-700" style="width: 0%;"></div>
           </div>
           <div class="flex items-center justify-between text-[10px] text-slate-400">
-            <span id="subDailyVisitors">방문객: 0명 (목표 30명)</span>
+            <span id="subDailyVisitors">방문객: 0명 (목표 집계 중)</span>
             <span id="subDailyGap" class="font-medium text-slate-400">목표까지 360,000원</span>
           </div>
         </div>
@@ -300,7 +306,7 @@
               <span id="valWeeklyRate" class="text-3xl sm:text-4xl font-black font-mono text-white tabular-nums tracking-tight">0.0%</span>
               <span class="text-[10px] text-slate-400 font-bold uppercase">달성</span>
             </div>
-            <span id="badgeWeeklyGapPill" class="text-[11px] font-bold font-mono text-slate-400">목표 536만 원</span>
+            <span id="badgeWeeklyGapPill" class="text-[11px] font-bold font-mono text-slate-400">목표 집계 중</span>
           </div>
 
           <div class="flex items-center justify-between text-xs font-mono pt-0.5 border-t border-slate-800/60">
@@ -309,7 +315,7 @@
               <strong id="valWeeklyActualRev" class="text-emerald-400 font-bold text-sm">0 원</strong>
             </div>
             <div class="text-[11px] text-slate-400">
-              목표: <span id="valWeeklyTargetRev" class="text-slate-300">536만 원</span>
+              목표: <span id="valWeeklyTargetRev" class="text-slate-300">—</span>
             </div>
           </div>
         </div>
@@ -319,7 +325,7 @@
             <div id="barWeekly" class="bg-gradient-to-r from-emerald-600 to-teal-400 h-full rounded-full transition-all duration-700" style="width: 0%;"></div>
           </div>
           <div class="flex items-center justify-between text-[10px] text-slate-400">
-            <span id="subWeeklyVisitors">누적: 0명 (목표 446명)</span>
+            <span id="subWeeklyVisitors">누적: 0명 (목표 집계 중)</span>
             <span id="subWeeklyGap" class="font-medium text-slate-400">목표까지 5,360,000원</span>
           </div>
         </div>
@@ -343,7 +349,7 @@
               <span id="valMonthlyRate" class="text-3xl sm:text-4xl font-black font-mono text-white tabular-nums tracking-tight">0.0%</span>
               <span class="text-[10px] text-slate-400 font-bold uppercase">달성</span>
             </div>
-            <span id="badgeMonthlyGapPill" class="text-[11px] font-bold font-mono text-slate-400">목표 2,216만</span>
+            <span id="badgeMonthlyGapPill" class="text-[11px] font-bold font-mono text-slate-400">목표 집계 중</span>
           </div>
 
           <div class="flex items-center justify-between text-xs font-mono pt-0.5 border-t border-slate-800/60">
@@ -352,7 +358,7 @@
               <strong id="valMonthlyActualRev" class="text-amber-400 font-bold text-sm">0 원</strong>
             </div>
             <div class="text-[11px] text-slate-400">
-              목표: <span id="valMonthlyTargetRev" class="text-slate-300">2,216만 원</span>
+              목표: <span id="valMonthlyTargetRev" class="text-slate-300">—</span>
             </div>
           </div>
         </div>
@@ -462,16 +468,17 @@
         <!-- Financial Insights Footer -->
         <div class="pt-2.5 border-t border-slate-800 flex-none grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
           <div class="bg-slate-950/50 rounded-xl p-2 border border-slate-800/60">
-            <div class="text-[10px] text-slate-400 font-bold">평일 목표 매출</div>
-            <div class="text-xs sm:text-sm font-extrabold font-mono text-blue-400 mt-0.5">일 36만 원 (30명)</div>
+            <div class="text-[10px] text-slate-400 font-bold">오늘 목표 매출</div>
+            <div class="text-xs sm:text-sm font-extrabold font-mono text-blue-400 mt-0.5"><span id="seasonGoalToday">집계 중</span></div>
           </div>
           <div class="bg-slate-950/50 rounded-xl p-2 border border-slate-800/60">
-            <div class="text-[10px] text-slate-400 font-bold">주말 목표 매출</div>
-            <div class="text-xs sm:text-sm font-extrabold font-mono text-emerald-400 mt-0.5">일 178만 원 (148명)</div>
+            <div class="text-[10px] text-slate-400 font-bold">이번 주 목표 방문객</div>
+            <div class="text-xs sm:text-sm font-extrabold font-mono text-emerald-400 mt-0.5"><span id="seasonGoalWeek">집계 중</span></div>
           </div>
           <div id="arpuTargetCard" class="bg-slate-950/50 rounded-xl p-2 border border-slate-800/60 cursor-pointer" title="눌러서 객단가 추이 보기">
             <div class="text-[10px] text-slate-400 font-bold">최근 7일 객단가 <span id="arpuTargetLabel" class="text-slate-500">/ 목표 -</span></div>
             <div id="arpuTargetValue" class="text-xs sm:text-sm font-extrabold font-mono text-amber-400 mt-0.5">실적 대기</div>
+            <div id="arpuPeriodLabel" class="text-[10px] text-slate-400 mt-0.5"></div>
             <div id="arpuBepHint" class="text-[10px] text-slate-500 font-mono mt-0.5"></div>
           </div>
           <div class="bg-slate-950/50 rounded-xl p-2 border border-slate-800/60">
@@ -543,10 +550,10 @@
             <label class="text-xs font-bold text-slate-400 block mb-1">운영 구분 (목표 매출 자동 설정)</label>
             <div class="grid grid-cols-3 gap-1.5">
               <button type="button" data-opmode="weekday" class="btn-opmode touch-btn p-2.5 rounded-xl border border-blue-500 bg-blue-500/20 text-blue-400 text-xs font-extrabold text-center">
-                평일 (36만)
+                평일
               </button>
               <button type="button" data-opmode="weekend" class="btn-opmode touch-btn p-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-400 text-xs font-bold text-center">
-                주말 (178만)
+                주말
               </button>
               <button type="button" data-opmode="festival" class="btn-opmode touch-btn p-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-400 text-xs font-bold text-center">
                 축제 (172만)
@@ -573,7 +580,7 @@
           <!-- Category 1: 어린이 이용권 -->
           <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
             <div>
-              <div class="font-extrabold text-xs sm:text-sm text-white">어린이 이용권 (종합/기본/조조)</div>
+              <div class="font-extrabold text-xs sm:text-sm text-white">어린이 이용권 (종합/기본)</div>
               <div class="text-[11px] text-slate-500">결제 원장에서 자동 집계 · 36개월 미만 무료 포함</div>
             </div>
             <div class="flex items-center gap-1.5">
@@ -589,7 +596,7 @@
           <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
             <div>
               <div class="font-extrabold text-xs sm:text-sm text-white">보호자권 (5,000원)</div>
-              <div class="text-[11px] text-slate-500">동반 보호자 (음료 교환권 포함)</div>
+              <div class="text-[11px] text-slate-500">동반 보호자</div>
             </div>
             <div class="flex items-center gap-1.5">
               <button type="button" class="touch-btn btn-inc w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-slate-800 text-white font-bold text-base" data-target="cntAdult" data-val="-5">-5</button>
@@ -600,10 +607,10 @@
             </div>
           </div>
 
-          <!-- Category 3: 단체 / 어린이집 (16,800원) -->
+          <!-- Category 3: 단체 / 어린이집 (19,200원) -->
           <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
             <div>
-              <div class="font-extrabold text-xs sm:text-sm text-white">어린이집/유치원 단체 (16,800원)</div>
+              <div class="font-extrabold text-xs sm:text-sm text-white">어린이집/유치원 단체 (19,200원)</div>
               <div class="text-[11px] text-slate-500">평일 단체 유치 (사전 예약)</div>
             </div>
             <div class="flex items-center gap-1.5">
@@ -701,6 +708,10 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
           <div class="sm:col-span-2">
             <label class="text-xs font-bold text-slate-400 block mb-1">운영 메모 &amp; 부가매출 특이사항</label>
+            <label class="block p-3 rounded-xl bg-emerald-950 border border-emerald-800 mb-3 text-sm font-bold">외부 키오스크 음료 순매출 (당일 누계)
+              <input id="externalKioskRevenue" type="number" min="0" step="1" value="0" inputmode="numeric" oninput="updateModalPreview()" class="block w-full bg-slate-950 rounded-lg p-3 mt-2 text-white">
+              <span class="block text-xs text-slate-400 mt-2">취소·환불 제외, 우리 주문 원장에 없는 매출만 입력합니다. 같은 날짜를 다시 저장하면 이전 누계를 대체합니다. 방문객 수는 늘리지 않습니다.</span>
+            </label>
             <input type="text" id="inputEntryMemo" placeholder="예: 영주 OO어린이집 35명 단체 방문, 카페 음료 45잔 판매" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:border-emerald-500 outline-none">
           </div>
           <div>
@@ -1121,7 +1132,7 @@
               <select id="actionTargetFacility" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white outline-none">
                 <option value="silver_coaster">🎢 짚코스터 (하늘놀이터)</option>
                 <option value="indoor_play">🎪 실내놀이동 전관</option>
-                <option value="ticketing_gate">🎟️ 매표소 및 게이트</option>
+                <option value="ticketing_gate">🎟️ 매표소 및 반납 데스크</option>
                 <option value="park_wide">🌲 봉플레이 전체 파크</option>
               </select>
             </div>
@@ -1230,7 +1241,7 @@
             <select id="reassignToZone" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-indigo-300 font-bold outline-none focus:border-indigo-500">
               <option value="indoor_net">🎪 실내놀이동 (네트/트램펄린)</option>
               <option value="outdoor_coaster">🎢 야외 하늘놀이터 (짚라인/코스터)</option>
-              <option value="ticket_gate">🎟️ 매표소 및 입장 게이트</option>
+              <option value="ticket_gate">🎟️ 매표소 및 반납 데스크</option>
               <option value="fnb_lounge">☕ 카페테리아 & 가족 쉼터</option>
             </select>
           </div>
@@ -1300,7 +1311,7 @@
             <select id="taskFacilitySelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white outline-none focus:border-rose-500">
               <option value="indoor_net">🎪 실내놀이동 (네트/트램펄린)</option>
               <option value="outdoor_coaster">🎢 야외 짚코스터/짚라인</option>
-              <option value="ticket_gate">🎟️ 매표소 및 출입 게이트</option>
+              <option value="ticket_gate">🎟️ 매표소 및 반납 데스크</option>
               <option value="fnb_lounge">☕ 카페테리아 및 쉼터</option>
               <option value="park_all">🌲 파크 전체</option>
             </select>
@@ -1417,11 +1428,11 @@
         <div class="flex items-center gap-2.5">
           <span class="text-2xl" id="wtrEvalIcon">✅</span>
           <div>
-            <div class="text-xs font-black text-emerald-300" id="wtrEvalTitle">실버 짚코스터 정상 운행 가능</div>
-            <div class="text-[11px] text-emerald-200/80 mt-0.5" id="wtrEvalDesc">기상 조건 양호 (순간최대풍속 4.8 m/s &lt; 12.0 m/s)</div>
+            <div class="text-xs font-black text-emerald-300" id="wtrEvalTitle">기상 상태 확인 중</div>
+            <div class="text-[11px] text-emerald-200/80 mt-0.5" id="wtrEvalDesc">최근 기상 관측 상태를 확인하고 있습니다.</div>
           </div>
         </div>
-        <button type="button" id="btnWtrActionTrigger" onclick="triggerWtrInterventionAction()" class="touch-btn px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shrink-0 shadow">
+        <button type="button" id="btnWtrActionTrigger" disabled class="touch-btn px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shrink-0 shadow">
           정상 확인
         </button>
       </div>
@@ -1586,8 +1597,8 @@
     const MASTER_T = (window.BongplayID && window.BongplayID.MASTER_TARGETS) || {};
     const MASTER_P = (window.BongplayID && window.BongplayID.MASTER_PRODUCTS) || {};
 
-    const BEP_ANNUAL_REVENUE = (MASTER_T.annual_bep && MASTER_T.annual_bep.target_revenue) || 236000000;
-    const BEP_ANNUAL_TARGET = (MASTER_T.annual_bep && MASTER_T.annual_bep.target_visitors) || 19606;
+    const BEP_ANNUAL_REVENUE = (MASTER_T.annual_bep && MASTER_T.annual_bep.target_revenue) || 235984000;
+    const BEP_ANNUAL_TARGET = (MASTER_T.annual_bep && MASTER_T.annual_bep.target_visitors) || 16856;
     const FIXED_ANNUAL_COST = (MASTER_T.annual_bep && MASTER_T.annual_bep.fixed_cost) || 228900000;
     const VAR_COST_PER_HEAD = (MASTER_T.annual_bep && MASTER_T.annual_bep.variable_cost_per_person) || 361;
 
@@ -1595,24 +1606,16 @@
     // 비상 수기 모드 추정 단가 — 판매 카탈로그(SSOT)의 실제 요금표를 사용
     // (예전에는 폐기된 프로모션가 14,000원 / 바우처 7,000원으로 추정해 실매출과 어긋났습니다)
     const CATALOG_P = (window.BongplayID && BongplayID.PRODUCTS) ? BongplayID.PRODUCTS : {};
-    const PRICE_CHILD_STD = (CATALOG_P.tkt_basic && CATALOG_P.tkt_basic.list_price) || 15000;
-    const PRICE_CHILD = (CATALOG_P.tkt_allday && CATALOG_P.tkt_allday.list_price) || 21000;      // 종합이용권
+    const PRICE_CHILD_STD = (CATALOG_P.tkt_basic && CATALOG_P.tkt_basic.list_price) || 18000;
+    const PRICE_CHILD = (CATALOG_P.tkt_allday && CATALOG_P.tkt_allday.list_price) || 24000;      // 종합이용권
     const PRICE_ADULT = (CATALOG_P.tkt_guardian && CATALOG_P.tkt_guardian.list_price) || 5000;   // 보호자 입장권
-    const PRICE_GROUP = Math.round(((CATALOG_P.tkt_allday && CATALOG_P.tkt_allday.list_price) || 21000) * 0.8); // 단체 20% (16,800)
-    const PRICE_GROUP_ALL = (MASTER_P.PROD_GROUP_ALL && MASTER_P.PROD_GROUP_ALL.price) || 16800;
+    const PRICE_GROUP = Math.round(((CATALOG_P.tkt_allday && CATALOG_P.tkt_allday.list_price) || 24000) * 0.8); // 단체 20% (19,200)
+    const PRICE_GROUP_ALL = (MASTER_P.PROD_GROUP_ALL && MASTER_P.PROD_GROUP_ALL.price) || 19200;
 
     // Daily Targets
-    const TARGET_REV_WEEKDAY = (MASTER_T.weekday_target && MASTER_T.weekday_target.target_revenue) || 360000;
-    const TARGET_REV_WEEKEND = (MASTER_T.weekend_target && MASTER_T.weekend_target.target_revenue) || 1780000;
-    const TARGET_REV_FESTIVAL = (MASTER_T.festival_target && MASTER_T.festival_target.target_revenue) || 1720000;
 
-    const TARGET_VIS_WEEKDAY = (MASTER_T.weekday_target && MASTER_T.weekday_target.target_visitors) || 30;
-    const TARGET_VIS_WEEKEND = (MASTER_T.weekend_target && MASTER_T.weekend_target.target_visitors) || 148;
-    const TARGET_VIS_FESTIVAL = (MASTER_T.festival_target && MASTER_T.festival_target.target_visitors) || 143;
 
     // Weekly Targets
-    const WEEKLY_TARGET_REVENUE = 5360000; // 주간 536만 원
-    const WEEKLY_TARGET_VISITORS = 446;
 
     // Storage Key
     const STORAGE_KEY = 'bongtteurak_actual_records_v4';
@@ -1664,14 +1667,14 @@
     // State
     let records = [];
     let chartInstance = null;
-    let selectedOpMode = 'weekday';
+    let selectedOpMode = bongTodayPlan().dayType==='weekend'?'weekend':'weekday';
     let currentChartMetric = 'revenue'; // 'revenue' | 'visitors'
 
     // -----------------------------------------------------------------
     // INITIALIZATION & REAL-TIME CLOCK
     // -----------------------------------------------------------------
     document.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
       initClock();
       loadRealRecords();
       migrateLegacyRecords();
@@ -1703,10 +1706,10 @@
         const isWeekend = (now.getDay() === 0 || now.getDay() === 6);
         if (modeBadge) {
           if (isWeekend) {
-            modeBadge.textContent = '주말 (목표 178만 원)';
+            modeBadge.textContent = '주말';
             modeBadge.className = 'px-2 py-0.5 text-[10px] font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 rounded-md whitespace-nowrap';
           } else {
-            modeBadge.textContent = '평일 (목표 36만 원)';
+            modeBadge.textContent = now.getDay()===4?'목요일 휴무':'평일';
             modeBadge.className = 'px-2 py-0.5 text-[10px] font-extrabold bg-blue-500/15 text-blue-400 border border-blue-500/30 rounded-md whitespace-nowrap';
           }
         }
@@ -1720,6 +1723,7 @@
     // LOAD REAL RECORDS
     // -----------------------------------------------------------------
     function loadRealRecords() {
+      if(window.BongplayFinance){records=BongplayFinance.reconcile();return;}
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
@@ -1769,16 +1773,6 @@
       return `${sunday.getFullYear()}-${String(sunday.getMonth()+1).padStart(2,'0')}-${String(sunday.getDate()).padStart(2,'0')}`;
     }
 
-    function getMonthCalendarTargetRevenue(year, month) {
-      const numDays = new Date(year, month, 0).getDate();
-      let totalRev = 0;
-      for (let day = 1; day <= numDays; day++) {
-        const dt = new Date(year, month - 1, day);
-        const isWeekend = (dt.getDay() === 0 || dt.getDay() === 6);
-        totalRev += isWeekend ? TARGET_REV_WEEKEND : TARGET_REV_WEEKDAY;
-      }
-      return totalRev;
-    }
 
     function fmtMan(val) {
       if (val >= 100000000) {
@@ -1794,6 +1788,7 @@
     // RENDER ALL TIERS (HIIERARCHICAL & OVERLAP-FREE)
     // -----------------------------------------------------------------
     function renderAll() {
+      records=records.map(r=>{const g=bongTodayPlan(new Date(r.date+'T12:00:00+09:00'));return {...r,targetRevenue:g.revGoal,targetVisitors:g.dayGoal};});
       records.sort((a, b) => new Date(a.date) - new Date(b.date));
 
       const now = new Date();
@@ -1805,11 +1800,21 @@
       const monStr = getMondayOfCurrentWeek();
       const sunStr = getSundayOfCurrentWeek();
 
+      // 당일 추가 주문은 마감 기록이 이미 있어도 최신 원장으로 반영한다.
+      const liveMetric=BongplayFinance.dailyMetrics(todayStr,records.find(r=>r.date===todayStr));
+      if(BongplayID.getOrdersByDate(todayStr).length){
+        const prior=records.find(r=>r.date===todayStr)||{date:todayStr};
+        const liveItems=aggregateDailyFromLedger(todayStr),liveGoal=bongTodayPlan();
+        records=records.filter(r=>r.date!==todayStr);
+        records.push({...prior,child:liveItems.child,adult:liveItems.adult,group:liveItems.group,ticketRevenue:liveItems.ticketRevenue,extraRevenue:liveMetric.revenue-liveItems.ticketRevenue,targetRevenue:liveGoal.revGoal,targetVisitors:liveGoal.dayGoal,opMode:liveGoal.dayType,isSafe:prior.isSafe!==false,totalRevenue:liveMetric.revenue,totalVisitors:liveMetric.visitors});
+      }
       // 1. DAILY REVENUE STATS
       const todayRecord = records.find(r => r.date === todayStr);
       const isWeekendToday = (now.getDay() === 0 || now.getDay() === 6);
-      const dailyTargetRev = todayRecord ? todayRecord.targetRevenue : (isWeekendToday ? TARGET_REV_WEEKEND : TARGET_REV_WEEKDAY);
-      const dailyTargetVis = todayRecord ? todayRecord.targetVisitors : (isWeekendToday ? TARGET_VIS_WEEKEND : TARGET_VIS_WEEKDAY);
+      const goal=bongTodayPlan(new Date(todayStr+'T12:00:00+09:00'));
+      const dailyTargetRev=goal.revGoal, dailyTargetVis=goal.dayGoal;
+      const weekGoal=bongPeriodGoal(monStr,sunStr);
+      const WEEKLY_TARGET_REVENUE=weekGoal.revenue, WEEKLY_TARGET_VISITORS=weekGoal.visitors;
 
       // 실시간 원장 집계 (todayRecord 가 없거나 마감 전이어도 결제 원장 금액과 인원 즉시 반영)
       const ledgerAgg = (typeof aggregateDailyFromLedger === 'function') ? aggregateDailyFromLedger(todayStr) : { ticketRevenue: 0, extraRevenue: 0, child: 0, adult: 0, group: 0 };
@@ -1819,47 +1824,22 @@
       const dailyActualRev = (todayRecord && todayRecord.totalRevenue > 0) ? todayRecord.totalRevenue : ledgerRev;
       let dailyActualVis = (todayRecord && todayRecord.totalVisitors > 0) ? todayRecord.totalVisitors : ledgerVis;
 
-      // Realtime issued tickets from consents
-      try {
-        const cRaw = localStorage.getItem('bongplay_safety_consents') || localStorage.getItem('bongtteurak_consents_v1');
-        if (cRaw) {
-          const cList = JSON.parse(cRaw);
-          if (Array.isArray(cList)) {
-            let issuedVis = 0;
-            let issuedTeams = 0;
-            let waitingVis = 0;
-            let waitingTeams = 0;
-            cList.forEach(c => {
-              const cDate = c.createdDate || c.created_date || (c.arrival_at ? c.arrival_at.slice(0, 10) : '') || (c.timestamp ? c.timestamp.slice(0, 10) : '');
-              if (cDate === todayStr || (c.created_at && c.created_at.slice(0, 10) === todayStr)) {
-                const count = (c.children ? c.children.length : 0) + 1;
-                if (c.isIssued || c.is_issued) {
-                  issuedVis += count;
-                  issuedTeams++;
-                } else {
-                  waitingVis += count;
-                  waitingTeams++;
-                }
-              }
-            });
-            if (issuedVis > dailyActualVis) dailyActualVis = issuedVis;
-            window._liveConsentStats = { issuedVis, issuedTeams, waitingVis, waitingTeams };
-          }
-        }
-      } catch (e) {}
+      const attendance = BongplayID.getDailyAttendance(todayStr);
+      dailyActualVis = attendance.issuedVis;
+      window._liveConsentStats = attendance;
 
-      const dailyRate = ((dailyActualRev / dailyTargetRev) * 100).toFixed(1);
-      const dailyBarPct = Math.min(Math.round((dailyActualRev / dailyTargetRev) * 100), 100);
+      const dailyRate = ((dailyActualRev / (dailyTargetRev || Infinity)) * 100).toFixed(1);
+      const dailyBarPct = Math.min(Math.round((dailyActualRev / (dailyTargetRev || Infinity)) * 100), 100);
 
-      document.getElementById('valDailyRate').textContent = `${dailyRate}%`;
+      document.getElementById('valDailyRate').textContent = dailyTargetRev ? `${dailyRate}%` : "—";
       document.getElementById('valDailyActualRev').textContent = `${dailyActualRev.toLocaleString()}원`;
-      document.getElementById('valDailyTargetRev').textContent = fmtMan(dailyTargetRev);
+      document.getElementById('valDailyTargetRev').textContent = dailyTargetRev.toLocaleString()+'원';
       document.getElementById('barDaily').style.width = `${dailyBarPct}%`;
       
       const liveStats = window._liveConsentStats;
       if (liveStats && liveStats.issuedTeams > 0) {
-        document.getElementById('subDailyVisitors').textContent = `방문객: ${dailyActualVis}명 (${liveStats.issuedTeams}팀 발권) · 목표 ${dailyTargetVis}명`;
-        document.getElementById('subDailyVisitors').title = `발권완료: ${liveStats.issuedTeams}팀(${dailyActualVis}명) | 대기중: ${liveStats.waitingTeams}팀(${liveStats.waitingVis}명)`;
+        document.getElementById('subDailyVisitors').textContent = `방문객(누적입장): ${dailyActualVis}명 (${liveStats.issuedTeams}팀) · 현재체류 ${liveStats.insideVis || 0}명 · 반납 ${liveStats.returnedVis || 0}명`;
+        document.getElementById('subDailyVisitors').title = `누적입장: ${liveStats.issuedTeams}팀(${dailyActualVis}명) | 현재체류: ${liveStats.insideTeams || 0}팀(${liveStats.insideVis || 0}명) | 반납: ${liveStats.returnedVis || 0}명 | 대기중: ${liveStats.waitingTeams}팀(${liveStats.waitingVis}명)`;
       } else {
         document.getElementById('subDailyVisitors').textContent = `방문객: ${dailyActualVis}명 (목표 ${dailyTargetVis}명)`;
       }
@@ -1870,7 +1850,7 @@
       const badgeDailyGapPill = document.getElementById('badgeDailyGapPill');
       const cardDailyEl = document.getElementById('cardDaily');
 
-      if (todayRecord || dailyActualRev > 0) {
+      if (!dailyTargetRev) { badgeDailyEl.textContent="목요일 휴무"; badgeDailyGapPill.textContent="목표 없음"; subDailyGapEl.textContent="정기휴무"; cardDailyEl.classList.remove("glow-success"); } else if (todayRecord || dailyActualRev > 0) {
         if (dailyActualRev >= dailyTargetRev) {
           badgeDailyEl.textContent = '목표 달성!';
           badgeDailyEl.className = 'px-2 py-0.5 text-[10px] font-black rounded-md bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
@@ -1891,7 +1871,7 @@
       } else {
         badgeDailyEl.textContent = '기록 대기';
         badgeDailyEl.className = 'px-2 py-0.5 text-[10px] font-black rounded-md bg-slate-800 text-slate-400';
-        badgeDailyGapPill.textContent = `목표 ${fmtMan(dailyTargetRev)}`;
+        badgeDailyGapPill.textContent = `목표 ${dailyTargetRev.toLocaleString()}원`;
         badgeDailyGapPill.className = 'text-[11px] font-bold font-mono text-slate-400';
         subDailyGapEl.textContent = `목표까지 ${dailyTargetRev.toLocaleString()}원`;
         cardDailyEl.classList.remove('glow-success');
@@ -1899,14 +1879,15 @@
 
       // 2. WEEKLY REVENUE STATS (Mon-Sun)
       const weeklyRecords = records.filter(r => r.date >= monStr && r.date <= sunStr);
-      const weeklyActualRev = weeklyRecords.reduce((sum, r) => sum + r.totalRevenue, 0);
-      const weeklyActualVis = weeklyRecords.reduce((sum, r) => sum + r.totalVisitors, 0);
+      const weeklyActualRev = weeklyRecords.reduce((sum, r) => sum + (Number(r.totalRevenue) || 0), 0);
+      const weeklyActualVis = weeklyRecords.reduce((sum, r) => sum + (Number(r.totalVisitors) || 0), 0);
+      document.getElementById("seasonGoalToday").textContent=dailyTargetRev.toLocaleString()+"원";document.getElementById("seasonGoalWeek").textContent=WEEKLY_TARGET_VISITORS+"명";
       const weeklyRate = ((weeklyActualRev / WEEKLY_TARGET_REVENUE) * 100).toFixed(1);
       const weeklyBarPct = Math.min(Math.round((weeklyActualRev / WEEKLY_TARGET_REVENUE) * 100), 100);
 
       document.getElementById('valWeeklyRate').textContent = `${weeklyRate}%`;
       document.getElementById('valWeeklyActualRev').textContent = fmtMan(weeklyActualRev);
-      document.getElementById('valWeeklyTargetRev').textContent = fmtMan(WEEKLY_TARGET_REVENUE);
+      document.getElementById('valWeeklyTargetRev').textContent = WEEKLY_TARGET_REVENUE.toLocaleString()+'원';
       document.getElementById('barWeekly').style.width = `${weeklyBarPct}%`;
       document.getElementById('subWeeklyVisitors').textContent = `누적: ${weeklyActualVis}명 (목표 ${WEEKLY_TARGET_VISITORS}명)`;
 
@@ -1919,7 +1900,7 @@
         subWeeklyGapEl.className = 'font-bold text-emerald-400';
         document.getElementById('cardWeekly').classList.add('glow-success');
       } else {
-        badgeWeeklyGapPill.textContent = `목표 ${fmtMan(WEEKLY_TARGET_REVENUE)}`;
+        badgeWeeklyGapPill.textContent = `목표 ${WEEKLY_TARGET_REVENUE.toLocaleString()}원`;
         badgeWeeklyGapPill.className = 'text-[11px] font-bold font-mono text-slate-400';
         subWeeklyGapEl.textContent = `목표까지 ${fmtMan(WEEKLY_TARGET_REVENUE - weeklyActualRev)}`;
         subWeeklyGapEl.className = 'font-medium text-slate-400';
@@ -1928,20 +1909,23 @@
 
       // 3. MONTHLY REVENUE STATS
       const monthlyRecords = records.filter(r => r.date.startsWith(monthPrefix));
-      const monthlyActualRev = monthlyRecords.reduce((sum, r) => sum + r.totalRevenue, 0);
-      const monthlyTargetRev = getMonthCalendarTargetRevenue(curYear, curMonth);
+      const monthlyActualRev = monthlyRecords.reduce((sum, r) => sum + (Number(r.totalRevenue) || 0), 0);
+      const monthEnd=monthPrefix+"-"+new Date(curYear,curMonth,0).getDate();
+      const monthGoal=bongPeriodGoal(monthPrefix+"-01",monthEnd);
+      const monthlyTargetRev=monthGoal.revenue;
+      document.getElementById("badgeMonthlyGapPill").textContent="목표 "+monthlyTargetRev.toLocaleString()+"원";
       const monthlyRate = ((monthlyActualRev / monthlyTargetRev) * 100).toFixed(1);
       const monthlyBarPct = Math.min(Math.round((monthlyActualRev / monthlyTargetRev) * 100), 100);
 
       document.getElementById('badgeMonthName').textContent = `${curMonth}월 목표`;
       document.getElementById('valMonthlyRate').textContent = `${monthlyRate}%`;
       document.getElementById('valMonthlyActualRev').textContent = fmtMan(monthlyActualRev);
-      document.getElementById('valMonthlyTargetRev').textContent = fmtMan(monthlyTargetRev);
+      document.getElementById('valMonthlyTargetRev').textContent = monthlyTargetRev.toLocaleString()+'원';
       document.getElementById('barMonthly').style.width = `${monthlyBarPct}%`;
 
       const daysInMonth = new Date(curYear, curMonth, 0).getDate();
-      const remainingDays = Math.max(0, daysInMonth - now.getDate());
-      document.getElementById('subMonthlyDays').textContent = `잔여 ${remainingDays}일`;
+      const remainingDays = bongPeriodGoal(todayStr,monthEnd).days - (dailyTargetVis && todayRecord ? 1 : 0);
+      document.getElementById('subMonthlyDays').textContent = `잔여 영업일 ${remainingDays}일 · 월 목표 ${monthGoal.visitors}명`;
 
       const remainMonthlyRev = Math.max(0, monthlyTargetRev - monthlyActualRev);
       const needPerDayRev = remainingDays > 0 ? Math.round(remainMonthlyRev / remainingDays) : 0;
@@ -1950,8 +1934,9 @@
         : (monthlyActualRev >= monthlyTargetRev ? '이달 목표 완수!' : '이달 마감');
 
       // 4. ANNUAL BEP REVENUE STATS (BEP 2억 3,600만 원)
-      const annualActualRev = records.reduce((sum, r) => sum + r.totalRevenue, 0);
-      const annualActualVis = records.reduce((sum, r) => sum + r.totalVisitors, 0);
+      const annualRecords = records.filter(r => String(r.date).startsWith(curYear + '-'));
+      const annualActualRev = annualRecords.reduce((sum, r) => sum + (Number(r.totalRevenue) || 0), 0);
+      const annualActualVis = annualRecords.reduce((sum, r) => sum + (Number(r.totalVisitors) || 0), 0);
       const annualRate = ((annualActualRev / BEP_ANNUAL_REVENUE) * 100).toFixed(1);
       const annualBarPct = Math.min(Math.round((annualActualRev / BEP_ANNUAL_REVENUE) * 100), 100);
 
@@ -2016,7 +2001,7 @@
             <p class="text-[11px] text-slate-600 mt-0.5">상단 [오늘 실적 입력] 버튼을 눌러 첫날의 매출을 등록해 주세요.</p>
           </div>
         `;
-        lucide.createIcons();
+        window.lucide && window.lucide.createIcons();
         return;
       }
 
@@ -2027,7 +2012,7 @@
         item.className = 'bg-slate-950/70 p-2.5 sm:p-3 rounded-xl border border-slate-800/80 hover:border-slate-700 flex items-center justify-between text-xs transition gap-2';
         
         const isMet = rec.totalRevenue >= rec.targetRevenue;
-        const rate = ((rec.totalRevenue / rec.targetRevenue) * 100).toFixed(0);
+        const rate = rec.targetRevenue ? ((rec.totalRevenue / rec.targetRevenue) * 100).toFixed(0) : "—";
 
         // 일자별 객단가 (핵심 지표) — 누적 평균 대비 높고 낮음을 함께 표시
         const dayTicket = rec.totalVisitors > 0 ? Math.round(rec.totalRevenue / rec.totalVisitors) : 0;
@@ -2060,7 +2045,7 @@
             <div class="text-[11px] whitespace-nowrap mt-0.5">
               <span class="text-slate-400">객단가</span>
               <strong class="text-cyan-300 text-xs">${dayTicket ? dayTicket.toLocaleString() + '원' : '-'}</strong>
-              ${diffHtml}
+              <span class="block text-[10px] text-slate-400">누적 평균 대비 ${diffHtml || (dayTicket > 0 && avgTicket > 0 ? '동일' : '계산 대기')}</span>
             </div>
           </div>
         `;
@@ -2084,9 +2069,23 @@
 
     /* ===== 객단가(ARPU) 추적 — 핵심 지표 =====
        객단가 = 총매출 ÷ 방문객 (보호자·영유아 포함 1인당, 시뮬레이터 혼합객단가와 같은 정의)
-       목표 = 기준정보 blended_price (config BLENDED_PRICE, 기본 12,036원) */
+       목표 = 기준정보 blended_price (config BLENDED_PRICE, 기본 14,000원) */
+    function arpuKstToday(now = new Date()) {
+      return new Date(now.getTime() + 9 * 3600000).toISOString().slice(0, 10);
+    }
+
+    function arpuCalendarWindow(endDate, source = records) {
+      const endMs = Date.parse(endDate + 'T00:00:00Z');
+      const startDate = new Date(endMs - 6 * 86400000).toISOString().slice(0, 10);
+      const windowRows = source.filter(r => r.date >= startDate && r.date <= endDate);
+      const revenue = windowRows.reduce((sum, r) => sum + (Number(r.totalRevenue) || 0), 0);
+      const visitors = windowRows.reduce((sum, r) => sum + (Number(r.totalVisitors) || 0), 0);
+      return { startDate, endDate, revenue, visitors, days: new Set(windowRows.map(r => r.date)).size,
+        average: visitors > 0 ? Math.round(revenue / visitors) : null };
+    }
+
     function arpuSeries() {
-      const rows = records.map(r => {
+      const rows = [...records].sort((a, b) => a.date.localeCompare(b.date)).map(r => {
         const vis = Number(r.totalVisitors) || 0;
         return {
           date: r.date,
@@ -2097,18 +2096,13 @@
           vis
         };
       });
-      // 7일 이동평균은 "합계 ÷ 합계"로 계산 (방문객이 많은 날에 가중 — 일별 객단가 단순평균보다 정확)
-      rows.forEach((row, i) => {
-        const win = rows.slice(Math.max(0, i - 6), i + 1);
-        const rev = win.reduce((s, w) => s + w.rev, 0);
-        const vis = win.reduce((s, w) => s + w.vis, 0);
-        row.ma7 = vis > 0 ? Math.round(rev / vis) : null;
-      });
+      // Each chart point uses its own trailing seven calendar days, including that date.
+      rows.forEach(row => { row.ma7 = arpuCalendarWindow(row.date).average; });
       return rows;
     }
 
     function arpuTarget() {
-      return Number(MASTER_T.annual_bep && MASTER_T.annual_bep.blended_price) || 12036;
+      return Number(MASTER_T.annual_bep && MASTER_T.annual_bep.blended_price) || 14000;
     }
 
     function renderArpuTargetCard() {
@@ -2118,10 +2112,12 @@
       if (!valEl) return;
       const target = arpuTarget();
       if (lblEl) lblEl.textContent = `/ 목표 ${target.toLocaleString()}원`;
-      const series = arpuSeries();
-      const last = series.length ? series[series.length - 1] : null;
-      if (!last || last.ma7 == null) {
-        valEl.textContent = '실적 대기';
+      const current = arpuCalendarWindow(arpuKstToday());
+      const periodEl = document.getElementById('arpuPeriodLabel');
+      if (periodEl) periodEl.textContent = `${current.startDate.slice(5)} ~ ${current.endDate.slice(5)} · 등록 실적 ${current.days}일 기준`;
+      const last = { ma7: current.average };
+      if (last.ma7 == null) {
+        valEl.textContent = '최근 7일 방문 실적 없음';
         valEl.className = 'text-xs sm:text-sm font-extrabold font-mono text-slate-500 mt-0.5';
         if (hintEl) hintEl.textContent = '';
         return;
@@ -2132,9 +2128,9 @@
       // 현재 객단가가 유지될 때 연간 손익분기 인원 (고정비 ÷ (객단가 − 1인 변동비))
       if (hintEl) {
         const margin = last.ma7 - VAR_COST_PER_HEAD;
-        const baseBep = Number(MASTER_T.annual_bep && MASTER_T.annual_bep.target_visitors) || 19606;
+        const baseBep = Number(MASTER_T.annual_bep && MASTER_T.annual_bep.target_visitors) || 16856;
         if (margin > 0) {
-          const bep = Math.round(FIXED_ANNUAL_COST / margin);
+          const bep = Math.ceil(FIXED_ANNUAL_COST / margin);
           const gap = bep - baseBep;
           hintEl.textContent = `BEP ${bep.toLocaleString()}명 (${gap <= 0 ? '▼' : '▲'}${Math.abs(gap).toLocaleString()})`;
           hintEl.className = 'text-[10px] font-mono mt-0.5 ' + (gap <= 0 ? 'text-emerald-500' : 'text-rose-400');
@@ -2158,7 +2154,7 @@
           datasets: [
             { type: 'bar', label: '입장 객단가', data: series.map(s => s.ticket), backgroundColor: 'rgba(16, 185, 129, 0.55)', stack: 'arpu', order: 3 },
             { type: 'bar', label: '부가 객단가', data: series.map(s => s.extra), backgroundColor: 'rgba(245, 158, 11, 0.75)', stack: 'arpu', order: 3 },
-            { type: 'line', label: '7일 평균 객단가', data: series.map(s => s.ma7), borderColor: '#22d3ee', backgroundColor: '#22d3ee', borderWidth: 3, tension: 0.3, pointRadius: 3, fill: false, order: 1, stack: 'ma7' },
+            { type: 'line', label: '해당일 포함 7일 평균 객단가', data: series.map(s => s.ma7), borderColor: '#22d3ee', backgroundColor: '#22d3ee', borderWidth: 3, tension: 0.3, pointRadius: 3, fill: false, order: 1, stack: 'ma7' },
             { type: 'line', label: `목표 ${target.toLocaleString()}원`, data: series.map(() => target), borderColor: '#f43f5e', borderWidth: 2, borderDash: [6, 4], pointRadius: 0, fill: false, order: 2, stack: 'target' }
           ]
         },
@@ -2195,9 +2191,8 @@
     function renderRevenueChart() {
       const canvas = document.getElementById('mainTrendChart');
       const floatBox = document.getElementById('chartEmptyFloatBox');
-      if (!canvas || typeof Chart === 'undefined') return;
-
       renderArpuTargetCard();
+      if (!canvas || typeof Chart === 'undefined') return;
       if (currentChartMetric === 'arpu') {
         if (floatBox) floatBox.classList.toggle('hidden', records.length > 0);
         renderArpuChart(canvas);
@@ -2210,9 +2205,7 @@
         // Render 7-day target baseline (월~일) so canvas is beautifully active
         const ctx = canvas.getContext('2d');
         const labels = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'];
-        const targets = currentChartMetric === 'revenue' 
-          ? [36, 36, 36, 36, 36, 178, 178] 
-          : [30, 30, 30, 30, 30, 148, 148];
+        const targets = Array.from({length:7},(_,i)=>{const g=bongTodayPlan(new Date(Date.parse(getMondayOfCurrentWeek()+'T12:00:00+09:00')+i*86400000));return currentChartMetric==='revenue'?g.revGoal/10000:g.dayGoal;});
         const actuals = [0, 0, 0, 0, 0, 0, 0];
 
         if (chartInstance) chartInstance.destroy();
@@ -2382,7 +2375,8 @@
         ? BongplayID.getPaymentTotalsByDate(dateStr) : { cash: 0, local_pay: 0, card: 0, total: 0 };
       result.cash = payTotals.cash;
       result.voucher = payTotals.local_pay;
-      result.noncash = payTotals.card + payTotals.local_pay;
+      result.transfer = payTotals.bank_transfer || 0;
+      result.noncash = payTotals.card + payTotals.local_pay + (payTotals.youth_voucher||0) + result.transfer;
 
       orders.forEach(ord => {
         if (payTotals.total === 0) {
@@ -2415,6 +2409,8 @@
       const dateStr = (dateEl && dateEl.value) || getTodayStr();
       const manual = document.getElementById('chkManualOverride')?.checked;
       const agg = aggregateDailyFromLedger(dateStr);
+      const savedDay = records.find(r => r.date === dateStr);
+      document.getElementById('externalKioskRevenue').value = Number(savedDay?.channels?._external_kiosk?.net_revenue) || 0;
       const statusEl = document.getElementById('ledgerAutoStatus');
       const ids = ['cntChild', 'cntAdult', 'cntGroup', 'cntExtraRev'];
 
@@ -2443,7 +2439,7 @@
 
       if (statusEl) {
         statusEl.textContent = agg.orderCount > 0
-          ? `${dateStr} 결제 ${agg.orderCount}건 자동 반영 · 이용권 ${(agg.ticketRevenue).toLocaleString()}원 / 부가 ${(agg.extraRevenue).toLocaleString()}원 (현금 ${agg.cash.toLocaleString()} · 상품권 ${(agg.voucher||0).toLocaleString()} · 카드 ${(agg.noncash-(agg.voucher||0)).toLocaleString()})`
+          ? `${dateStr} 결제 ${agg.orderCount}건 자동 반영 · 이용권 ${(agg.ticketRevenue).toLocaleString()}원 / 부가 ${(agg.extraRevenue).toLocaleString()}원 (현금 ${agg.cash.toLocaleString()} · 상품권 ${(agg.voucher||0).toLocaleString()} · 계좌이체 ${(agg.transfer||0).toLocaleString()} · 기타 비현금 ${(agg.noncash-(agg.voucher||0)-(agg.transfer||0)).toLocaleString()})`
           : `${dateStr} 결제 원장이 비어 있습니다. 매표 데스크에서 발권·결제를 진행하면 자동으로 채워집니다.`;
       }
       updateModalPreview();
@@ -2518,7 +2514,7 @@
       });
 
       // Save Daily Entry
-      document.getElementById('btnSaveDailyEntry')?.addEventListener('click', () => {
+      document.getElementById('btnSaveDailyEntry')?.addEventListener('click', async () => {
         const dateVal = document.getElementById('inputEntryDate').value || getTodayStr();
         const child = Number(document.getElementById('cntChild').value) || 0;
         const adult = Number(document.getElementById('cntAdult').value) || 0;
@@ -2527,17 +2523,8 @@
         const memo = document.getElementById('inputEntryMemo').value || '';
         const isSafe = document.getElementById('chkEntrySafe').checked;
 
-        const targetRev = selectedOpMode === 'weekend'
-          ? TARGET_REV_WEEKEND
-          : selectedOpMode === 'festival'
-            ? TARGET_REV_FESTIVAL
-            : TARGET_REV_WEEKDAY;
-
-        const targetVis = selectedOpMode === 'weekend'
-          ? TARGET_VIS_WEEKEND
-          : selectedOpMode === 'festival'
-            ? TARGET_VIS_FESTIVAL
-            : TARGET_VIS_WEEKDAY;
+        const entryGoal=bongTodayPlan(new Date(dateVal+'T12:00:00+09:00'));
+        const targetRev=entryGoal.revGoal, targetVis=entryGoal.dayGoal;
 
         const CH_IDS = {
           eduGroup:'chEduGroup', kinder:'chKinder', momcafe:'chMomcafe',
@@ -2556,7 +2543,10 @@
         const ticketRevenue = isManual
           ? (child * PRICE_CHILD) + (adult * PRICE_ADULT) + (group * PRICE_GROUP)
           : agg.ticketRevenue;
-        const totalRevenue = ticketRevenue + extra;
+        const kiosk = Number(document.getElementById('externalKioskRevenue').value);
+        if (!Number.isSafeInteger(kiosk) || kiosk < 0) { alert('키오스크 순매출은 0원 이상의 정수로 입력해 주세요.'); return; }
+        channels._external_kiosk = {net_revenue:kiosk, source:'FirstPOS_daily_manual', updated_at:new Date().toISOString()};
+        const totalRevenue = ticketRevenue + extra + kiosk;
 
         const existIdx = records.findIndex(r => r.date === dateVal);
         const newRecord = {
@@ -2568,7 +2558,7 @@
           adult: adult,
           group: group,
           ticketRevenue: ticketRevenue,
-          extraRevenue: extra,
+          extraRevenue: extra + kiosk,
           totalVisitors: totalVisitors,
           totalRevenue: totalRevenue,
           isSafe: isSafe,
@@ -2578,17 +2568,12 @@
           dataSource: isManual ? 'manual' : 'pos_ledger'
         };
 
-        if (existIdx >= 0) {
-          records[existIdx] = newRecord;
-        } else {
-          records.push(newRecord);
-        }
-
-        saveRealRecords();
-        syncToMasterDashboard();
-        // 클라우드 DB 동기화 (실패해도 로컬 저장은 이미 완료됨)
-        if (window.BongplaySync) {
-          BongplaySync.upsert('sales_records', {
+        const saveButton=document.getElementById('btnSaveDailyEntry');
+        if(saveButton.disabled)return;
+        saveButton.disabled=true;
+        try {
+          if(!window.BongplaySync) throw new Error('동기화 연결 없음');
+          const saved = await BongplaySync.upsert('sales_records', {
             id: newRecord.date,
             date: newRecord.date,
             op_mode: newRecord.opMode,
@@ -2606,7 +2591,11 @@
             channels: newRecord.channels,
             data_source: newRecord.dataSource
           });
-        }
+          if(!saved?.ok || saved.queued || saved.offline) throw new Error('서버 저장 확인 대기');
+          if(existIdx>=0) records[existIdx]=newRecord; else records.push(newRecord);
+          saveRealRecords(); syncToMasterDashboard();
+        } catch(e) { alert('실적 저장을 확인하지 못했습니다. 입력을 유지합니다. 다시 저장해 주세요.'); return; }
+        finally { saveButton.disabled=false; }
         renderAll();
 
         document.getElementById('entryModal').classList.add('hidden');
@@ -2679,8 +2668,10 @@
       const extra = Number(document.getElementById('cntExtraRev').value) || 0;
 
       const totalV = child + adult + group;
-      const ticketRev = (child * PRICE_CHILD) + (adult * PRICE_ADULT) + (group * PRICE_GROUP);
-      const totalR = ticketRev + extra;
+      const isManual = document.getElementById('chkManualOverride')?.checked;
+      const ticketRev = isManual ? (child * PRICE_CHILD) + (adult * PRICE_ADULT) + (group * PRICE_GROUP) : aggregateDailyFromLedger(document.getElementById('inputEntryDate').value || getTodayStr()).ticketRevenue;
+      const kiosk = Math.max(0, Number(document.getElementById('externalKioskRevenue').value) || 0);
+      const totalR = ticketRev + extra + kiosk;
       const avgT = totalV > 0 ? Math.round(totalR / totalV) : 0;
 
       document.getElementById('previewRevenue').textContent = `${totalR.toLocaleString()} 원`;
@@ -2741,6 +2732,12 @@
       return String(s).replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
     }
 
+    window.addEventListener('load', () => {
+      if (new URLSearchParams(location.search).get('desk') === 'shop') {
+        currentPosCategory = 'fnb';
+        document.getElementById('btnOpenPosModal').click();
+      }
+    });
     function openPosModal(fromDailyClose = false) {
       isPosForDailyClose = !!fromDailyClose;
       document.getElementById('posModal').classList.remove('hidden');
@@ -2749,7 +2746,7 @@
       populatePosVisits();
       renderPosProducts();
       updatePosSummary();
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide) window.lucide && window.lucide.createIcons();
     }
 
     function closePosModal() {
@@ -2988,18 +2985,19 @@
         return;
       }
 
-      // BP-003 Interlock 1: Daily Safety Inspection Passed Check
-      if (!isSafetyInspectionPassed) {
+      // BP-003 Interlock 1: Daily Safety Inspection Passed Check (이용권·체험 상품 포함 시 필수; 매점 F&B·굿즈 단독 결제는 독립 유지)
+      const hasTicketOrAttraction = items.some(it => it.product_category === 'ticket' || it.product_category === 'addon_attraction');
+      if (hasTicketOrAttraction && !isSafetyInspectionPassed) {
         alert('🚨 [안전 인터록 작동]\n금일 개장 전 일일 안전점검이 완료되지 않았거나 적합(PASS) 승인을 받지 못했습니다.\n안전점검 일지(safety-check.html)에서 점검을 완료한 후 결제를 진행해 주십시오.');
         return;
       }
 
       // BP-003 Interlock 2: 짚코스터 기상 인터록 (결제 직전 재판정 — 장바구니에 담은 뒤 기상이 바뀐 경우 차단)
       const coasterLock = BongplayID.getCoasterWeatherLock();
-      // 종합권·조조권은 짚코스터 1회를 포함하므로 함께 차단
+      // 종합권은 짚코스터 1회를 포함하므로 함께 차단
       const hasCoaster = items.some(it => BongplayID.isCoasterProduct(it));
       if (coasterLock.locked && hasCoaster) {
-        alert(`⚠️ [기상안전 인터록 작동]\n짚코스터가 포함된 상품(종합권·조조권·탑승권)은 발권할 수 없습니다.\n사유: ${coasterLock.reason}\n기본이용권(실내+네트) 또는 실내 품목으로 변경해 주십시오.`);
+        alert(`⚠️ [기상안전 인터록 작동]\n짚코스터가 포함된 상품(종합권·탑승권)은 발권할 수 없습니다.\n사유: ${coasterLock.reason}\n기본이용권(실내+네트) 또는 실내 품목으로 변경해 주십시오.`);
         return;
       }
 
@@ -3074,7 +3072,7 @@
     function openAiOpsModal() {
       document.getElementById('aiOpsModal').classList.remove('hidden');
       updateP03CountBadge();
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide) window.lucide && window.lucide.createIcons();
     }
 
     function closeAiOpsModal() {
@@ -3096,7 +3094,7 @@
           content.classList.toggle('hidden', !isActive);
         }
       });
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide) window.lucide && window.lucide.createIcons();
     }
 
     function selectFacilityP03(facId) {
@@ -3245,7 +3243,7 @@
     const ZONE_LABELS = {
       indoor_net: '실내놀이동(네트/트램펄린)',
       outdoor_coaster: '야외 짚코스터/짚라인',
-      ticket_gate: '매표소 및 게이트',
+      ticket_gate: '매표소 및 반납 데스크',
       fnb_lounge: '카페테리아 & 쉼터'
     };
 
@@ -3277,7 +3275,7 @@
         onStaffSelectChange();
       }
       document.getElementById('modalStaffAssignment').classList.remove('hidden');
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     function closeStaffModal() {
@@ -3349,7 +3347,7 @@
       }
       renderRecentTaskLogs();
       document.getElementById('modalStaffTask').classList.remove('hidden');
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     function closeTaskModal() {
@@ -3437,7 +3435,7 @@
     function openWeatherModal() {
       renderWeatherTelemetry();
       document.getElementById('modalWeatherTelemetry').classList.remove('hidden');
-      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+      if (window.lucide && typeof lucide.createIcons === 'function') window.lucide && window.lucide.createIcons();
     }
 
     function closeWeatherModal() {
@@ -3491,6 +3489,7 @@
       const title = document.getElementById('wtrEvalTitle');
       const desc = document.getElementById('wtrEvalDesc');
       const btnAction = document.getElementById('btnWtrActionTrigger');
+      if(btnAction) btnAction.disabled = !(box && title && desc);
 
       if (box && title && desc) {
         if (evalResult.alertLevel === 'critical') {
@@ -3738,7 +3737,7 @@
         const box = document.getElementById('opJourneyTimelineBox');
         if (box) box.innerHTML = '<div class="text-center py-6 text-slate-500 text-xs">아직 기록된 방문이 없습니다. 손님이 서약을 하면 여기에 여정이 나타납니다.</div>';
       }
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     function closeOpJourneyModal() {
@@ -3791,7 +3790,7 @@
           `;
         }).join('');
       }
-      lucide.createIcons();
+      window.lucide && window.lucide.createIcons();
     }
 
     // XSS 방어 유틸리티 (management.html과 동일 구현)
@@ -3821,7 +3820,7 @@
       if (tEl) tEl.classList.add('hidden');
       const mEl = document.getElementById('dbModal');
       if (mEl) mEl.classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide) window.lucide && window.lucide.createIcons();
     }
 
     function closeDbModal() {
@@ -3908,7 +3907,7 @@
       toast.className = 'fixed bottom-6 right-6 z-[70] bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-emerald-500/50 text-xs font-bold flex items-center space-x-2 transition-all duration-300';
       toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i><span>${escapeHtml(msg)}</span>`;
       document.body.appendChild(toast);
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide) window.lucide && window.lucide.createIcons();
       setTimeout(() => {
         toast.classList.add('opacity-0', 'translate-y-2');
         setTimeout(() => toast.remove(), 300);
@@ -3948,6 +3947,14 @@
         });
       }
 
+      let arpuDisplayedDay = arpuKstToday();
+      function refreshArpuDay() {
+        const day = arpuKstToday();
+        if (day !== arpuDisplayedDay) { arpuDisplayedDay = day; renderArpuTargetCard(); }
+      }
+      setInterval(refreshArpuDay, 60000);
+      document.addEventListener('visibilitychange', refreshArpuDay);
+
       // Storage event listener for same-device cross-tab sync
       window.addEventListener('storage', (e) => {
         if (!e.key || e.key.startsWith('bongplay_') || e.key.startsWith('bongtteurak_')) {
@@ -3978,12 +3985,11 @@
       try {
         let audits = auditsOverride;
         if (!audits) {
-          const rawAudits = (typeof localStorage !== 'undefined') ? localStorage.getItem('bongplay_safety_audit_logs') : null;
-          audits = rawAudits ? JSON.parse(rawAudits) : [];
-          if ((!Array.isArray(audits) || !audits.length) && window.BongplaySync && typeof BongplaySync.select === 'function') {
-            const res = await BongplaySync.select('safety_audits', `?audit_date=eq.${todayStr}&select=*`);
-            if (res && res.ok && Array.isArray(res.data)) audits = res.data;
-          }
+          if (!window.BongplaySync || typeof BongplaySync.select !== 'function') throw Error('안전점검 서버 연결 없음');
+          const res = await BongplaySync.select('safety_audits', `?audit_date=eq.${todayStr}&select=*`);
+          const allowLocalMock = !(typeof BongplaySync.isConfigured === 'function' && BongplaySync.isConfigured()) && !window.__BONGPLAY_NET_DISCONNECTED__ && (typeof navigator === 'undefined' || navigator.onLine !== false);
+          if (!res || !res.ok || (res.from_local_cache && !allowLocalMock) || !Array.isArray(res.data)) throw Error('오늘 안전점검 서버 확인 실패');
+          audits = res.data;
         }
         if (!Array.isArray(audits)) audits = [];
 
@@ -4008,7 +4014,7 @@
           if (typeof a.id === 'string' && /^\d+$/.test(a.id)) return parseInt(a.id, 10);
           return 0;
         };
-        todayAudits.sort((a, b) => parseAuditTime(b) - parseAuditTime(a));
+        todayAudits.sort(BongplaySafetyState.compare);
 
         // 3. 시설별(facility_id) 최신 점검 상태 집계 및 전체 시설 최종 점검 확인
         const latestByFacility = {};
