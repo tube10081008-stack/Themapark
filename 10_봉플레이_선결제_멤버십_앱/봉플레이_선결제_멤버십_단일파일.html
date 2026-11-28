@@ -2036,7 +2036,7 @@ button {
     <div class="sim-toolbar-inner">
       <div class="sim-brand">
         <span class="sim-brand-dot" aria-hidden="true"></span>
-        <span class="sim-brand-text">봉플레이 선결제 멤버십 UI/UX 초안</span>
+        <span class="sim-brand-text">봉플레이 선결제 멤버십 시범판</span>
       </div>
 
       <div class="sim-mode-switch" role="tablist" aria-label="화면 시점 전환">
@@ -2049,7 +2049,7 @@ button {
       </div>
 
       <div class="sim-meta">
-        <span class="db-pill" title="Neon PostgreSQL 연결 전 Mock DB로 동작 중">⚡ Neon DB 대기 (Mock)</span>
+        <span class="db-pill" title="운영 DB 연결 전 시범판으로 동작 중">🧪 시범판 · 운영 DB 미연결</span>
         <button type="button" class="sim-reset-btn" id="btn-global-reset" title="시뮬레이션 데이터 초기화">초기화</button>
       </div>
     </div>
@@ -2148,13 +2148,13 @@ button {
   <script>
 // BongPlay Prepaid Membership API Adapter
 // Currently runs on an interactive localStorage Mock DB for UI/UX prototyping.
-// For Neon PostgreSQL integration: switch CONFIG.mode = 'api' and implement fetch() inside apiRequest().
+// 운영 DB(Supabase) 연결: 서버 함수(RPC) 설치 후 CONFIG.mode = 'api'로 바꾸고 각 메서드의 api 분기를 구현한다. (SUPABASE_연동검토.md)
 
 (function () {
   const CONFIG = {
     mode: 'mock', // 'mock' | 'api'
     apiBaseUrl: '/api/membership',
-    storageKey: 'bongplay_prepaid_membership_mock_v1'
+    storageKey: 'bongplay_prepaid_membership_mock_v2'
   };
 
   function uid(prefix = 'tx') {
@@ -2173,35 +2173,26 @@ button {
       member: {
         id: 'mem_demo_001',
         name: '김민지',
-        phone: '01059314144',
-        phoneLast4: '4144',
+        phone: '01000000000',
+        phoneLast4: '0000',
         isBonghwaResident: true,
-        tier: 'explorer', // 'sprout' | 'explorer' | 'starlight'
+        tier: 'red', // 'basic' | 'red' | 'emerald' | 'platinum' | 'diamond' | 'trinity'
         stampCount: 3,
         stampGoal: 5,
         joinedAt: '2026-10-12'
       },
       wallet: {
-        principalBalance: 85000,
-        bonusBalance: 10000
+        principalBalance: 178600,
+        bonusBalance: 30000
       },
       children: [
         { id: 'ch_1', name: '김하준', birthYear: 2019 },
         { id: 'ch_2', name: '김서연', birthYear: 2021 }
       ],
       familyLinks: [
-        { id: 'fam_1', sharedName: '김도현', sharedPhone: '010-4821-7720', relation: '배우자' }
+        { id: 'fam_1', sharedName: '김도현', sharedPhone: '010-0000-0001', relation: '배우자' }
       ],
-      passes: [
-        {
-          id: 'pass_demo_1',
-          passCode: 'pass_child_5',
-          passName: '어린이 기본권 5회 패스',
-          totalUses: 5,
-          remainingUses: 3,
-          expiresAt: formatDateISO(140)
-        }
-      ],
+      passes: [],
       coupons: [
         {
           id: 'cpn_1',
@@ -2225,19 +2216,19 @@ button {
         {
           id: 'tx_seed_3',
           txType: 'deduct',
-          principalDelta: -15000,
+          principalDelta: -21400,
           bonusDelta: 0,
-          totalAmount: -15000,
-          balanceAfter: 95000,
+          totalAmount: -21400,
+          balanceAfter: 208600,
           title: '매표소 입장 결제 (어린이 1 · 보호자 1 · 양말 1)',
           paymentMethod: 'prepaid_wallet',
           status: 'completed',
-          staffName: '김나연',
+          staffName: '매표 담당',
           idempotencyKey: 'idem_seed_003',
           items: [
-            { name: '어린이 기본권 (봉화군민 20%)', qty: 1, unitPrice: 12000 },
-            { name: '보호자 입장권 (혜택 차감)', qty: 1, unitPrice: 0 },
-            { name: '논슬립 안전 양말', qty: 1, unitPrice: 3000 }
+            { name: '기본이용권 (봉화군민 20%)', qty: 1, unitPrice: 14400 },
+            { name: '보호자 입장권 (봉화군민 20%)', qty: 1, unitPrice: 4000 },
+            { name: '트램펄린 논슬립 양말', qty: 1, unitPrice: 3000 }
           ],
           createdAt: new Date(now - 3 * 86400000).toISOString()
         },
@@ -2245,30 +2236,30 @@ button {
           id: 'tx_seed_2',
           txType: 'bonus',
           principalDelta: 0,
-          bonusDelta: 10000,
-          totalAmount: 10000,
-          balanceAfter: 110000,
-          title: '10만원 선결제 보너스 적립 (+10%)',
+          bonusDelta: 30000,
+          totalAmount: 30000,
+          balanceAfter: 230000,
+          title: '레드 충전 보너스 적립 (+15%)',
           paymentMethod: 'bonus_reward',
           status: 'completed',
           staffName: '시스템 자동',
           idempotencyKey: 'idem_seed_002',
-          items: [{ name: '선결제 보너스 포인트 (환불 제외)', qty: 1, unitPrice: 10000 }],
+          items: [{ name: '선결제 보너스 (환불 제외)', qty: 1, unitPrice: 30000 }],
           createdAt: new Date(now - 10 * 86400000).toISOString()
         },
         {
           id: 'tx_seed_1',
           txType: 'topup',
-          principalDelta: 100000,
+          principalDelta: 200000,
           bonusDelta: 0,
-          totalAmount: 100000,
-          balanceAfter: 100000,
-          title: '선결제 멤버십 충전 (100,000원)',
+          totalAmount: 200000,
+          balanceAfter: 200000,
+          title: '레드 멤버십 충전 (200,000원)',
           paymentMethod: 'desk_card',
           status: 'completed',
-          staffName: '홍성현',
+          staffName: '매표 담당',
           idempotencyKey: 'idem_seed_001',
-          items: [{ name: '선결제 원금 충전', qty: 1, unitPrice: 100000 }],
+          items: [{ name: '선결제 원금 충전', qty: 1, unitPrice: 200000 }],
           createdAt: new Date(now - 10 * 86400000 - 1000).toISOString()
         }
       ]
@@ -2300,9 +2291,12 @@ button {
     const topups = st.ledger
       .filter((t) => t.txType === 'topup' && t.status === 'completed')
       .reduce((acc, t) => acc + Math.max(0, t.principalDelta), 0);
-    if (topups >= 200000) return 'starlight';
-    if (topups >= 100000) return 'explorer';
-    return 'sprout';
+    if (topups >= 1000000) return 'trinity';
+    if (topups >= 800000) return 'diamond';
+    if (topups >= 600000) return 'platinum';
+    if (topups >= 400000) return 'emerald';
+    if (topups >= 200000) return 'red';
+    return 'basic';
   }
 
   // Public Async API Adapter (Ready for Neon PostgreSQL swap)
@@ -2348,14 +2342,15 @@ button {
       return st.activeOtp;
     },
 
-    async requestTopup({ amount, bonusAmount = 0, method = 'easy_pay', staffName = null, idempotencyKey = uid('topup') }) {
+    async requestTopup({ amount, bonusAmount = 0, method = 'desk_card', staffName = null, idempotencyKey = uid('topup') }) {
       const st = loadState();
       if (st.ledger.some((t) => t.idempotencyKey === idempotencyKey)) return { state: st, duplicate: true };
       const amt = Math.max(0, Number(amount) || 0);
       const bonus = Math.max(0, Number(bonusAmount) || 0);
       if (amt <= 0) throw new Error('충전 금액을 확인해 주세요.');
 
-      const isPending = method === 'bank_transfer';
+      // 고객 앱에서 낸 충전 요청은 매표소 결제·입금 확인 전까지 대기. 직원 화면 현장 충전(staffName 있음)만 즉시 반영
+      const isPending = method === 'bank_transfer' || (method === 'desk_card' && !staffName);
       if (!isPending) {
         st.wallet.principalBalance += amt;
         st.wallet.bonusBalance += bonus;
@@ -2363,7 +2358,6 @@ button {
 
       const methodLabels = {
         desk_card: '매표소 현장 결제',
-        easy_pay: '간편결제 (카카오·네이버·토스)',
         bank_transfer: '계좌이체 (입금 확인 대기)'
       };
 
@@ -2392,10 +2386,10 @@ button {
       return { state: st, tx };
     },
 
-    async approvePendingTopup(txId, staffName = '김나연') {
+    async approvePendingTopup(txId, staffName = '매표 담당') {
       const st = loadState();
       const tx = st.ledger.find((t) => t.id === txId && t.status === 'pending_deposit');
-      if (!tx) throw new Error('승인 대기 중인 계좌이체 건을 찾을 수 없습니다.');
+      if (!tx) throw new Error('확인 대기 중인 충전 요청을 찾을 수 없습니다.');
       const principalItem = (tx.items || []).find((i) => i.name.includes('원금'));
       const bonusItem = (tx.items || []).find((i) => i.name.includes('보너스'));
       const amt = principalItem ? principalItem.unitPrice : tx.totalAmount;
@@ -2407,7 +2401,7 @@ button {
       tx.bonusDelta = bonus;
       tx.balanceAfter = totalBalance(st.wallet);
       tx.status = 'completed';
-      tx.staffName = `${staffName} (입금 승인)`;
+      tx.staffName = `${staffName} (결제 확인)`;
       st.member.tier = computeTier(st);
       saveState(st);
       return { state: st, tx };
@@ -2502,7 +2496,7 @@ button {
       return [];
     },
 
-    async staffDeduct({ otpCode, items, totalAmount, usePassId = null, staffName = '김나연', idempotencyKey = uid('deduct') }) {
+    async staffDeduct({ otpCode, items, totalAmount, usePassId = null, staffName = '매표 담당', idempotencyKey = uid('deduct') }) {
       const st = loadState();
       if (st.ledger.some((t) => t.idempotencyKey === idempotencyKey)) return { state: st, duplicate: true };
 
@@ -2622,67 +2616,54 @@ button {
   <script>
 /* ==========================================================================
    리틀포레스트 봉플레이 선결제 멤버십 UI/UX Controller
-   Uses ONLY window.MembershipAPI (js/api-adapter.js) so Neon PostgreSQL
-   integration requires zero UI refactoring.
+   Uses ONLY window.MembershipAPI (js/api-adapter.js). 운영 DB(Supabase) 연결은
+   api-adapter.js 만 교체하면 되도록 분리되어 있음.
    ========================================================================== */
 
 (function () {
+  // 멤버십 등급 (2026-11-28 대표 결정: 5등급안) — 등급은 누적 충전 원금 기준
   const TIERS = {
-    sprout: { label: '새싹 회원', icon: '🌱', desc: '선결제 가입 기본 등급' },
-    explorer: { label: '숲속 탐험가', icon: '🌲', desc: '누적 충전 10만원 이상' },
-    starlight: { label: '별빛 VIP', icon: '✨', desc: '누적 충전 20만원 이상' }
+    basic: { label: '일반 회원', icon: '🌱', desc: '누적 충전 20만원 미만', min: 0 },
+    red: { label: '레드', icon: '❤️', desc: '누적 충전 20만원 이상', min: 200000 },
+    emerald: { label: '에메랄드', icon: '💚', desc: '누적 충전 40만원 이상', min: 400000 },
+    platinum: { label: '플래티넘', icon: '🤍', desc: '누적 충전 60만원 이상', min: 600000 },
+    diamond: { label: '다이아몬드', icon: '💎', desc: '누적 충전 80만원 이상', min: 800000 },
+    trinity: { label: '트리니티', icon: '👑', desc: '누적 충전 100만원 이상', min: 1000000 }
   };
 
+  // 충전 상품 (2026-11-28 대표 결정: 레드~트리니티 5단계)
   const TOPUP_PLANS = [
-    { id: 'plan_50k', amount: 50000, bonus: 2500, rate: '5%', badge: '가볍게 시작', badgeType: 'basic', desc: '어린이 3~4회 방문 추천' },
-    { id: 'plan_100k', amount: 100000, bonus: 10000, rate: '10%', badge: 'BEST 인기', badgeType: 'best', desc: '가족 주말 나들이 베스트' },
-    { id: 'plan_200k', amount: 200000, bonus: 30000, rate: '15%', badge: '별빛 VIP 승급', badgeType: 'vip', desc: '단골 가족·다자녀 최고 혜택' }
+    { id: 'plan_red', amount: 200000, bonus: 30000, rate: '15%', badge: '❤️ 레드', badgeType: 'basic', desc: '총 23만원 사용' },
+    { id: 'plan_emerald', amount: 400000, bonus: 80000, rate: '20%', badge: '💚 에메랄드', badgeType: 'best', desc: '총 48만원 사용' },
+    { id: 'plan_platinum', amount: 600000, bonus: 150000, rate: '25%', badge: '🤍 플래티넘', badgeType: 'vip', desc: '총 75만원 사용' },
+    { id: 'plan_diamond', amount: 800000, bonus: 240000, rate: '30%', badge: '💎 다이아몬드', badgeType: 'vip', desc: '총 104만원 사용' },
+    { id: 'plan_trinity', amount: 1000000, bonus: 350000, rate: '35%', badge: '👑 트리니티', badgeType: 'vip', desc: '총 135만원 사용' }
   ];
+  const MAX_BONUS_RATE = '35%';
+  // 직접 입력 금액: 해당 금액 이하 중 가장 높은 단계의 보너스율 적용, 20만원 미만은 보너스 없음
+  function bonusForAmount(amount) {
+    const a = Math.max(0, Number(amount) || 0);
+    const plan = TOPUP_PLANS.filter((p) => a >= p.amount).pop();
+    return plan ? Math.round(a * (plan.bonus / plan.amount)) : 0;
+  }
 
-  const PASS_PLANS = [
-    {
-      code: 'pass_child_5',
-      name: '어린이 기본권 5회 패스',
-      uses: 5,
-      normalPrice: 75000,
-      price: 68000,
-      validDays: 180,
-      badge: '회당 13,600원',
-      badgeType: 'basic',
-      desc: '실내 놀이동 + 야외 네트 2시간 · 유효기간 6개월'
-    },
-    {
-      code: 'pass_child_10',
-      name: '어린이 기본권 10회 패스',
-      uses: 10,
-      normalPrice: 150000,
-      price: 130000,
-      validDays: 365,
-      badge: 'BEST · 회당 13,000원',
-      badgeType: 'best',
-      desc: '가족 공유 가능 · 유효기간 12개월'
-    },
-    {
-      code: 'pass_combo_5',
-      name: '종합 이용권 5회 패스 (짚코스터 포함)',
-      uses: 5,
-      normalPrice: 105000,
-      price: 92000,
-      validDays: 180,
-      badge: '짚코스터 포함',
-      badgeType: 'vip',
-      desc: '기본 이용 + 짚코스터 1회 · 유효기간 6개월'
-    }
-  ];
+  // 회수권(다회권)은 판매하지 않음 (2026-11-28 대표 결정)
+  const PASS_PLANS = [];
 
+  // 매표 요금 — 운영 시스템 공식 요금표(bongplay-id.js PRODUCT_CATALOG)와 같은 값
+  // discountable: 봉화군민 20% 감면 대상 (입장권 계열만, 체험·용품 제외)
   const POS_CATALOG = [
-    { id: 'child_basic', name: '어린이 기본권 (실내+네트 2시간)', unitPrice: 15000, discountable: true },
-    { id: 'child_combo', name: '종합 이용권 (기본+짚코스터 1회)', unitPrice: 21000, discountable: true },
+    { id: 'child_basic', name: '기본이용권 (실내+네트챌린지 2시간)', unitPrice: 18000, discountable: true },
+    { id: 'child_combo', name: '종합이용권 (기본+짚코스터 1회)', unitPrice: 24000, discountable: true },
     { id: 'guardian', name: '보호자 입장권', unitPrice: 5000, discountable: true },
-    { id: 'socks', name: '논슬립 안전 양말 (별도 품목)', unitPrice: 3000, discountable: false }
+    { id: 'infant', name: '영유아 (36개월 미만)', unitPrice: 0, discountable: false },
+    { id: 'coaster_single', name: '짚코스터 1회 탑승권 (단품)', unitPrice: 9000, discountable: false },
+    { id: 'guardian_net', name: '보호자 네트 추가권', unitPrice: 3000, discountable: false },
+    { id: 'socks', name: '트램펄린 논슬립 양말', unitPrice: 3000, discountable: false }
   ];
 
-  const STAFF_MEMBERS = ['김나연', '홍성현', '김주성', '임주형'];
+  // 시범판 표시용. 운영판에서는 매표 프로그램 직원 로그인에서 가져온다 (공개 저장소에 직원 실명 미기재)
+  const STAFF_MEMBERS = ['매표 담당', '매표 보조', '현장 관리'];
 
   // Local UI State
   const ui = {
@@ -2690,17 +2671,17 @@ button {
     tab: 'home',
     state: null,
     topupSegment: 'cash', // 'cash' | 'pass'
-    selectedPlanId: 'plan_100k',
+    selectedPlanId: 'plan_red',
     customAmount: '',
-    selectedPaymentMethod: 'easy_pay',
+    selectedPaymentMethod: 'desk_card',
     historyFilter: 'all',
     couponTab: 'available', // 'available' | 'used'
     otpTimerId: null,
     staff: {
-      query: '4144',
-      staffName: '김나연',
+      query: '0000',
+      staffName: '매표 담당',
       applyResidentDiscount: true,
-      quantities: { child_basic: 1, child_combo: 0, guardian: 1, socks: 0 },
+      quantities: { child_basic: 1, child_combo: 0, guardian: 1, infant: 0, coaster_single: 0, guardian_net: 0, socks: 0 },
       usePassId: '',
       otpInput: '',
       lastResultMsg: null
@@ -2818,13 +2799,13 @@ button {
         <div class="logged-out-banner">
           <div style="font-size:38px;">🌲</div>
           <h2>작은 발걸음, 커다란 모험</h2>
-          <p>휴대폰 번호만으로 봉플레이 선결제 잔액과<br/>방문 스탬프·가족 공유 패스를 관리해 보세요.</p>
+          <p>휴대폰 번호만으로 봉플레이 선결제 잔액과<br/>방문 스탬프·가족 공유 지갑을 관리해 보세요.</p>
           <button type="button" class="btn-gold" id="btn-home-login">휴대폰 번호로 10초 시작하기</button>
         </div>
         <div class="partner-banner">
           <div>
             <span class="partner-tag">봉플레이 선결제 혜택 (초안)</span>
-            <h4>충전 시 최대 +15% 보너스 적립</h4>
+            <h4>충전 시 최대 +${MAX_BONUS_RATE} 보너스 적립</h4>
             <p>게이트 없이 매표소에서 뒤 4자리 + 안심코드로 바로 입장!</p>
           </div>
           <div class="partner-icon-box">💳</div>
@@ -2837,7 +2818,7 @@ button {
     const m = st.member;
     const w = st.wallet;
     const tot = totalBal(w);
-    const tier = TIERS[m.tier] || TIERS.sprout;
+    const tier = TIERS[m.tier] || TIERS.basic;
     const principalPct = tot > 0 ? Math.round((w.principalBalance / tot) * 100) : 100;
     const bonusPct = tot > 0 ? 100 - principalPct : 0;
 
@@ -2848,7 +2829,7 @@ button {
     const pendingHtml = pendingDeposits.length
       ? `<div class="pending-alert">
           <div>
-            <strong>⏳ 계좌이체 입금 대기 ${pendingDeposits.length}건</strong><br/>
+            <strong>⏳ 결제 확인 대기 ${pendingDeposits.length}건</strong><br/>
             <span>${won(pendingDeposits[0].totalAmount)} · 매표소 확인 후 자동 반영</span>
           </div>
           <button type="button" data-action="go-staff-approve">직원 승인 체험</button>
@@ -2945,14 +2926,6 @@ button {
         <p class="stamp-caption">앞으로 <strong>${m.stampGoal - m.stampCount}회</strong> 더 방문하시면 <strong>논슬립 안전 양말 무료 쿠폰</strong>이 자동 지급돼요!</p>
       </section>
 
-      <!-- 보유 다회권 패스 -->
-      <section class="card">
-        <div class="card-head">
-          <h3 class="card-title">🎫 보유 다회권 패스</h3>
-          <button type="button" class="card-link" data-goto-tab="topup" data-segment="pass">패스 추가 →</button>
-        </div>
-        ${passesHtml}
-      </section>
 
       <!-- 이웃 상생 제휴 배너 -->
       <section class="partner-banner">
@@ -3009,15 +2982,7 @@ button {
       const customVal = Math.max(0, Number(String(ui.customAmount).replace(/\D/g, '')) || 0);
       const isCustom = ui.selectedPlanId === 'custom';
       const payAmount = isCustom ? customVal : selectedPlan.amount;
-      const bonusAmount = isCustom
-        ? payAmount >= 200000
-          ? Math.round(payAmount * 0.15)
-          : payAmount >= 100000
-          ? Math.round(payAmount * 0.1)
-          : payAmount >= 50000
-          ? Math.round(payAmount * 0.05)
-          : 0
-        : selectedPlan.bonus;
+      const bonusAmount = isCustom ? bonusForAmount(payAmount) : selectedPlan.bonus;
 
       bodyHtml = `
         <div class="plan-stack">
@@ -3096,13 +3061,9 @@ button {
     root.innerHTML = `
       <div class="draft-notice">
         <span>💡</span>
-        <span><strong>UI/UX 시뮬레이션 초안</strong> — 아래 충전 보너스율과 다회권 가격은 체험용 예시이며, 실제 운영 정책 확정 후 Neon DB와 연동됩니다.</span>
+        <span><strong>시범판</strong> — 충전 단계·보너스율은 2026-11-28 대표 결정안입니다. 운영 DB 연결 전이라 실제 결제·잔액에는 반영되지 않습니다.</span>
       </div>
 
-      <div class="segment-bar" role="tablist">
-        <button type="button" class="segment-btn ${ui.topupSegment === 'cash' ? 'active' : ''}" data-seg="cash">💰 금액 선결제 충전</button>
-        <button type="button" class="segment-btn ${ui.topupSegment === 'pass' ? 'active' : ''}" data-seg="pass">🎫 횟수 패스 구매</button>
-      </div>
 
       ${bodyHtml}
     `;
@@ -3126,12 +3087,12 @@ button {
     if (customInput) {
       customInput.addEventListener('input', (e) => {
         ui.customAmount = e.target.value;
-        ui.selectedPlanId = e.target.value ? 'custom' : 'plan_100k';
+        ui.selectedPlanId = e.target.value ? 'custom' : 'plan_red';
         renderTopup();
         const fresh = $('#input-custom-amt', root);
         if (fresh) {
           fresh.focus();
-          fresh.setSelectionRange(fresh.value.length, fresh.value.length);
+          try { fresh.setSelectionRange(fresh.value.length, fresh.value.length); } catch (e) {} // number 입력칸은 지원 안 함
         }
       });
     }
@@ -3142,15 +3103,7 @@ button {
         const selectedPlan = TOPUP_PLANS.find((p) => p.id === ui.selectedPlanId);
         const isCustom = ui.selectedPlanId === 'custom';
         const amount = isCustom ? Number(ui.customAmount) || 0 : selectedPlan.amount;
-        const bonus = isCustom
-          ? amount >= 200000
-            ? Math.round(amount * 0.15)
-            : amount >= 100000
-            ? Math.round(amount * 0.1)
-            : amount >= 50000
-            ? Math.round(amount * 0.05)
-            : 0
-          : selectedPlan.bonus;
+        const bonus = isCustom ? bonusForAmount(amount) : selectedPlan.bonus;
         openCheckoutSheet({ kind: 'topup', title: `선결제 ${won(amount)} 충전`, amount, bonus });
       });
     }
@@ -3193,7 +3146,7 @@ button {
             <div class="tx-title">${escapeHtml(tx.title)}</div>
             <div class="tx-meta">
               <span>${formatDateTime(tx.createdAt)}</span>
-              ${isPending ? '<span class="status-badge pending">입금 확인 대기</span>' : `<span>· ${escapeHtml(tx.staffName || '매표소')}</span>`}
+              ${isPending ? '<span class="status-badge pending">결제 확인 대기</span>' : `<span>· ${escapeHtml(tx.staffName || '매표소')}</span>`}
             </div>
           </div>
         </div>
@@ -3231,7 +3184,6 @@ button {
       { id: 'topup', label: '충전' },
       { id: 'deduct', label: '사용' },
       { id: 'bonus', label: '보너스' },
-      { id: 'pass', label: '패스' },
       { id: 'refund', label: '환불' }
     ];
 
@@ -3345,7 +3297,7 @@ button {
           <button type="button" class="card-link" id="btn-add-family">+ 가족 추가</button>
         </div>
         <p style="margin:0 0 10px;font-size:12.5px;color:var(--ink-500);">
-          배우자나 조부모님 번호를 등록하면 함께 선결제 잔액과 다회권을 사용할 수 있어요.
+          배우자나 조부모님 번호를 등록하면 함께 선결제 잔액을 사용할 수 있어요.
         </p>
 
         ${
@@ -3410,7 +3362,7 @@ button {
     const root = $('#tab-my');
     const st = ui.state;
     const m = st.member;
-    const tier = TIERS[m.tier] || TIERS.sprout;
+    const tier = TIERS[m.tier] || TIERS.basic;
 
     root.innerHTML = `
       <section class="card">
@@ -3464,8 +3416,8 @@ button {
             <span class="hint num">환불 가능 원금 ${won(st.wallet.principalBalance)} →</span>
           </button>
           <button type="button" class="menu-btn" id="btn-open-neon-info">
-            <span>🔌 Neon PostgreSQL 연동 상태</span>
-            <span class="hint">Mock 어댑터 대기 →</span>
+            <span>🔌 운영 DB 연동 상태</span>
+            <span class="hint">시범판 (미연결) →</span>
           </button>
           <button type="button" class="menu-btn" id="btn-my-reset">
             <span>🔄 데모 데이터 초기화</span>
@@ -3609,12 +3561,12 @@ button {
   // 2) Checkout Bottom Sheet (Topup / Pass)
   function openCheckoutSheet({ kind, title, amount, bonus, pass }) {
     if (kind === 'pass' && ui.selectedPaymentMethod === 'bank_transfer') {
-      ui.selectedPaymentMethod = 'easy_pay';
+      ui.selectedPaymentMethod = 'desk_card';
     }
+    // 온라인 간편결제(PG)는 계약되어 있지 않음 → 매표소 결제 또는 계좌이체 후 직원 확인으로 반영
     const methods = [
-      { id: 'easy_pay', icon: '⚡', label: '간편결제 (카카오 · 네이버 · 토스)', sub: '결제 즉시 선결제 지갑에 반영됩니다.' },
-      { id: 'desk_card', icon: '🏪', label: '매표소 현장 결제 (카드 · 현금)', sub: '매표 데스크 결제와 동시에 적립됩니다.' },
-      { id: 'bank_transfer', icon: '🏦', label: '무통장 계좌이체 (입금 확인 대기)', sub: '입금 대기 등록 후 직원 확인 시 잔액 반영' }
+      { id: 'desk_card', icon: '🏪', label: '매표소에서 결제 (카드 · 현금 · 봉화사랑상품권)', sub: '매표 직원이 결제를 확인하면 잔액에 반영됩니다.' },
+      { id: 'bank_transfer', icon: '🏦', label: '계좌이체 · IBK기업은행 688-054666-04-010', sub: '입금자명은 보호자 성함으로. 입금 확인 후 직원이 반영합니다.' }
     ];
 
     function drawSheet() {
@@ -3680,7 +3632,7 @@ button {
             closeSheet();
             await refreshState();
             if (res.tx.status === 'pending_deposit') {
-              showToast('계좌이체 입금 대기 건이 등록되었습니다! 직원 화면에서 승인해 보세요.');
+              showToast('충전 요청이 등록되었습니다. 매표소 결제 또는 입금이 확인되면 잔액에 반영됩니다.');
             } else {
               showToast(`🎉 ${won(amount + bonus)} 충전 완료! (원금 ${won(amount)} + 보너스 ${won(bonus)})`);
             }
@@ -3752,7 +3704,7 @@ button {
         </div>
 
         <div class="receipt-divider"></div>
-        <div class="receipt-row"><span class="k">처리 상태</span><span class="v">${tx.status === 'pending_deposit' ? '⏳ 입금 확인 대기' : '✅ 정상 처리'}</span></div>
+        <div class="receipt-row"><span class="k">처리 상태</span><span class="v">${tx.status === 'pending_deposit' ? '⏳ 결제 확인 대기' : '✅ 정상 처리'}</span></div>
         <div class="receipt-row"><span class="k">담당 / 결제수단</span><span class="v">${escapeHtml(tx.staffName || '-')}</span></div>
         <div class="receipt-row" style="align-items:center;">
           <span class="k">중복방지 키 (DB)</span>
@@ -3975,18 +3927,18 @@ button {
   function openNeonInfoSheet() {
     openSheet(`
       <div class="sheet-header">
-        <h3 class="sheet-title">🔌 Neon PostgreSQL 연동 준비 현황</h3>
+        <h3 class="sheet-title">🔌 운영 DB(Supabase) 연동 현황</h3>
         <button type="button" class="sheet-close" id="btn-close-sheet">×</button>
       </div>
       <div class="receipt-paper">
-        <div class="receipt-row"><span class="k">현재 어댑터 모드</span><span class="v">Mock (localStorage)</span></div>
+        <div class="receipt-row"><span class="k">현재 모드</span><span class="v">시범판 (이 기기 저장소)</span></div>
         <div class="receipt-row"><span class="k">교체 대상 파일</span><span class="v">js/api-adapter.js</span></div>
-        <div class="receipt-row"><span class="k">DDL & API 계약서</span><span class="v">NEON_API_CONTRACT.md</span></div>
+        <div class="receipt-row"><span class="k">연동 설계</span><span class="v">SUPABASE_연동검토.md</span></div>
         <div class="receipt-row"><span class="k">원금/보너스 분리</span><span class="v">✅ 스키마 반영</span></div>
         <div class="receipt-row"><span class="k">이중차감 방지 멱등키</span><span class="v">✅ idempotencyKey</span></div>
       </div>
       <p style="font-size:12.5px;color:var(--ink-500);margin:0 0 14px;">
-        UI 코드(index.html, js/app.js)는 DB 로직과 완전히 분리되어 있습니다. 백엔드 담당 에이전트가 <strong>js/api-adapter.js</strong>만 Neon API 엔드포인트로 연결하면 즉시 실서비스로 전환됩니다.
+        시범판 기록은 실제 잔액이 아닙니다. 운영 전환에는 운영 DB 서버 함수 설치, 휴대폰 본인 확인, 매표 프로그램의 결제수단·마감정산 연동이 필요합니다.
       </p>
       <button type="button" class="btn-primary" id="btn-neon-ok">확인</button>
     `);
@@ -4033,7 +3985,7 @@ button {
     root.innerHTML = `
       <div class="staff-header">
         <div>
-          <h2>🧑‍💼 봉플레이 팔각 매표동 · 직원 차감 시뮬레이터</h2>
+          <h2>🧑‍💼 봉플레이 매표동 · 직원 차감 시뮬레이터</h2>
           <p>고객 앱과 실시간 상태를 공유합니다. 뒤 4자리 조회 → 품목 선택 → 1회용 코드 입력으로 바로 차감해 보세요.</p>
         </div>
         <div class="staff-select-pill">
@@ -4052,7 +4004,7 @@ button {
               <h3 class="card-title">🔍 회원 조회 (뒤 4자리 / 이름)</h3>
             </div>
             <div class="search-row">
-              <input id="staff-search-input" class="text-input num" value="${escapeHtml(ui.staff.query)}" placeholder="뒤 4자리 예: 4144" />
+              <input id="staff-search-input" class="text-input num" value="${escapeHtml(ui.staff.query)}" placeholder="뒤 4자리 예: 0000" />
               <button type="button" class="btn-search" id="btn-staff-search">조회</button>
             </div>
           </div>
@@ -4069,7 +4021,6 @@ button {
             <div class="staff-member-meta">
               <span class="staff-meta-chip">🌲 스탬프 ${m.stampCount}/${m.stampGoal}</span>
               <span class="staff-meta-chip">👶 자녀 ${st.children.map((c) => c.name).join('·') || '미등록'}</span>
-              <span class="staff-meta-chip">🎫 보유 패스 ${activePasses.reduce((a, p) => a + p.remainingUses, 0)}회</span>
             </div>
           </div>
 
@@ -4077,7 +4028,7 @@ button {
             pendingDeposits.length
               ? `<div class="card" style="margin-bottom:0;background:var(--gold-50);border-color:rgba(229,165,36,0.45);">
                   <div class="card-head" style="margin-bottom:8px;">
-                    <h3 class="card-title">⏳ 계좌이체 입금 확인 대기 (${pendingDeposits.length}건)</h3>
+                    <h3 class="card-title">⏳ 충전 결제 확인 대기 (${pendingDeposits.length}건)</h3>
                   </div>
                   ${pendingDeposits
                     .map(
@@ -4087,7 +4038,7 @@ button {
                         <strong>${escapeHtml(p.title)}</strong><br/>
                         <span style="color:var(--ink-500);">${formatDateTime(p.createdAt)}</span>
                       </div>
-                      <button type="button" class="coupon-btn" data-approve-tx="${p.id}">입금 승인</button>
+                      <button type="button" class="coupon-btn" data-approve-tx="${p.id}">결제 확인</button>
                     </div>
                   `
                     )
@@ -4101,15 +4052,7 @@ button {
               <h3 class="card-title">⚡ 매표소 현장 즉시 충전</h3>
             </div>
             <div class="quick-topup-grid">
-              <button type="button" class="quick-topup-btn num" data-quick-topup="50000" data-quick-bonus="2500">
-                50,000원<small>+2,500원</small>
-              </button>
-              <button type="button" class="quick-topup-btn num" data-quick-topup="100000" data-quick-bonus="10000">
-                100,000원<small>+10,000원</small>
-              </button>
-              <button type="button" class="quick-topup-btn num" data-quick-topup="200000" data-quick-bonus="30000">
-                200,000원<small>+30,000원</small>
-              </button>
+              ${TOPUP_PLANS.map((p) => `<button type="button" class="quick-topup-btn num" data-quick-topup="${p.amount}" data-quick-bonus="${p.bonus}">${p.badge}<br/>${won(p.amount)}<small>+${won(p.bonus)}</small></button>`).join('')}
             </div>
           </div>
         </div>
@@ -4275,7 +4218,7 @@ button {
       btn.addEventListener('click', async () => {
         try {
           const res = await window.MembershipAPI.approvePendingTopup(btn.dataset.approveTx, ui.staff.staffName);
-          showToast(`✅ 계좌이체 승인 완료! 총 잔액 ${won(res.tx.balanceAfter)}`);
+          showToast(`✅ 결제 확인 완료! 총 잔액 ${won(res.tx.balanceAfter)}`);
           await refreshState();
         } catch (err) {
           showToast(err.message);
