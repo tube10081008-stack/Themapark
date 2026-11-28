@@ -150,3 +150,6 @@ COORD-007 / Ben / ben/COORD-007-live-targets / 기준 ed5a2ce / 운영 대상 �
 
 ## BEN-20261128-live-source
 - Ben / ben/BEN-20261128-live-source / 기준 345a6b7 / 운영 소스 93개와 배포 manifest, PR40 승인 건 재시도 통합 / 브라우저·DB 분리 검증 후 동일 소스 ZIP / 진행 중
+
+## CLAUDE-016 매표 대기정보 조회 401 수정
+- 클로이 / claude/CLAUDE-016-queue-lookup-rpc / 기준 3116a3d(ben/BEN-20261128-live-source, r19) / 01_봉플레이_운영시스템/pages/consent-desk.html / r19 resolveQueueForIssue가 anon 권한 없는 ticket_queue를 직접 읽어 모든 결제 확인이 401로 중단 → 직원 RPC get_staff_queue_list로 교체, 승인 후 재시도는 조회 실패로 막지 않음, 결제 처리 예외를 창구에 표시 / 함수 단위 시험 10건·인라인 스크립트 문법·브라우저 로드 확인, 운영 결제 흐름 미확인 / 진행 중
