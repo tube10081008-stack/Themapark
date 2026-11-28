@@ -1,0 +1,13 @@
+--- a/01_봉플레이_운영시스템/assets/bongplay-id.js	2026-11-28 07:15:37.583933046 +0000
++++ b/01_봉플레이_운영시스템/assets/bongplay-id.js	2026-11-28 07:52:59.361251417 +0000
+@@ -32,7 +32,9 @@
+   }
+ 
+   function getLocalYmdCompact(dateStr) {
+-    const d = dateStr ? new Date(dateStr) : new Date();
++    let d = dateStr ? new Date(dateStr) : new Date();
++    // [CLAUDE-014] 날짜로 읽을 수 없는 값(예: visit_id 문자열)이 들어오면 NaN 대신 오늘 날짜를 쓴다
++    if (isNaN(d.getTime())) d = new Date();
+     const y = d.getFullYear();
+     const m = String(d.getMonth() + 1).padStart(2, '0');
+     const day = String(d.getDate()).padStart(2, '0');
