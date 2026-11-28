@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#194B3B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>리틀포레스트 봉플레이 · 선결제 멤버십</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 상단 시뮬레이터 모드 전환 바 (고객 앱 ↔ 매표 직원 데스크) -->
+  <header class="sim-toolbar" role="banner">
+    <div class="sim-toolbar-inner">
+      <div class="sim-brand">
+        <span class="sim-brand-dot" aria-hidden="true"></span>
+        <span class="sim-brand-text">봉플레이 선결제 멤버십 UI/UX 초안</span>
+      </div>
+
+      <div class="sim-mode-switch" role="tablist" aria-label="화면 시점 전환">
+        <button type="button" class="sim-mode-btn active" id="mode-customer-btn" data-mode="customer" role="tab" aria-selected="true">
+          📱 고객 앱
+        </button>
+        <button type="button" class="sim-mode-btn" id="mode-staff-btn" data-mode="staff" role="tab" aria-selected="false">
+          🧑‍💼 매표 직원 차감
+        </button>
+      </div>
+
+      <div class="sim-meta">
+        <span class="db-pill" title="Neon PostgreSQL 연결 전 Mock DB로 동작 중">⚡ Neon DB 대기 (Mock)</span>
+        <button type="button" class="sim-reset-btn" id="btn-global-reset" title="시뮬레이션 데이터 초기화">초기화</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <!-- ============================================================
+         VIEW 1: 고객용 모바일 앱형 웹 (PWA)
+         ============================================================ -->
+    <section id="view-customer" class="view-panel active" aria-label="고객 선결제 멤버십 앱">
+      <div class="phone-shell">
+        <!-- 앱 상단 헤더 -->
+        <div class="app-header">
+          <div class="brand-lockup">
+            <div class="brand-emblem" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L5 11h4l-3 6h12l-3-6h4L12 2z"></path>
+                <path d="M12 17v5"></path>
+              </svg>
+            </div>
+            <div class="brand-text-wrap">
+              <span class="brand-sub">LITTLE FOREST · BONGPLAY</span>
+              <span class="brand-title">봉플레이 멤버십</span>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <span class="resident-chip" id="header-resident-chip">🌲 봉화군민 20%</span>
+            <button type="button" class="header-icon-btn" id="btn-quick-checkin" title="매표소 현장 사용 코드 열기" aria-label="매표소 현장 사용 코드 열기">
+              🎟️
+            </button>
+          </div>
+        </div>
+
+        <!-- 스크롤 가능한 탭 본문 -->
+        <div class="app-body" id="app-body">
+          <!-- TAB 1: 홈 -->
+          <div id="tab-home" class="tab-screen active"></div>
+
+          <!-- TAB 2: 선결제 충전 / 다회권 -->
+          <div id="tab-topup" class="tab-screen"></div>
+
+          <!-- TAB 3: 이용/충전 내역 -->
+          <div id="tab-history" class="tab-screen"></div>
+
+          <!-- TAB 4: 혜택 / 쿠폰 / 가족공유 -->
+          <div id="tab-benefits" class="tab-screen"></div>
+
+          <!-- TAB 5: 마이페이지 -->
+          <div id="tab-my" class="tab-screen"></div>
+        </div>
+
+        <!-- 앱 하단 고정 5탭 바 -->
+        <nav class="bottom-nav" aria-label="하단 메뉴">
+          <button type="button" class="nav-item active" data-tab="home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path></svg>
+            <span>홈</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="topup">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"></rect><path d="M2 10h20"></path><path d="M6 15h4"></path></svg>
+            <span>충전</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="history">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16v18l-3-2-2.5 2-2.5-2-2.5 2-2.5-2-3 2V3z"></path><path d="M8 8h8"></path><path d="M8 12h6"></path></svg>
+            <span>내역</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="benefits" id="nav-benefits-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"></rect><path d="M12 8v13"></path><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"></path></svg>
+            <span>혜택</span>
+            <span class="nav-badge" id="nav-coupon-badge" style="display:none;">0</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="my">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20a8 8 0 0 1 16 0"></path></svg>
+            <span>마이</span>
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         VIEW 2: 매표소 직원 차감 시뮬레이터 (태블릿 POS 화면)
+         ============================================================ -->
+    <section id="view-staff" class="view-panel" aria-label="매표소 직원 차감 시뮬레이터">
+      <div class="staff-shell" id="staff-root"></div>
+    </section>
+  </main>
+
+  <!-- 공용 바텀시트 / 모달 컨테이너 -->
+  <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
+    <div class="sheet" id="modal-sheet" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/api-adapter.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

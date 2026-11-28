@@ -1,0 +1,4406 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#194B3B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>리틀포레스트 봉플레이 · 선결제 멤버십</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+/* ==========================================================================
+   리틀포레스트 봉플레이 — 선결제 멤버십 모바일 앱형 웹 UI/UX
+   Brand Palette: Forest Green #194B3B · Sun Gold #F3BC49 · Adventure Orange #E87A37 · Cream #FBFAF5
+   ========================================================================== */
+
+:root {
+  --forest-950: #0c2920;
+  --forest-900: #0f382b;
+  --forest-800: #194b3b;
+  --forest-700: #23614d;
+  --forest-600: #2f7a62;
+  --forest-100: #e7f1ec;
+  --forest-50: #f2f7f4;
+
+  --gold-500: #e5a524;
+  --gold-400: #f3bc49;
+  --gold-300: #f6dd88;
+  --gold-100: #fff6dc;
+  --gold-50: #fffbf0;
+
+  --orange-500: #e87a37;
+  --orange-600: #d36422;
+  --orange-100: #fdeee4;
+
+  --cream-bg: #f6f5ee;
+  --app-bg: #fbfaf5;
+  --sage-surface: #edf2e7;
+  --card-bg: #ffffff;
+
+  --ink-900: #16231d;
+  --ink-700: #35473f;
+  --ink-500: #63756c;
+  --ink-400: #8a9b92;
+  --line-soft: rgba(25, 75, 59, 0.1);
+  --line-med: rgba(25, 75, 59, 0.18);
+
+  --danger: #d64545;
+  --danger-bg: #fdecec;
+  --success: #1d8a56;
+  --success-bg: #e7f6ee;
+
+  --radius-xl: 24px;
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 2px 10px rgba(15, 56, 43, 0.05);
+  --shadow-md: 0 8px 24px rgba(15, 56, 43, 0.09);
+  --shadow-lg: 0 18px 46px rgba(12, 41, 32, 0.16);
+  --shadow-card: 0 14px 32px rgba(15, 56, 43, 0.24);
+
+  --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  color: var(--ink-900);
+  background: var(--cream-bg);
+  min-height: 100%;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+/* ==========================================================================
+   Top Workspace / Mode Switcher Toolbar (Customer App <-> Staff Desk Simulator)
+   ========================================================================== */
+.sim-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: rgba(15, 56, 43, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sim-toolbar-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sim-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.sim-brand-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold-400);
+  box-shadow: 0 0 0 3px rgba(243, 188, 73, 0.25);
+}
+
+.sim-mode-switch {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  gap: 3px;
+}
+
+.sim-mode-btn {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.78);
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sim-mode-btn.active {
+  background: #ffffff;
+  color: var(--forest-900);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+
+.sim-mode-btn:hover:not(.active) {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.sim-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.db-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(243, 188, 73, 0.18);
+  color: var(--gold-300);
+  border: 1px solid rgba(243, 188, 73, 0.35);
+}
+
+.sim-reset-btn {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.9);
+  transition: background 0.18s;
+}
+
+.sim-reset-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* ==========================================================================
+   Stage Container & Mobile Phone Frame (Desktop/Tablet)
+   ========================================================================== */
+.stage-wrap {
+  padding: 20px 16px 36px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: calc(100vh - 54px);
+  background:
+    radial-gradient(circle at 15% 10%, rgba(243, 188, 73, 0.14), transparent 36%),
+    radial-gradient(circle at 85% 20%, rgba(25, 75, 59, 0.11), transparent 40%),
+    var(--cream-bg);
+}
+
+.view-panel {
+  display: none;
+  width: 100%;
+}
+
+.view-panel.active {
+  display: flex;
+  justify-content: center;
+}
+
+/* Mobile App Shell */
+.phone-shell {
+  width: 100%;
+  max-width: 430px;
+  min-height: 580px;
+  height: calc(100vh - 96px);
+  max-height: 860px;
+  background: var(--app-bg);
+  border-radius: 34px;
+  box-shadow: var(--shadow-lg), 0 0 0 1px rgba(25, 75, 59, 0.12);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* App Top Header */
+.app-header {
+  flex-shrink: 0;
+  background: rgba(251, 250, 245, 0.92);
+  backdrop-filter: blur(10px);
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 20;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-emblem {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--forest-800), var(--forest-950));
+  display: grid;
+  place-items: center;
+  color: var(--gold-400);
+  box-shadow: 0 4px 12px rgba(25, 75, 59, 0.22);
+  flex-shrink: 0;
+}
+
+.brand-text-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-sub {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--forest-600);
+  text-transform: uppercase;
+}
+
+.brand-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--ink-900);
+  letter-spacing: -0.02em;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.resident-chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--forest-100);
+  color: var(--forest-800);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.header-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--card-bg);
+  border: 1px solid var(--line-soft);
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  color: var(--forest-800);
+  transition: transform 0.15s, background 0.15s;
+}
+
+.header-icon-btn:active {
+  transform: scale(0.94);
+}
+
+/* Scrollable Main Area */
+.app-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 14px 16px 26px;
+  scroll-behavior: smooth;
+}
+
+.app-body::-webkit-scrollbar {
+  width: 5px;
+}
+
+.app-body::-webkit-scrollbar-thumb {
+  background: rgba(25, 75, 59, 0.16);
+  border-radius: 99px;
+}
+
+.tab-screen {
+  display: none;
+  animation: fadeSlideUp 0.22s ease;
+}
+
+.tab-screen.active {
+  display: block;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Bottom Navigation Bar (5 Tabs) */
+.bottom-nav {
+  flex-shrink: 0;
+  background: #ffffff;
+  border-top: 1px solid var(--line-soft);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 25;
+  box-shadow: 0 -4px 18px rgba(15, 56, 43, 0.05);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  color: var(--ink-400);
+  font-size: 11px;
+  font-weight: 700;
+  transition: color 0.16s, background 0.16s;
+  position: relative;
+}
+
+.nav-item svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.9;
+}
+
+.nav-item.active {
+  color: var(--forest-800);
+}
+
+.nav-item.active::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 22px;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--forest-800);
+}
+
+.nav-badge {
+  position: absolute;
+  top: 3px;
+  right: 14px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--orange-500);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+/* ==========================================================================
+   Home Screen Components
+   ========================================================================== */
+.logged-out-banner {
+  background: linear-gradient(135deg, var(--forest-800), var(--forest-950));
+  color: #fff;
+  border-radius: var(--radius-xl);
+  padding: 26px 20px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 16px;
+}
+
+.logged-out-banner h2 {
+  margin: 10px 0 6px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.logged-out-banner p {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* Digital Membership Card */
+.member-card {
+  position: relative;
+  border-radius: var(--radius-xl);
+  padding: 20px 18px 18px;
+  color: #ffffff;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(243, 188, 73, 0.3), transparent 44%),
+    radial-gradient(circle at 12% 95%, rgba(47, 122, 98, 0.42), transparent 50%),
+    linear-gradient(140deg, #1d5644 0%, #113b2e 55%, #0a251d 100%);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.member-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 18px 18px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.member-card-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.mc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.tier-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 800;
+  background: rgba(243, 188, 73, 0.22);
+  color: var(--gold-300);
+  border: 1px solid rgba(243, 188, 73, 0.4);
+}
+
+.mc-phone-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.12);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.mc-owner {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mc-balance-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.mc-balance {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.mc-balance small {
+  font-size: 17px;
+  font-weight: 700;
+  margin-left: 2px;
+  color: var(--gold-300);
+}
+
+.mc-split-box {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.mc-split-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 7px;
+  gap: 8px;
+}
+
+.mc-split-labels span strong {
+  color: #fff;
+  font-weight: 800;
+}
+
+.mc-split-labels .bonus-txt {
+  color: var(--gold-300);
+}
+
+.mc-ratio-bar {
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  display: flex;
+}
+
+.mc-ratio-principal {
+  background: #6ee7b7;
+  height: 100%;
+  transition: width 0.35s ease;
+}
+
+.mc-ratio-bonus {
+  background: var(--gold-400);
+  height: 100%;
+  transition: width 0.35s ease;
+}
+
+.mc-children {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.child-chip {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.13);
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.child-chip-add {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px dashed rgba(255, 255, 255, 0.4);
+  color: var(--gold-300);
+}
+
+.mc-cta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 8px;
+}
+
+.mc-btn-topup {
+  height: 46px;
+  border-radius: var(--radius-md);
+  background: var(--gold-400);
+  color: var(--forest-950);
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+  transition: transform 0.14s, filter 0.14s;
+}
+
+.mc-btn-use {
+  height: 46px;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  color: var(--forest-900);
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+  transition: transform 0.14s, background 0.14s;
+}
+
+.mc-btn-topup:active,
+.mc-btn-use:active {
+  transform: scale(0.97);
+}
+
+/* Pending Deposit Alert Strip */
+.pending-alert {
+  background: var(--gold-100);
+  border: 1px solid rgba(229, 165, 36, 0.45);
+  border-radius: var(--radius-md);
+  padding: 11px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 12.5px;
+  color: #6b4700;
+}
+
+.pending-alert button {
+  flex-shrink: 0;
+  background: var(--forest-800);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+}
+
+/* Generic Section Card */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  border: 1px solid var(--line-soft);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 14px;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink-900);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.card-link {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--forest-700);
+}
+
+/* Forest Visit Stamp Card */
+.stamp-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.stamp-slot {
+  aspect-ratio: 1;
+  border-radius: 16px;
+  border: 1.5px dashed rgba(25, 75, 59, 0.24);
+  background: var(--forest-50);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-400);
+  transition: transform 0.2s;
+}
+
+.stamp-slot.filled {
+  border-style: solid;
+  border-color: var(--forest-800);
+  background: linear-gradient(135deg, var(--forest-700), var(--forest-900));
+  color: var(--gold-300);
+  box-shadow: 0 4px 10px rgba(25, 75, 59, 0.22);
+}
+
+.stamp-slot.reward:not(.filled) {
+  border-color: var(--orange-500);
+  background: var(--orange-100);
+  color: var(--orange-600);
+}
+
+.stamp-icon {
+  font-size: 19px;
+  line-height: 1;
+}
+
+.stamp-caption {
+  font-size: 12.5px;
+  color: var(--ink-500);
+  margin: 0;
+}
+
+.stamp-caption strong {
+  color: var(--forest-800);
+}
+
+/* Pass Summary Mini Card */
+.pass-mini {
+  background: var(--sage-surface);
+  border-radius: var(--radius-md);
+  padding: 13px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pass-mini + .pass-mini {
+  margin-top: 8px;
+}
+
+.pass-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--forest-900);
+  margin-bottom: 3px;
+}
+
+.pass-sub {
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+.pass-pips {
+  display: flex;
+  gap: 4px;
+  margin-top: 7px;
+}
+
+.pass-pip {
+  width: 14px;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(25, 75, 59, 0.16);
+}
+
+.pass-pip.left {
+  background: var(--forest-700);
+}
+
+.pass-count-badge {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.pass-count-badge strong {
+  display: block;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--forest-800);
+}
+
+.pass-count-badge span {
+  font-size: 11px;
+  color: var(--ink-500);
+  font-weight: 600;
+}
+
+/* Partner Cafe Inhawon Banner */
+.partner-banner {
+  background: linear-gradient(135deg, #fff8eb 0%, #f9ecd2 100%);
+  border: 1px solid rgba(232, 122, 55, 0.28);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.partner-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--orange-600);
+  background: rgba(232, 122, 55, 0.14);
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 5px;
+}
+
+.partner-banner h4 {
+  margin: 0 0 3px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #462a10;
+}
+
+.partner-banner p {
+  margin: 0;
+  font-size: 12px;
+  color: #745132;
+}
+
+.partner-icon-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  box-shadow: 0 4px 12px rgba(116, 81, 50, 0.12);
+  flex-shrink: 0;
+}
+
+/* Ledger Row */
+.tx-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.tx-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  width: 100%;
+  transition: background 0.14s;
+  border-radius: 10px;
+}
+
+.tx-row:last-child {
+  border-bottom: none;
+}
+
+.tx-row:hover {
+  background: var(--forest-50);
+}
+
+.tx-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.tx-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.tx-ico.topup {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.tx-ico.bonus {
+  background: var(--gold-100);
+  color: #a87100;
+}
+
+.tx-ico.deduct,
+.tx-ico.pass_use {
+  background: var(--forest-100);
+  color: var(--forest-800);
+}
+
+.tx-ico.pass_buy {
+  background: var(--orange-100);
+  color: var(--orange-600);
+}
+
+.tx-ico.refund {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.tx-info {
+  min-width: 0;
+}
+
+.tx-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+
+.tx-meta {
+  font-size: 11.5px;
+  color: var(--ink-500);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.status-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+}
+
+.status-badge.pending {
+  background: var(--gold-100);
+  color: #9a6500;
+}
+
+.tx-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.tx-amt {
+  font-size: 14.5px;
+  font-weight: 800;
+}
+
+.tx-amt.plus {
+  color: var(--success);
+}
+
+.tx-amt.minus {
+  color: var(--ink-900);
+}
+
+.tx-amt.pending {
+  color: #a87100;
+}
+
+.tx-bal {
+  font-size: 11px;
+  color: var(--ink-400);
+  margin-top: 1px;
+}
+
+/* ==========================================================================
+   Topup & Pass Purchase Screen
+   ========================================================================== */
+.draft-notice {
+  background: var(--forest-50);
+  border: 1px solid rgba(25, 75, 59, 0.14);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--forest-800);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.segment-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--sage-surface);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  margin-bottom: 14px;
+}
+
+.segment-btn {
+  height: 40px;
+  border-radius: 11px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink-500);
+  transition: all 0.18s;
+}
+
+.segment-btn.active {
+  background: #ffffff;
+  color: var(--forest-900);
+  box-shadow: 0 2px 8px rgba(15, 56, 43, 0.1);
+}
+
+.plan-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.plan-card {
+  width: 100%;
+  text-align: left;
+  background: #ffffff;
+  border: 2px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  padding: 15px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+  transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
+}
+
+.plan-card.selected {
+  border-color: var(--forest-800);
+  background: var(--forest-50);
+  box-shadow: 0 6px 18px rgba(25, 75, 59, 0.1);
+}
+
+.plan-badge {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 5px;
+}
+
+.plan-badge.best {
+  background: var(--gold-400);
+  color: var(--forest-950);
+}
+
+.plan-badge.vip {
+  background: var(--forest-800);
+  color: var(--gold-300);
+}
+
+.plan-badge.basic {
+  background: var(--sage-surface);
+  color: var(--forest-800);
+}
+
+.plan-price {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--ink-900);
+}
+
+.plan-sub {
+  font-size: 12px;
+  color: var(--ink-500);
+  margin-top: 2px;
+}
+
+.plan-bonus-pill {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.plan-bonus-pill strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--orange-600);
+}
+
+.plan-bonus-pill span {
+  font-size: 11.5px;
+  color: var(--ink-500);
+}
+
+.custom-amount-box {
+  background: #fff;
+  border: 1.5px solid var(--line-med);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.custom-amount-box label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-500);
+  margin-bottom: 6px;
+}
+
+.custom-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.text-input {
+  width: 100%;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line-med);
+  padding: 0 12px;
+  font-size: 14.5px;
+  font-weight: 700;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.16s;
+}
+
+.text-input:focus {
+  border-color: var(--forest-800);
+}
+
+.summary-box {
+  background: var(--forest-900);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 15px 16px;
+  margin-bottom: 14px;
+}
+
+.summary-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.78);
+  margin-bottom: 6px;
+}
+
+.summary-line.total {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 0;
+}
+
+.summary-line .gold {
+  color: var(--gold-300);
+  font-weight: 800;
+}
+
+/* Primary Buttons */
+.btn-primary {
+  width: 100%;
+  height: 50px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--forest-700), var(--forest-900));
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-shadow: 0 8px 18px rgba(25, 75, 59, 0.24);
+  transition: transform 0.14s, opacity 0.14s;
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-gold {
+  width: 100%;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--gold-400);
+  color: var(--forest-950);
+  font-size: 14.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-outline {
+  width: 100%;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: #fff;
+  border: 1.5px solid var(--line-med);
+  color: var(--forest-900);
+  font-size: 13.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-danger-soft {
+  width: 100%;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+/* ==========================================================================
+   History Filter Chips & Summary
+   ========================================================================== */
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.stat-tile {
+  background: #fff;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  padding: 11px 10px;
+  text-align: center;
+}
+
+.stat-tile span {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-500);
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.stat-tile strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink-900);
+}
+
+.chip-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+}
+
+.chip-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-chip {
+  flex-shrink: 0;
+  padding: 7px 13px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 700;
+  background: #fff;
+  border: 1px solid var(--line-med);
+  color: var(--ink-700);
+}
+
+.filter-chip.active {
+  background: var(--forest-800);
+  border-color: var(--forest-800);
+  color: #fff;
+}
+
+/* ==========================================================================
+   Benefits, Coupons & Family Share
+   ========================================================================== */
+.coupon-card {
+  background: #fff;
+  border: 1.5px solid var(--line-soft);
+  border-left: 5px solid var(--orange-500);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.coupon-card.used {
+  opacity: 0.55;
+  border-left-color: var(--ink-400);
+}
+
+.coupon-badge {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--orange-100);
+  color: var(--orange-600);
+  margin-bottom: 5px;
+}
+
+.coupon-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink-900);
+  margin-bottom: 3px;
+}
+
+.coupon-sub {
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+.coupon-btn {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--forest-800);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.coupon-btn:disabled {
+  background: var(--ink-400);
+  cursor: default;
+}
+
+.list-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.list-item-row:last-child {
+  border-bottom: none;
+}
+
+.mini-del-btn {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--danger);
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--danger-bg);
+}
+
+/* ==========================================================================
+   My Page Screen
+   ========================================================================== */
+.profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.avatar-circle {
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--forest-700), var(--forest-950));
+  color: var(--gold-300);
+  font-size: 21px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.menu-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 4px;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-900);
+  text-align: left;
+}
+
+.menu-btn:last-child {
+  border-bottom: none;
+}
+
+.menu-btn span.hint {
+  font-size: 12px;
+  color: var(--ink-500);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Bottom Sheet & Modal System (Contained inside Phone Shell or Overlay)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(12, 32, 24, 0.56);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+
+.modal-backdrop.open {
+  display: flex;
+  animation: fadeIn 0.16s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.sheet {
+  width: 100%;
+  max-width: 430px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 26px;
+  padding: 18px 18px 22px;
+  box-shadow: var(--shadow-lg);
+  animation: sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes sheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sheet-handle {
+  width: 42px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(25, 75, 59, 0.18);
+  margin: 0 auto 14px;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.sheet-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink-900);
+}
+
+.sheet-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--forest-50);
+  color: var(--ink-700);
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+}
+
+/* Gate-Free Safe Check-In Sheet */
+.code-stage {
+  background: var(--forest-50);
+  border: 1.5px solid rgba(25, 75, 59, 0.14);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.code-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-500);
+  margin-bottom: 8px;
+}
+
+.digits-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.digit-box {
+  width: 52px;
+  height: 60px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2px solid var(--forest-800);
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--forest-900);
+  box-shadow: var(--shadow-sm);
+}
+
+.digit-box.otp {
+  background: linear-gradient(180deg, #fffdf6, #fff4d2);
+  border-color: var(--gold-500);
+  color: #5b3800;
+}
+
+.otp-timer-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--orange-600);
+  margin-top: 6px;
+}
+
+.otp-refresh-btn {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--forest-800);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  border: 1px solid var(--line-med);
+}
+
+/* Payment Method Option Radio */
+.pay-option {
+  width: 100%;
+  text-align: left;
+  border: 1.5px solid var(--line-med);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  background: #fff;
+}
+
+.pay-option.selected {
+  border-color: var(--forest-800);
+  background: var(--forest-50);
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  background: var(--cream-bg);
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--ink-700);
+  margin: 12px 0 14px;
+  cursor: pointer;
+}
+
+.checkbox-row input {
+  margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--forest-800);
+}
+
+/* Receipt Modal */
+.receipt-paper {
+  background: var(--app-bg);
+  border: 1px dashed var(--line-med);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 5px 0;
+  gap: 10px;
+}
+
+.receipt-row .k {
+  color: var(--ink-500);
+}
+
+.receipt-row .v {
+  font-weight: 700;
+  color: var(--ink-900);
+  text-align: right;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.receipt-divider {
+  border-top: 1px dashed var(--line-med);
+  margin: 10px 0;
+}
+
+.idem-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: var(--ink-500);
+  background: #fff;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line-soft);
+}
+
+/* ==========================================================================
+   Staff Desk POS Simulator View
+   ========================================================================== */
+.staff-shell {
+  width: 100%;
+  max-width: 920px;
+  background: #ffffff;
+  border-radius: 26px;
+  box-shadow: var(--shadow-lg), 0 0 0 1px rgba(25, 75, 59, 0.1);
+  overflow: hidden;
+}
+
+.staff-header {
+  background: linear-gradient(135deg, var(--forest-900), var(--forest-800));
+  color: #fff;
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.staff-header h2 {
+  margin: 0 0 3px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.staff-header p {
+  margin: 0;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.staff-select-pill {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-pill);
+  padding: 6px 12px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.staff-select-pill select {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-weight: 800;
+  outline: none;
+  cursor: pointer;
+}
+
+.staff-select-pill select option {
+  color: var(--ink-900);
+}
+
+.staff-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 18px;
+  padding: 20px 22px 24px;
+  background: var(--app-bg);
+}
+
+.staff-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.search-row {
+  display: flex;
+  gap: 8px;
+}
+
+.search-row .btn-search {
+  flex-shrink: 0;
+  padding: 0 16px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background: var(--forest-800);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.staff-member-box {
+  background: linear-gradient(135deg, var(--forest-900), #174939);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 16px;
+}
+
+.staff-member-box .bal {
+  font-size: 26px;
+  font-weight: 900;
+  margin: 6px 0;
+  color: var(--gold-300);
+}
+
+.staff-member-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11.5px;
+  margin-top: 8px;
+}
+
+.staff-meta-chip {
+  background: rgba(255, 255, 255, 0.14);
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+
+.pos-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.pos-item-row:last-child {
+  border-bottom: none;
+}
+
+.qty-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--forest-50);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-soft);
+}
+
+.qty-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--forest-900);
+  font-size: 16px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.qty-val {
+  min-width: 20px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.otp-hint-bar {
+  background: var(--gold-100);
+  border: 1px solid rgba(229, 165, 36, 0.45);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  font-size: 12px;
+  color: #6b4700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.otp-hint-bar button {
+  background: #fff;
+  border: 1px solid rgba(107, 71, 0, 0.25);
+  color: #5b3800;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+}
+
+.quick-topup-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.quick-topup-btn {
+  padding: 10px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--forest-50);
+  border: 1px solid var(--line-med);
+  color: var(--forest-900);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.quick-topup-btn:hover {
+  background: var(--forest-100);
+}
+
+.quick-topup-btn small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--orange-600);
+  margin-top: 2px;
+}
+
+/* Toast Notification (Top floating pill so it never blocks bottom sheets or nav) */
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 64px;
+  transform: translateX(-50%) translateY(-14px);
+  background: rgba(12, 41, 32, 0.95);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 200;
+  transition: opacity 0.2s, transform 0.2s;
+  max-width: min(400px, calc(100vw - 28px));
+  text-align: center;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--ink-500);
+  font-size: 13px;
+}
+
+.field-group {
+  margin-bottom: 12px;
+}
+
+.field-group label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-700);
+  margin-bottom: 5px;
+}
+
+.toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-700);
+  cursor: pointer;
+}
+
+.toggle-pill input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--forest-800);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints (Mobile Native Full-Screen PWA Feel)
+   ========================================================================== */
+@media (max-width: 780px) {
+  .staff-grid {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .sim-brand-text,
+  .db-pill {
+    display: none;
+  }
+  .sim-toolbar-inner {
+    padding: 8px 10px;
+  }
+  .stage-wrap {
+    padding: 0;
+    background: var(--app-bg);
+  }
+  .phone-shell {
+    max-width: 100%;
+    height: calc(100dvh - 49px);
+    min-height: 0;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .staff-shell {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .modal-backdrop {
+    padding: 0;
+  }
+  .sheet {
+    max-width: 100%;
+    border-radius: 24px 24px 0 0;
+  }
+}
+
+</style>
+</head>
+<body>
+  <!-- 상단 시뮬레이터 모드 전환 바 (고객 앱 ↔ 매표 직원 데스크) -->
+  <header class="sim-toolbar" role="banner">
+    <div class="sim-toolbar-inner">
+      <div class="sim-brand">
+        <span class="sim-brand-dot" aria-hidden="true"></span>
+        <span class="sim-brand-text">봉플레이 선결제 멤버십 UI/UX 초안</span>
+      </div>
+
+      <div class="sim-mode-switch" role="tablist" aria-label="화면 시점 전환">
+        <button type="button" class="sim-mode-btn active" id="mode-customer-btn" data-mode="customer" role="tab" aria-selected="true">
+          📱 고객 앱
+        </button>
+        <button type="button" class="sim-mode-btn" id="mode-staff-btn" data-mode="staff" role="tab" aria-selected="false">
+          🧑‍💼 매표 직원 차감
+        </button>
+      </div>
+
+      <div class="sim-meta">
+        <span class="db-pill" title="Neon PostgreSQL 연결 전 Mock DB로 동작 중">⚡ Neon DB 대기 (Mock)</span>
+        <button type="button" class="sim-reset-btn" id="btn-global-reset" title="시뮬레이션 데이터 초기화">초기화</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <!-- ============================================================
+         VIEW 1: 고객용 모바일 앱형 웹 (PWA)
+         ============================================================ -->
+    <section id="view-customer" class="view-panel active" aria-label="고객 선결제 멤버십 앱">
+      <div class="phone-shell">
+        <!-- 앱 상단 헤더 -->
+        <div class="app-header">
+          <div class="brand-lockup">
+            <div class="brand-emblem" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L5 11h4l-3 6h12l-3-6h4L12 2z"></path>
+                <path d="M12 17v5"></path>
+              </svg>
+            </div>
+            <div class="brand-text-wrap">
+              <span class="brand-sub">LITTLE FOREST · BONGPLAY</span>
+              <span class="brand-title">봉플레이 멤버십</span>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <span class="resident-chip" id="header-resident-chip">🌲 봉화군민 20%</span>
+            <button type="button" class="header-icon-btn" id="btn-quick-checkin" title="매표소 현장 사용 코드 열기" aria-label="매표소 현장 사용 코드 열기">
+              🎟️
+            </button>
+          </div>
+        </div>
+
+        <!-- 스크롤 가능한 탭 본문 -->
+        <div class="app-body" id="app-body">
+          <!-- TAB 1: 홈 -->
+          <div id="tab-home" class="tab-screen active"></div>
+
+          <!-- TAB 2: 선결제 충전 / 다회권 -->
+          <div id="tab-topup" class="tab-screen"></div>
+
+          <!-- TAB 3: 이용/충전 내역 -->
+          <div id="tab-history" class="tab-screen"></div>
+
+          <!-- TAB 4: 혜택 / 쿠폰 / 가족공유 -->
+          <div id="tab-benefits" class="tab-screen"></div>
+
+          <!-- TAB 5: 마이페이지 -->
+          <div id="tab-my" class="tab-screen"></div>
+        </div>
+
+        <!-- 앱 하단 고정 5탭 바 -->
+        <nav class="bottom-nav" aria-label="하단 메뉴">
+          <button type="button" class="nav-item active" data-tab="home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path></svg>
+            <span>홈</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="topup">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"></rect><path d="M2 10h20"></path><path d="M6 15h4"></path></svg>
+            <span>충전</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="history">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16v18l-3-2-2.5 2-2.5-2-2.5 2-2.5-2-3 2V3z"></path><path d="M8 8h8"></path><path d="M8 12h6"></path></svg>
+            <span>내역</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="benefits" id="nav-benefits-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"></rect><path d="M12 8v13"></path><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"></path></svg>
+            <span>혜택</span>
+            <span class="nav-badge" id="nav-coupon-badge" style="display:none;">0</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="my">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20a8 8 0 0 1 16 0"></path></svg>
+            <span>마이</span>
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         VIEW 2: 매표소 직원 차감 시뮬레이터 (태블릿 POS 화면)
+         ============================================================ -->
+    <section id="view-staff" class="view-panel" aria-label="매표소 직원 차감 시뮬레이터">
+      <div class="staff-shell" id="staff-root"></div>
+    </section>
+  </main>
+
+  <!-- 공용 바텀시트 / 모달 컨테이너 -->
+  <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
+    <div class="sheet" id="modal-sheet" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+// BongPlay Prepaid Membership API Adapter
+// Currently runs on an interactive localStorage Mock DB for UI/UX prototyping.
+// For Neon PostgreSQL integration: switch CONFIG.mode = 'api' and implement fetch() inside apiRequest().
+
+(function () {
+  const CONFIG = {
+    mode: 'mock', // 'mock' | 'api'
+    apiBaseUrl: '/api/membership',
+    storageKey: 'bongplay_prepaid_membership_mock_v1'
+  };
+
+  function uid(prefix = 'tx') {
+    return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+  }
+
+  function formatDateISO(offsetDays = 0) {
+    const d = new Date(Date.now() + offsetDays * 86400000);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function createDefaultSeed() {
+    const now = Date.now();
+    return {
+      loggedIn: true,
+      member: {
+        id: 'mem_demo_001',
+        name: '김민지',
+        phone: '01059314144',
+        phoneLast4: '4144',
+        isBonghwaResident: true,
+        tier: 'explorer', // 'sprout' | 'explorer' | 'starlight'
+        stampCount: 3,
+        stampGoal: 5,
+        joinedAt: '2026-10-12'
+      },
+      wallet: {
+        principalBalance: 85000,
+        bonusBalance: 10000
+      },
+      children: [
+        { id: 'ch_1', name: '김하준', birthYear: 2019 },
+        { id: 'ch_2', name: '김서연', birthYear: 2021 }
+      ],
+      familyLinks: [
+        { id: 'fam_1', sharedName: '김도현', sharedPhone: '010-4821-7720', relation: '배우자' }
+      ],
+      passes: [
+        {
+          id: 'pass_demo_1',
+          passCode: 'pass_child_5',
+          passName: '어린이 기본권 5회 패스',
+          totalUses: 5,
+          remainingUses: 3,
+          expiresAt: formatDateISO(140)
+        }
+      ],
+      coupons: [
+        {
+          id: 'cpn_1',
+          title: '논슬립 양말 1켤레 무료 교환권',
+          subtitle: '매표 데스크에서 제시 시 즉시 증정',
+          badge: '멤버십 웰컴',
+          expiresAt: formatDateISO(45),
+          usedAt: null
+        },
+        {
+          id: 'cpn_2',
+          title: '맞은편 카페 인하원 보호자 제휴 혜택',
+          subtitle: '당일 봉플레이 입장 손목밴드 제시 시 적용',
+          badge: '이웃 상생 제휴',
+          expiresAt: formatDateISO(30),
+          usedAt: null
+        }
+      ],
+      activeOtp: null,
+      ledger: [
+        {
+          id: 'tx_seed_3',
+          txType: 'deduct',
+          principalDelta: -15000,
+          bonusDelta: 0,
+          totalAmount: -15000,
+          balanceAfter: 95000,
+          title: '매표소 입장 결제 (어린이 1 · 보호자 1 · 양말 1)',
+          paymentMethod: 'prepaid_wallet',
+          status: 'completed',
+          staffName: '김나연',
+          idempotencyKey: 'idem_seed_003',
+          items: [
+            { name: '어린이 기본권 (봉화군민 20%)', qty: 1, unitPrice: 12000 },
+            { name: '보호자 입장권 (혜택 차감)', qty: 1, unitPrice: 0 },
+            { name: '논슬립 안전 양말', qty: 1, unitPrice: 3000 }
+          ],
+          createdAt: new Date(now - 3 * 86400000).toISOString()
+        },
+        {
+          id: 'tx_seed_2',
+          txType: 'bonus',
+          principalDelta: 0,
+          bonusDelta: 10000,
+          totalAmount: 10000,
+          balanceAfter: 110000,
+          title: '10만원 선결제 보너스 적립 (+10%)',
+          paymentMethod: 'bonus_reward',
+          status: 'completed',
+          staffName: '시스템 자동',
+          idempotencyKey: 'idem_seed_002',
+          items: [{ name: '선결제 보너스 포인트 (환불 제외)', qty: 1, unitPrice: 10000 }],
+          createdAt: new Date(now - 10 * 86400000).toISOString()
+        },
+        {
+          id: 'tx_seed_1',
+          txType: 'topup',
+          principalDelta: 100000,
+          bonusDelta: 0,
+          totalAmount: 100000,
+          balanceAfter: 100000,
+          title: '선결제 멤버십 충전 (100,000원)',
+          paymentMethod: 'desk_card',
+          status: 'completed',
+          staffName: '홍성현',
+          idempotencyKey: 'idem_seed_001',
+          items: [{ name: '선결제 원금 충전', qty: 1, unitPrice: 100000 }],
+          createdAt: new Date(now - 10 * 86400000 - 1000).toISOString()
+        }
+      ]
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(CONFIG.storageKey);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    const seed = createDefaultSeed();
+    saveState(seed);
+    return seed;
+  }
+
+  function saveState(st) {
+    try {
+      localStorage.setItem(CONFIG.storageKey, JSON.stringify(st));
+    } catch (e) {}
+    return st;
+  }
+
+  function totalBalance(w) {
+    return (w.principalBalance || 0) + (w.bonusBalance || 0);
+  }
+
+  function computeTier(st) {
+    const topups = st.ledger
+      .filter((t) => t.txType === 'topup' && t.status === 'completed')
+      .reduce((acc, t) => acc + Math.max(0, t.principalDelta), 0);
+    if (topups >= 200000) return 'starlight';
+    if (topups >= 100000) return 'explorer';
+    return 'sprout';
+  }
+
+  // Public Async API Adapter (Ready for Neon PostgreSQL swap)
+  const MembershipAPI = {
+    config: CONFIG,
+
+    async getSession() {
+      return loadState();
+    },
+
+    async resetDemo() {
+      const seed = createDefaultSeed();
+      saveState(seed);
+      return seed;
+    },
+
+    async loginOrRegister({ name, phone, isBonghwaResident }) {
+      const st = loadState();
+      const digits = String(phone || '').replace(/\D/g, '');
+      if (digits.length < 10) throw new Error('올바른 휴대폰 번호를 입력해 주세요.');
+      st.loggedIn = true;
+      st.member.name = (name || st.member.name).trim();
+      st.member.phone = digits;
+      st.member.phoneLast4 = digits.slice(-4);
+      st.member.isBonghwaResident = !!isBonghwaResident;
+      saveState(st);
+      return st;
+    },
+
+    async logout() {
+      const st = loadState();
+      st.loggedIn = false;
+      saveState(st);
+      return st;
+    },
+
+    async issueOneTimeCode() {
+      const st = loadState();
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      const expiresAt = Date.now() + 180 * 1000; // 3 minutes TTL
+      st.activeOtp = { code, expiresAt };
+      saveState(st);
+      return st.activeOtp;
+    },
+
+    async requestTopup({ amount, bonusAmount = 0, method = 'easy_pay', staffName = null, idempotencyKey = uid('topup') }) {
+      const st = loadState();
+      if (st.ledger.some((t) => t.idempotencyKey === idempotencyKey)) return { state: st, duplicate: true };
+      const amt = Math.max(0, Number(amount) || 0);
+      const bonus = Math.max(0, Number(bonusAmount) || 0);
+      if (amt <= 0) throw new Error('충전 금액을 확인해 주세요.');
+
+      const isPending = method === 'bank_transfer';
+      if (!isPending) {
+        st.wallet.principalBalance += amt;
+        st.wallet.bonusBalance += bonus;
+      }
+
+      const methodLabels = {
+        desk_card: '매표소 현장 결제',
+        easy_pay: '간편결제 (카카오·네이버·토스)',
+        bank_transfer: '계좌이체 (입금 확인 대기)'
+      };
+
+      const tx = {
+        id: uid('tx'),
+        txType: 'topup',
+        principalDelta: isPending ? 0 : amt,
+        bonusDelta: isPending ? 0 : bonus,
+        totalAmount: amt + bonus,
+        balanceAfter: totalBalance(st.wallet),
+        title: `선결제 충전 ${amt.toLocaleString()}원${bonus > 0 ? ` (+보너스 ${bonus.toLocaleString()}원)` : ''}`,
+        paymentMethod: method,
+        status: isPending ? 'pending_deposit' : 'completed',
+        staffName: staffName || methodLabels[method] || '온라인 결제',
+        idempotencyKey,
+        items: [
+          { name: '선결제 원금 충전', qty: 1, unitPrice: amt },
+          ...(bonus > 0 ? [{ name: '무상 보너스 적립 (환불 제외)', qty: 1, unitPrice: bonus }] : [])
+        ],
+        createdAt: new Date().toISOString()
+      };
+
+      st.ledger.unshift(tx);
+      st.member.tier = computeTier(st);
+      saveState(st);
+      return { state: st, tx };
+    },
+
+    async approvePendingTopup(txId, staffName = '김나연') {
+      const st = loadState();
+      const tx = st.ledger.find((t) => t.id === txId && t.status === 'pending_deposit');
+      if (!tx) throw new Error('승인 대기 중인 계좌이체 건을 찾을 수 없습니다.');
+      const principalItem = (tx.items || []).find((i) => i.name.includes('원금'));
+      const bonusItem = (tx.items || []).find((i) => i.name.includes('보너스'));
+      const amt = principalItem ? principalItem.unitPrice : tx.totalAmount;
+      const bonus = bonusItem ? bonusItem.unitPrice : 0;
+
+      st.wallet.principalBalance += amt;
+      st.wallet.bonusBalance += bonus;
+      tx.principalDelta = amt;
+      tx.bonusDelta = bonus;
+      tx.balanceAfter = totalBalance(st.wallet);
+      tx.status = 'completed';
+      tx.staffName = `${staffName} (입금 승인)`;
+      st.member.tier = computeTier(st);
+      saveState(st);
+      return { state: st, tx };
+    },
+
+    async buyPass({ passCode, passName, uses, price, validDays = 180, method = 'easy_pay', idempotencyKey = uid('pass') }) {
+      const st = loadState();
+      if (st.ledger.some((t) => t.idempotencyKey === idempotencyKey)) return { state: st, duplicate: true };
+
+      const newPass = {
+        id: uid('pass'),
+        passCode,
+        passName,
+        totalUses: uses,
+        remainingUses: uses,
+        expiresAt: formatDateISO(validDays)
+      };
+      st.passes.unshift(newPass);
+
+      const tx = {
+        id: uid('tx'),
+        txType: 'pass_buy',
+        principalDelta: 0,
+        bonusDelta: 0,
+        totalAmount: -price,
+        balanceAfter: totalBalance(st.wallet),
+        title: `${passName} 구매 (${uses}회권)`,
+        paymentMethod: method,
+        status: 'completed',
+        staffName: method === 'desk_card' ? '매표소 현장' : '온라인 결제',
+        idempotencyKey,
+        items: [{ name: `${passName} (유효기간 ${validDays}일)`, qty: 1, unitPrice: price }],
+        createdAt: new Date().toISOString()
+      };
+      st.ledger.unshift(tx);
+      saveState(st);
+      return { state: st, tx, pass: newPass };
+    },
+
+    async addChild({ name, birthYear }) {
+      const st = loadState();
+      if (!name || !name.trim()) throw new Error('자녀 이름을 입력해 주세요.');
+      st.children.push({ id: uid('ch'), name: name.trim(), birthYear: Number(birthYear) || 2020 });
+      saveState(st);
+      return st;
+    },
+
+    async removeChild(childId) {
+      const st = loadState();
+      st.children = st.children.filter((c) => c.id !== childId);
+      saveState(st);
+      return st;
+    },
+
+    async addFamilyLink({ sharedName, sharedPhone, relation }) {
+      const st = loadState();
+      if (!sharedName || !sharedPhone) throw new Error('이름과 휴대폰 번호를 입력해 주세요.');
+      st.familyLinks.push({
+        id: uid('fam'),
+        sharedName: sharedName.trim(),
+        sharedPhone: sharedPhone.trim(),
+        relation: relation || '가족'
+      });
+      saveState(st);
+      return st;
+    },
+
+    async removeFamilyLink(id) {
+      const st = loadState();
+      st.familyLinks = st.familyLinks.filter((f) => f.id !== id);
+      saveState(st);
+      return st;
+    },
+
+    async useCoupon(couponId) {
+      const st = loadState();
+      const c = st.coupons.find((x) => x.id === couponId);
+      if (c && !c.usedAt) {
+        c.usedAt = new Date().toISOString();
+        saveState(st);
+      }
+      return st;
+    },
+
+    // ----- Staff Desk Simulator Endpoints -----
+    async staffLookupByLast4(last4) {
+      const st = loadState();
+      const q = String(last4 || '').trim();
+      if (!q || st.member.phoneLast4.includes(q) || st.member.name.includes(q)) {
+        return [st];
+      }
+      return [];
+    },
+
+    async staffDeduct({ otpCode, items, totalAmount, usePassId = null, staffName = '김나연', idempotencyKey = uid('deduct') }) {
+      const st = loadState();
+      if (st.ledger.some((t) => t.idempotencyKey === idempotencyKey)) return { state: st, duplicate: true };
+
+      // Verify 1-time code if issued (allow '0000' bypass in demo hint if no OTP generated yet)
+      if (st.activeOtp && Date.now() < st.activeOtp.expiresAt) {
+        if (String(otpCode || '').trim() !== st.activeOtp.code) {
+          throw new Error(`1회용 확인코드가 일치하지 않습니다. (고객 앱 코드: ${st.activeOtp.code})`);
+        }
+      }
+
+      let passUsedTitle = '';
+      if (usePassId) {
+        const p = st.passes.find((x) => x.id === usePassId);
+        if (!p || p.remainingUses <= 0) throw new Error('사용 가능한 횟수권이 부족합니다.');
+        p.remainingUses -= 1;
+        passUsedTitle = `${p.passName} 1회 차감`;
+      }
+
+      const amt = Math.max(0, Number(totalAmount) || 0);
+      const avail = totalBalance(st.wallet);
+      if (amt > avail) {
+        throw new Error(`선결제 잔액이 부족합니다. (보유 ${avail.toLocaleString()}원 / 필요 ${amt.toLocaleString()}원)`);
+      }
+
+      // Deduct principal first, then bonus (transparent policy!)
+      let principalDelta = 0;
+      let bonusDelta = 0;
+      if (amt > 0) {
+        const fromPrincipal = Math.min(st.wallet.principalBalance, amt);
+        const fromBonus = amt - fromPrincipal;
+        st.wallet.principalBalance -= fromPrincipal;
+        st.wallet.bonusBalance -= fromBonus;
+        principalDelta = -fromPrincipal;
+        bonusDelta = -fromBonus;
+      }
+
+      // Award visit stamp!
+      st.member.stampCount += 1;
+      let stampRewarded = false;
+      if (st.member.stampCount >= st.member.stampGoal) {
+        st.member.stampCount = 0;
+        stampRewarded = true;
+        st.coupons.unshift({
+          id: uid('cpn'),
+          title: '5회 방문 달성! 논슬립 양말 무료 쿠폰',
+          subtitle: '숲속 스탬프 5개 적립 완료 축하 선물',
+          badge: '스탬프 보상',
+          expiresAt: formatDateISO(60),
+          usedAt: null
+        });
+      }
+
+      // Invalidate used OTP
+      st.activeOtp = null;
+
+      const summaryParts = [];
+      if (passUsedTitle) summaryParts.push(passUsedTitle);
+      if (amt > 0) summaryParts.push(`잔액 ${amt.toLocaleString()}원 차감`);
+
+      const tx = {
+        id: uid('tx'),
+        txType: usePassId && amt === 0 ? 'pass_use' : 'deduct',
+        principalDelta,
+        bonusDelta,
+        totalAmount: -amt,
+        balanceAfter: totalBalance(st.wallet),
+        title: `매표소 현장 사용 (${summaryParts.join(' + ') || '이용 완료'})`,
+        paymentMethod: 'prepaid_wallet',
+        status: 'completed',
+        staffName,
+        idempotencyKey,
+        items: items && items.length ? items : [{ name: passUsedTitle || '현장 입장 차감', qty: 1, unitPrice: amt }],
+        createdAt: new Date().toISOString()
+      };
+
+      st.ledger.unshift(tx);
+      saveState(st);
+      return { state: st, tx, stampRewarded };
+    },
+
+    async requestRefund({ reason }) {
+      const st = loadState();
+      if (st.wallet.principalBalance <= 0) throw new Error('환불 가능한 충전 원금 잔액이 없습니다.');
+      const refundAmt = st.wallet.principalBalance;
+      const forfeitedBonus = st.wallet.bonusBalance;
+      st.wallet.principalBalance = 0;
+      st.wallet.bonusBalance = 0;
+
+      const tx = {
+        id: uid('tx'),
+        txType: 'refund',
+        principalDelta: -refundAmt,
+        bonusDelta: -forfeitedBonus,
+        totalAmount: -refundAmt,
+        balanceAfter: 0,
+        title: `선결제 잔액 환불 접수 (원금 ${refundAmt.toLocaleString()}원)`,
+        paymentMethod: 'refund_bank',
+        status: 'completed',
+        staffName: '환불 신청',
+        idempotencyKey: uid('refund'),
+        items: [
+          { name: `충전 원금 환불 (${reason || '고객 요청'})`, qty: 1, unitPrice: refundAmt },
+          ...(forfeitedBonus > 0 ? [{ name: '무상 보너스 포인트 소멸', qty: 1, unitPrice: 0 }] : [])
+        ],
+        createdAt: new Date().toISOString()
+      };
+      st.ledger.unshift(tx);
+      saveState(st);
+      return { state: st, tx };
+    }
+  };
+
+  window.MembershipAPI = MembershipAPI;
+})();
+
+</script>
+  <script>
+/* ==========================================================================
+   리틀포레스트 봉플레이 선결제 멤버십 UI/UX Controller
+   Uses ONLY window.MembershipAPI (js/api-adapter.js) so Neon PostgreSQL
+   integration requires zero UI refactoring.
+   ========================================================================== */
+
+(function () {
+  const TIERS = {
+    sprout: { label: '새싹 회원', icon: '🌱', desc: '선결제 가입 기본 등급' },
+    explorer: { label: '숲속 탐험가', icon: '🌲', desc: '누적 충전 10만원 이상' },
+    starlight: { label: '별빛 VIP', icon: '✨', desc: '누적 충전 20만원 이상' }
+  };
+
+  const TOPUP_PLANS = [
+    { id: 'plan_50k', amount: 50000, bonus: 2500, rate: '5%', badge: '가볍게 시작', badgeType: 'basic', desc: '어린이 3~4회 방문 추천' },
+    { id: 'plan_100k', amount: 100000, bonus: 10000, rate: '10%', badge: 'BEST 인기', badgeType: 'best', desc: '가족 주말 나들이 베스트' },
+    { id: 'plan_200k', amount: 200000, bonus: 30000, rate: '15%', badge: '별빛 VIP 승급', badgeType: 'vip', desc: '단골 가족·다자녀 최고 혜택' }
+  ];
+
+  const PASS_PLANS = [
+    {
+      code: 'pass_child_5',
+      name: '어린이 기본권 5회 패스',
+      uses: 5,
+      normalPrice: 75000,
+      price: 68000,
+      validDays: 180,
+      badge: '회당 13,600원',
+      badgeType: 'basic',
+      desc: '실내 놀이동 + 야외 네트 2시간 · 유효기간 6개월'
+    },
+    {
+      code: 'pass_child_10',
+      name: '어린이 기본권 10회 패스',
+      uses: 10,
+      normalPrice: 150000,
+      price: 130000,
+      validDays: 365,
+      badge: 'BEST · 회당 13,000원',
+      badgeType: 'best',
+      desc: '가족 공유 가능 · 유효기간 12개월'
+    },
+    {
+      code: 'pass_combo_5',
+      name: '종합 이용권 5회 패스 (짚코스터 포함)',
+      uses: 5,
+      normalPrice: 105000,
+      price: 92000,
+      validDays: 180,
+      badge: '짚코스터 포함',
+      badgeType: 'vip',
+      desc: '기본 이용 + 짚코스터 1회 · 유효기간 6개월'
+    }
+  ];
+
+  const POS_CATALOG = [
+    { id: 'child_basic', name: '어린이 기본권 (실내+네트 2시간)', unitPrice: 15000, discountable: true },
+    { id: 'child_combo', name: '종합 이용권 (기본+짚코스터 1회)', unitPrice: 21000, discountable: true },
+    { id: 'guardian', name: '보호자 입장권', unitPrice: 5000, discountable: true },
+    { id: 'socks', name: '논슬립 안전 양말 (별도 품목)', unitPrice: 3000, discountable: false }
+  ];
+
+  const STAFF_MEMBERS = ['김나연', '홍성현', '김주성', '임주형'];
+
+  // Local UI State
+  const ui = {
+    mode: 'customer', // 'customer' | 'staff'
+    tab: 'home',
+    state: null,
+    topupSegment: 'cash', // 'cash' | 'pass'
+    selectedPlanId: 'plan_100k',
+    customAmount: '',
+    selectedPaymentMethod: 'easy_pay',
+    historyFilter: 'all',
+    couponTab: 'available', // 'available' | 'used'
+    otpTimerId: null,
+    staff: {
+      query: '4144',
+      staffName: '김나연',
+      applyResidentDiscount: true,
+      quantities: { child_basic: 1, child_combo: 0, guardian: 1, socks: 0 },
+      usePassId: '',
+      otpInput: '',
+      lastResultMsg: null
+    }
+  };
+
+  // Helpers
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const won = (n) => `${Math.round(Number(n) || 0).toLocaleString('ko-KR')}원`;
+
+  function formatPhone(raw) {
+    const d = String(raw || '').replace(/\D/g, '');
+    if (d.length === 11) return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
+    if (d.length === 10) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+    return raw || '-';
+  }
+
+  function formatDateTime(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    const pad = (x) => String(x).padStart(2, '0');
+    return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function calcKoreanAge(birthYear) {
+    const nowYear = new Date().getFullYear();
+    return Math.max(1, nowYear - Number(birthYear) + 1);
+  }
+
+  function totalBal(w) {
+    return (w.principalBalance || 0) + (w.bonusBalance || 0);
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+  }
+
+  // Modal / Bottom Sheet helpers
+  function openSheet(html) {
+    const backdrop = $('#modal-backdrop');
+    const sheet = $('#modal-sheet');
+    sheet.innerHTML = `<div class="sheet-handle"></div>${html}`;
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeSheet() {
+    if (ui.otpTimerId) {
+      clearInterval(ui.otpTimerId);
+      ui.otpTimerId = null;
+    }
+    const backdrop = $('#modal-backdrop');
+    backdrop.classList.remove('open');
+    backdrop.setAttribute('aria-hidden', 'true');
+  }
+
+  // Sync state from window.MembershipAPI
+  async function refreshState() {
+    ui.state = await window.MembershipAPI.getSession();
+    ui.staff.applyResidentDiscount = !!ui.state.member.isBonghwaResident;
+    renderAll();
+  }
+
+  function renderAll() {
+    const st = ui.state;
+    if (!st) return;
+
+    // Header resident chip & coupon badge
+    const chip = $('#header-resident-chip');
+    if (st.loggedIn && st.member.isBonghwaResident) {
+      chip.style.display = 'inline-flex';
+    } else {
+      chip.style.display = 'none';
+    }
+
+    const availCoupons = st.coupons.filter((c) => !c.usedAt).length;
+    const badge = $('#nav-coupon-badge');
+    if (st.loggedIn && availCoupons > 0) {
+      badge.textContent = String(availCoupons);
+      badge.style.display = 'grid';
+    } else {
+      badge.style.display = 'none';
+    }
+
+    renderHome();
+    renderTopup();
+    renderHistory();
+    renderBenefits();
+    renderMy();
+    renderStaff();
+  }
+
+  // =========================================================================
+  // TAB 1: HOME
+  // =========================================================================
+  function renderHome() {
+    const root = $('#tab-home');
+    const st = ui.state;
+
+    if (!st.loggedIn) {
+      root.innerHTML = `
+        <div class="logged-out-banner">
+          <div style="font-size:38px;">🌲</div>
+          <h2>작은 발걸음, 커다란 모험</h2>
+          <p>휴대폰 번호만으로 봉플레이 선결제 잔액과<br/>방문 스탬프·가족 공유 패스를 관리해 보세요.</p>
+          <button type="button" class="btn-gold" id="btn-home-login">휴대폰 번호로 10초 시작하기</button>
+        </div>
+        <div class="partner-banner">
+          <div>
+            <span class="partner-tag">봉플레이 선결제 혜택 (초안)</span>
+            <h4>충전 시 최대 +15% 보너스 적립</h4>
+            <p>게이트 없이 매표소에서 뒤 4자리 + 안심코드로 바로 입장!</p>
+          </div>
+          <div class="partner-icon-box">💳</div>
+        </div>
+      `;
+      $('#btn-home-login', root).addEventListener('click', openLoginSheet);
+      return;
+    }
+
+    const m = st.member;
+    const w = st.wallet;
+    const tot = totalBal(w);
+    const tier = TIERS[m.tier] || TIERS.sprout;
+    const principalPct = tot > 0 ? Math.round((w.principalBalance / tot) * 100) : 100;
+    const bonusPct = tot > 0 ? 100 - principalPct : 0;
+
+    const pendingDeposits = st.ledger.filter((t) => t.status === 'pending_deposit');
+    const activePasses = st.passes.filter((p) => p.remainingUses > 0);
+    const recentTx = st.ledger.slice(0, 3);
+
+    const pendingHtml = pendingDeposits.length
+      ? `<div class="pending-alert">
+          <div>
+            <strong>⏳ 계좌이체 입금 대기 ${pendingDeposits.length}건</strong><br/>
+            <span>${won(pendingDeposits[0].totalAmount)} · 매표소 확인 후 자동 반영</span>
+          </div>
+          <button type="button" data-action="go-staff-approve">직원 승인 체험</button>
+        </div>`
+      : '';
+
+    const stampSlotsHtml = Array.from({ length: m.stampGoal }, (_, idx) => {
+      const filled = idx < m.stampCount;
+      const isReward = idx === m.stampGoal - 1;
+      return `
+        <div class="stamp-slot ${filled ? 'filled' : ''} ${isReward ? 'reward' : ''}">
+          <span class="stamp-icon">${filled ? '🌲' : isReward ? '🧦' : idx + 1}</span>
+          <span>${filled ? '완료' : isReward ? '양말 무료' : `${idx + 1}회`}</span>
+        </div>
+      `;
+    }).join('');
+
+    const passesHtml = activePasses.length
+      ? activePasses
+          .map((p) => {
+            const pips = Array.from({ length: Math.min(p.totalUses, 10) }, (_, i) => {
+              const filled = i < p.remainingUses;
+              return `<span class="pass-pip ${filled ? 'left' : ''}"></span>`;
+            }).join('');
+            return `
+              <div class="pass-mini">
+                <div>
+                  <div class="pass-name">${escapeHtml(p.passName)}</div>
+                  <div class="pass-sub">유효기간 ~${p.expiresAt} · 가족 공유 가능</div>
+                  <div class="pass-pips">${pips}</div>
+                </div>
+                <div class="pass-count-badge">
+                  <strong class="num">${p.remainingUses}<span style="font-size:13px;color:var(--ink-500);">/${p.totalUses}회</span></strong>
+                  <span>남은 횟수</span>
+                </div>
+              </div>
+            `;
+          })
+          .join('')
+      : `<div class="empty-state" style="padding:14px 6px;">보유 중인 횟수 패스가 없습니다.<br/><button type="button" class="card-link" style="margin-top:6px;" data-goto-tab="topup" data-segment="pass">다회권 패키지 보러가기 →</button></div>`;
+
+    root.innerHTML = `
+      ${pendingHtml}
+
+      <!-- 디지털 선결제 멤버십 카드 -->
+      <section class="member-card" aria-label="내 선결제 멤버십 카드">
+        <div class="member-card-inner">
+          <div class="mc-top">
+            <span class="tier-pill">${tier.icon} ${tier.label}</span>
+            <span class="mc-phone-tag num">뒤 4자리 #${escapeHtml(m.phoneLast4)}</span>
+          </div>
+
+          <div class="mc-owner">
+            <span><strong>${escapeHtml(m.name)}</strong> 보호자님</span>
+            ${m.isBonghwaResident ? '<span style="color:var(--gold-300);font-weight:700;">· 봉화군민</span>' : ''}
+          </div>
+
+          <div class="mc-balance-row">
+            <div class="mc-balance num">${tot.toLocaleString('ko-KR')}<small>원</small></div>
+          </div>
+
+          <div class="mc-split-box">
+            <div class="mc-split-labels num">
+              <span>충전 원금 <strong>${won(w.principalBalance)}</strong></span>
+              <span class="bonus-txt">보너스 <strong>${won(w.bonusBalance)}</strong></span>
+            </div>
+            <div class="mc-ratio-bar" aria-label="원금과 보너스 비율">
+              <div class="mc-ratio-principal" style="width:${principalPct}%"></div>
+              <div class="mc-ratio-bonus" style="width:${bonusPct}%"></div>
+            </div>
+          </div>
+
+          <div class="mc-children">
+            ${st.children
+              .map((c) => `<span class="child-chip">👶 ${escapeHtml(c.name)} (${calcKoreanAge(c.birthYear)}세)</span>`)
+              .join('')}
+            <button type="button" class="child-chip-add" id="btn-home-add-child">+ 자녀 등록</button>
+          </div>
+
+          <div class="mc-cta-grid">
+            <button type="button" class="mc-btn-topup" id="btn-card-topup">💳 충전하기</button>
+            <button type="button" class="mc-btn-use" id="btn-card-use">🎟️ 매표소 사용하기</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 숲속 방문 스탬프 카드 -->
+      <section class="card">
+        <div class="card-head">
+          <h3 class="card-title">🌲 숲속 방문 스탬프</h3>
+          <span class="card-link num">${m.stampCount} / ${m.stampGoal}회</span>
+        </div>
+        <div class="stamp-row">${stampSlotsHtml}</div>
+        <p class="stamp-caption">앞으로 <strong>${m.stampGoal - m.stampCount}회</strong> 더 방문하시면 <strong>논슬립 안전 양말 무료 쿠폰</strong>이 자동 지급돼요!</p>
+      </section>
+
+      <!-- 보유 다회권 패스 -->
+      <section class="card">
+        <div class="card-head">
+          <h3 class="card-title">🎫 보유 다회권 패스</h3>
+          <button type="button" class="card-link" data-goto-tab="topup" data-segment="pass">패스 추가 →</button>
+        </div>
+        ${passesHtml}
+      </section>
+
+      <!-- 이웃 상생 제휴 배너 -->
+      <section class="partner-banner">
+        <div>
+          <span class="partner-tag">이웃 상생 제휴 · 바로 맞은편</span>
+          <h4>☕ 카페 인하원 보호자 제휴 혜택</h4>
+          <p>당일 봉플레이 입장 손목밴드 제시 시 카페 인하원 제휴 혜택이 적용됩니다.</p>
+        </div>
+        <div class="partner-icon-box" aria-hidden="true">☕</div>
+      </section>
+
+      <!-- 최근 거래 내역 -->
+      <section class="card">
+        <div class="card-head">
+          <h3 class="card-title">🧾 최근 거래 내역</h3>
+          <button type="button" class="card-link" data-goto-tab="history">전체보기 →</button>
+        </div>
+        <div class="tx-list">
+          ${recentTx.map(renderTxRowHtml).join('')}
+        </div>
+      </section>
+    `;
+
+    $('#btn-card-topup', root).addEventListener('click', () => switchTab('topup'));
+    $('#btn-card-use', root).addEventListener('click', openCheckinSheet);
+    $('#btn-home-add-child', root).addEventListener('click', openAddChildSheet);
+
+    const approveBtn = $('[data-action="go-staff-approve"]', root);
+    if (approveBtn) {
+      approveBtn.addEventListener('click', () => switchMode('staff'));
+    }
+
+    root.querySelectorAll('[data-goto-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.segment) ui.topupSegment = btn.dataset.segment;
+        switchTab(btn.dataset.gotoTab);
+      });
+    });
+
+    bindTxRowClicks(root);
+  }
+
+  // =========================================================================
+  // TAB 2: TOPUP & PASSES
+  // =========================================================================
+  function renderTopup() {
+    const root = $('#tab-topup');
+    const st = ui.state;
+    const curBal = totalBal(st.wallet);
+
+    let bodyHtml = '';
+    if (ui.topupSegment === 'cash') {
+      const selectedPlan = TOPUP_PLANS.find((p) => p.id === ui.selectedPlanId);
+      const customVal = Math.max(0, Number(String(ui.customAmount).replace(/\D/g, '')) || 0);
+      const isCustom = ui.selectedPlanId === 'custom';
+      const payAmount = isCustom ? customVal : selectedPlan.amount;
+      const bonusAmount = isCustom
+        ? payAmount >= 200000
+          ? Math.round(payAmount * 0.15)
+          : payAmount >= 100000
+          ? Math.round(payAmount * 0.1)
+          : payAmount >= 50000
+          ? Math.round(payAmount * 0.05)
+          : 0
+        : selectedPlan.bonus;
+
+      bodyHtml = `
+        <div class="plan-stack">
+          ${TOPUP_PLANS.map(
+            (p) => `
+            <button type="button" class="plan-card ${ui.selectedPlanId === p.id ? 'selected' : ''}" data-plan="${p.id}">
+              <div>
+                <span class="plan-badge ${p.badgeType}">${p.badge}</span>
+                <div class="plan-price num">${won(p.amount)}</div>
+                <div class="plan-sub">${p.desc}</div>
+              </div>
+              <div class="plan-bonus-pill num">
+                <strong>+${won(p.bonus)} (${p.rate})</strong>
+                <span>총 ${won(p.amount + p.bonus)} 적립</span>
+              </div>
+            </button>
+          `
+          ).join('')}
+        </div>
+
+        <div class="custom-amount-box">
+          <label for="input-custom-amt">또는 원하는 금액 직접 입력 (10,000원 이상)</label>
+          <div class="custom-input-row">
+            <input type="number" step="10000" min="10000" id="input-custom-amt" class="text-input num"
+              placeholder="예: 150000" value="${escapeHtml(ui.customAmount)}" />
+            <span style="font-weight:800;color:var(--ink-700);">원</span>
+          </div>
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-line">
+            <span>충전 원금 (환불 가능)</span>
+            <span class="num">${won(payAmount)}</span>
+          </div>
+          <div class="summary-line">
+            <span>무상 보너스 적립 (환불 제외)</span>
+            <span class="num gold">+${won(bonusAmount)}</span>
+          </div>
+          <div class="summary-line total">
+            <span>충전 후 예상 총 잔액</span>
+            <span class="num gold">${won(curBal + payAmount + bonusAmount)}</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="btn-open-checkout" ${payAmount < 10000 ? 'disabled' : ''}>
+          💳 ${payAmount >= 10000 ? `${won(payAmount)} 결제 수단 선택` : '10,000원 이상 입력해 주세요'}
+        </button>
+      `;
+    } else {
+      bodyHtml = `
+        <div class="plan-stack">
+          ${PASS_PLANS.map(
+            (p) => `
+            <div class="card" style="margin-bottom:0;padding:15px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">
+                <div>
+                  <span class="plan-badge ${p.badgeType}">${p.badge}</span>
+                  <div style="font-size:15.5px;font-weight:800;color:var(--ink-900);">${escapeHtml(p.name)}</div>
+                  <div class="plan-sub">${p.desc}</div>
+                </div>
+                <div style="text-align:right;flex-shrink:0;">
+                  <div style="font-size:11.5px;color:var(--ink-400);text-decoration:line-through;" class="num">${won(p.normalPrice)}</div>
+                  <div style="font-size:18px;font-weight:900;color:var(--forest-800);" class="num">${won(p.price)}</div>
+                </div>
+              </div>
+              <button type="button" class="btn-primary" style="height:44px;font-size:14px;" data-buy-pass="${p.code}">
+                🎫 ${p.uses}회 패스 구매하기
+              </button>
+            </div>
+          `
+          ).join('')}
+        </div>
+      `;
+    }
+
+    root.innerHTML = `
+      <div class="draft-notice">
+        <span>💡</span>
+        <span><strong>UI/UX 시뮬레이션 초안</strong> — 아래 충전 보너스율과 다회권 가격은 체험용 예시이며, 실제 운영 정책 확정 후 Neon DB와 연동됩니다.</span>
+      </div>
+
+      <div class="segment-bar" role="tablist">
+        <button type="button" class="segment-btn ${ui.topupSegment === 'cash' ? 'active' : ''}" data-seg="cash">💰 금액 선결제 충전</button>
+        <button type="button" class="segment-btn ${ui.topupSegment === 'pass' ? 'active' : ''}" data-seg="pass">🎫 횟수 패스 구매</button>
+      </div>
+
+      ${bodyHtml}
+    `;
+
+    root.querySelectorAll('[data-seg]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ui.topupSegment = btn.dataset.seg;
+        renderTopup();
+      });
+    });
+
+    root.querySelectorAll('[data-plan]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ui.selectedPlanId = btn.dataset.plan;
+        ui.customAmount = '';
+        renderTopup();
+      });
+    });
+
+    const customInput = $('#input-custom-amt', root);
+    if (customInput) {
+      customInput.addEventListener('input', (e) => {
+        ui.customAmount = e.target.value;
+        ui.selectedPlanId = e.target.value ? 'custom' : 'plan_100k';
+        renderTopup();
+        const fresh = $('#input-custom-amt', root);
+        if (fresh) {
+          fresh.focus();
+          fresh.setSelectionRange(fresh.value.length, fresh.value.length);
+        }
+      });
+    }
+
+    const checkoutBtn = $('#btn-open-checkout', root);
+    if (checkoutBtn) {
+      checkoutBtn.addEventListener('click', () => {
+        const selectedPlan = TOPUP_PLANS.find((p) => p.id === ui.selectedPlanId);
+        const isCustom = ui.selectedPlanId === 'custom';
+        const amount = isCustom ? Number(ui.customAmount) || 0 : selectedPlan.amount;
+        const bonus = isCustom
+          ? amount >= 200000
+            ? Math.round(amount * 0.15)
+            : amount >= 100000
+            ? Math.round(amount * 0.1)
+            : amount >= 50000
+            ? Math.round(amount * 0.05)
+            : 0
+          : selectedPlan.bonus;
+        openCheckoutSheet({ kind: 'topup', title: `선결제 ${won(amount)} 충전`, amount, bonus });
+      });
+    }
+
+    root.querySelectorAll('[data-buy-pass]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pass = PASS_PLANS.find((p) => p.code === btn.dataset.buyPass);
+        if (pass) {
+          openCheckoutSheet({ kind: 'pass', title: pass.name, amount: pass.price, bonus: 0, pass });
+        }
+      });
+    });
+  }
+
+  // =========================================================================
+  // TAB 3: HISTORY / LEDGER
+  // =========================================================================
+  function renderTxRowHtml(tx) {
+    const iconMap = {
+      topup: '💳',
+      bonus: '✨',
+      deduct: '🌲',
+      pass_use: '🎫',
+      pass_buy: '🎟️',
+      refund: '↩️'
+    };
+    const isPending = tx.status === 'pending_deposit';
+    const isPositive = tx.txType === 'topup' || tx.txType === 'bonus';
+    const amtText =
+      tx.txType === 'pass_use' && tx.totalAmount === 0
+        ? '패스 1회'
+        : `${isPositive ? '+' : ''}${won(tx.totalAmount)}`;
+    const amtClass = isPending ? 'pending' : isPositive ? 'plus' : 'minus';
+
+    return `
+      <button type="button" class="tx-row" data-tx-id="${escapeHtml(tx.id)}">
+        <div class="tx-left">
+          <div class="tx-ico ${escapeHtml(tx.txType)}">${iconMap[tx.txType] || '🧾'}</div>
+          <div class="tx-info">
+            <div class="tx-title">${escapeHtml(tx.title)}</div>
+            <div class="tx-meta">
+              <span>${formatDateTime(tx.createdAt)}</span>
+              ${isPending ? '<span class="status-badge pending">입금 확인 대기</span>' : `<span>· ${escapeHtml(tx.staffName || '매표소')}</span>`}
+            </div>
+          </div>
+        </div>
+        <div class="tx-right num">
+          <div class="tx-amt ${amtClass}">${amtText}</div>
+          <div class="tx-bal">잔액 ${won(tx.balanceAfter)}</div>
+        </div>
+      </button>
+    `;
+  }
+
+  function bindTxRowClicks(root) {
+    root.querySelectorAll('[data-tx-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tx = ui.state.ledger.find((t) => t.id === btn.dataset.txId);
+        if (tx) openReceiptSheet(tx);
+      });
+    });
+  }
+
+  function renderHistory() {
+    const root = $('#tab-history');
+    const st = ui.state;
+    const ledger = st.ledger || [];
+
+    const totalTopup = ledger
+      .filter((t) => t.txType === 'topup' && t.status === 'completed')
+      .reduce((acc, t) => acc + Math.max(0, t.principalDelta), 0);
+    const totalUsed = ledger
+      .filter((t) => t.txType === 'deduct')
+      .reduce((acc, t) => acc + Math.abs(t.totalAmount), 0);
+
+    const filters = [
+      { id: 'all', label: '전체' },
+      { id: 'topup', label: '충전' },
+      { id: 'deduct', label: '사용' },
+      { id: 'bonus', label: '보너스' },
+      { id: 'pass', label: '패스' },
+      { id: 'refund', label: '환불' }
+    ];
+
+    const filtered = ledger.filter((t) => {
+      if (ui.historyFilter === 'all') return true;
+      if (ui.historyFilter === 'pass') return t.txType === 'pass_buy' || t.txType === 'pass_use';
+      if (ui.historyFilter === 'deduct') return t.txType === 'deduct' || t.txType === 'pass_use';
+      return t.txType === ui.historyFilter;
+    });
+
+    root.innerHTML = `
+      <div class="stats-strip num">
+        <div class="stat-tile">
+          <span>누적 충전 원금</span>
+          <strong style="color:var(--success);">${won(totalTopup)}</strong>
+        </div>
+        <div class="stat-tile">
+          <span>누적 이용 금액</span>
+          <strong>${won(totalUsed)}</strong>
+        </div>
+        <div class="stat-tile">
+          <span>현재 총 잔액</span>
+          <strong style="color:var(--forest-800);">${won(totalBal(st.wallet))}</strong>
+        </div>
+      </div>
+
+      <div class="chip-bar">
+        ${filters
+          .map(
+            (f) => `
+          <button type="button" class="filter-chip ${ui.historyFilter === f.id ? 'active' : ''}" data-filter="${f.id}">
+            ${f.label}
+          </button>
+        `
+          )
+          .join('')}
+      </div>
+
+      <section class="card" style="padding:10px 14px;">
+        <div style="font-size:11.5px;color:var(--ink-500);padding:4px 4px 8px;">항목을 누르면 상세 전자영수증(원금/보너스 차감 · 거래ID)을 확인할 수 있어요.</div>
+        <div class="tx-list">
+          ${filtered.length ? filtered.map(renderTxRowHtml).join('') : '<div class="empty-state">해당 조건의 거래 내역이 없습니다.</div>'}
+        </div>
+      </section>
+    `;
+
+    root.querySelectorAll('[data-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ui.historyFilter = btn.dataset.filter;
+        renderHistory();
+      });
+    });
+
+    bindTxRowClicks(root);
+  }
+
+  // =========================================================================
+  // TAB 4: BENEFITS (COUPONS + PASSES + FAMILY SHARE)
+  // =========================================================================
+  function renderBenefits() {
+    const root = $('#tab-benefits');
+    const st = ui.state;
+    const availCoupons = st.coupons.filter((c) => !c.usedAt);
+    const usedCoupons = st.coupons.filter((c) => !!c.usedAt);
+    const showList = ui.couponTab === 'available' ? availCoupons : usedCoupons;
+
+    root.innerHTML = `
+      <!-- 보유 쿠폰함 -->
+      <section class="card">
+        <div class="card-head">
+          <h3 class="card-title">🎁 내 쿠폰함</h3>
+          <span class="card-link num">사용 가능 ${availCoupons.length}장</span>
+        </div>
+
+        <div class="segment-bar" style="margin-bottom:12px;">
+          <button type="button" class="segment-btn ${ui.couponTab === 'available' ? 'active' : ''}" data-ctab="available">
+            사용 가능 (${availCoupons.length})
+          </button>
+          <button type="button" class="segment-btn ${ui.couponTab === 'used' ? 'active' : ''}" data-ctab="used">
+            사용 완료 (${usedCoupons.length})
+          </button>
+        </div>
+
+        ${
+          showList.length
+            ? showList
+                .map(
+                  (c) => `
+              <div class="coupon-card ${c.usedAt ? 'used' : ''}">
+                <div>
+                  <span class="coupon-badge">${escapeHtml(c.badge)}</span>
+                  <div class="coupon-title">${escapeHtml(c.title)}</div>
+                  <div class="coupon-sub">${escapeHtml(c.subtitle)}</div>
+                  <div class="coupon-sub" style="margin-top:3px;">${c.usedAt ? `사용 완료 (${formatDateTime(c.usedAt)})` : `유효기간 ~${c.expiresAt}`}</div>
+                </div>
+                <button type="button" class="coupon-btn" data-use-coupon="${c.id}" ${c.usedAt ? 'disabled' : ''}>
+                  ${c.usedAt ? '사용됨' : '사용하기'}
+                </button>
+              </div>
+            `
+                )
+                .join('')
+            : '<div class="empty-state">표시할 쿠폰이 없습니다.</div>'
+        }
+      </section>
+
+      <!-- 가족 공동 사용 등록 -->
+      <section class="card">
+        <div class="card-head">
+          <h3 class="card-title">👨‍👩‍👧‍👦 가족 공동 사용 지갑</h3>
+          <button type="button" class="card-link" id="btn-add-family">+ 가족 추가</button>
+        </div>
+        <p style="margin:0 0 10px;font-size:12.5px;color:var(--ink-500);">
+          배우자나 조부모님 번호를 등록하면 함께 선결제 잔액과 다회권을 사용할 수 있어요.
+        </p>
+
+        ${
+          st.familyLinks.length
+            ? st.familyLinks
+                .map(
+                  (f) => `
+              <div class="list-item-row">
+                <div>
+                  <div style="font-size:14px;font-weight:800;">${escapeHtml(f.sharedName)} <span style="font-size:11.5px;color:var(--forest-700);font-weight:700;">(${escapeHtml(f.relation)})</span></div>
+                  <div style="font-size:12px;color:var(--ink-500);" class="num">${escapeHtml(f.sharedPhone)}</div>
+                </div>
+                <button type="button" class="mini-del-btn" data-del-family="${f.id}">해제</button>
+              </div>
+            `
+                )
+                .join('')
+            : '<div class="empty-state" style="padding:14px;">등록된 공동 사용 가족이 없습니다.</div>'
+        }
+      </section>
+
+      <!-- 이웃 상생 제휴 -->
+      <section class="partner-banner">
+        <div>
+          <span class="partner-tag">이웃 상생 프로그램</span>
+          <h4>☕ 맞은편 카페 인하원 제휴</h4>
+          <p>아이들이 신나게 노는 동안 보호자님은 맞은편 카페 인하원에서 여유롭게 쉬어 가세요. 당일 손목밴드 제시 시 제휴 혜택 제공!</p>
+        </div>
+        <div class="partner-icon-box">🌿</div>
+      </section>
+    `;
+
+    root.querySelectorAll('[data-ctab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ui.couponTab = btn.dataset.ctab;
+        renderBenefits();
+      });
+    });
+
+    root.querySelectorAll('[data-use-coupon]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cpn = st.coupons.find((c) => c.id === btn.dataset.useCoupon);
+        if (cpn) openCouponConfirmSheet(cpn);
+      });
+    });
+
+    $('#btn-add-family', root).addEventListener('click', openAddFamilySheet);
+
+    root.querySelectorAll('[data-del-family]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        await window.MembershipAPI.removeFamilyLink(btn.dataset.delFamily);
+        showToast('가족 공유 연결이 해제되었습니다.');
+        await refreshState();
+      });
+    });
+  }
+
+  // =========================================================================
+  // TAB 5: MY PAGE
+  // =========================================================================
+  function renderMy() {
+    const root = $('#tab-my');
+    const st = ui.state;
+    const m = st.member;
+    const tier = TIERS[m.tier] || TIERS.sprout;
+
+    root.innerHTML = `
+      <section class="card">
+        <div class="profile-hero">
+          <div class="avatar-circle">${escapeHtml(m.name.slice(0, 1))}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong style="font-size:17px;">${escapeHtml(m.name)} 님</strong>
+              <span class="resident-chip">${tier.icon} ${tier.label}</span>
+            </div>
+            <div style="font-size:13px;color:var(--ink-500);margin-top:2px;" class="num">${formatPhone(m.phone)}</div>
+            <div style="font-size:11.5px;color:var(--forest-700);margin-top:2px;">가입일 ${m.joinedAt} · ${m.isBonghwaResident ? '봉화군민 20% 우대 적용' : '일반 회원'}</div>
+          </div>
+        </div>
+        <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn-outline" id="btn-my-edit-auth">정보 수정 / 로그인</button>
+          <button type="button" class="btn-outline" id="btn-my-logout">${st.loggedIn ? '로그아웃 체험' : '다시 로그인'}</button>
+        </div>
+      </section>
+
+      <!-- 등록 자녀 관리 -->
+      <section class="card">
+        <div class="card-head">
+          <h3 class="card-title">👶 등록 자녀 관리</h3>
+          <button type="button" class="card-link" id="btn-my-add-child">+ 자녀 추가</button>
+        </div>
+        ${
+          st.children.length
+            ? st.children
+                .map(
+                  (c) => `
+              <div class="list-item-row">
+                <div>
+                  <div style="font-size:14px;font-weight:800;">${escapeHtml(c.name)}</div>
+                  <div style="font-size:12px;color:var(--ink-500);">${c.birthYear}년생 (${calcKoreanAge(c.birthYear)}세)</div>
+                </div>
+                <button type="button" class="mini-del-btn" data-del-child="${c.id}">삭제</button>
+              </div>
+            `
+                )
+                .join('')
+            : '<div class="empty-state" style="padding:12px;">등록된 자녀가 없습니다.</div>'
+        }
+      </section>
+
+      <!-- 선결제 정책 및 관리 -->
+      <section class="card" style="padding:8px 16px;">
+        <div class="menu-list">
+          <button type="button" class="menu-btn" id="btn-open-refund">
+            <span>💸 선결제 잔액 환불 신청</span>
+            <span class="hint num">환불 가능 원금 ${won(st.wallet.principalBalance)} →</span>
+          </button>
+          <button type="button" class="menu-btn" id="btn-open-neon-info">
+            <span>🔌 Neon PostgreSQL 연동 상태</span>
+            <span class="hint">Mock 어댑터 대기 →</span>
+          </button>
+          <button type="button" class="menu-btn" id="btn-my-reset">
+            <span>🔄 데모 데이터 초기화</span>
+            <span class="hint">초기 상태 복원 →</span>
+          </button>
+        </div>
+      </section>
+
+      <div style="text-align:center;font-size:11.5px;color:var(--ink-400);padding:6px 0 8px;">
+        리틀포레스트 봉플레이 · 경상북도 봉화군 봉화읍 유록길 22<br/>
+        선결제 멤버십 UI/UX 초안 (v1.0)
+      </div>
+    `;
+
+    $('#btn-my-edit-auth', root).addEventListener('click', openLoginSheet);
+    $('#btn-my-logout', root).addEventListener('click', async () => {
+      if (st.loggedIn) {
+        await window.MembershipAPI.logout();
+        showToast('로그아웃되었습니다. 홈에서 로그인 흐름을 체험해 보세요.');
+        await refreshState();
+        switchTab('home');
+      } else {
+        openLoginSheet();
+      }
+    });
+
+    $('#btn-my-add-child', root).addEventListener('click', openAddChildSheet);
+    root.querySelectorAll('[data-del-child]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        await window.MembershipAPI.removeChild(btn.dataset.delChild);
+        showToast('자녀 정보가 삭제되었습니다.');
+        await refreshState();
+      });
+    });
+
+    $('#btn-open-refund', root).addEventListener('click', openRefundSheet);
+    $('#btn-open-neon-info', root).addEventListener('click', openNeonInfoSheet);
+    $('#btn-my-reset', root).addEventListener('click', handleResetDemo);
+  }
+
+  // =========================================================================
+  // SHEETS & MODALS
+  // =========================================================================
+
+  // 1) Gate-Free Safe Check-In Sheet (Last 4 Digits + 3-Min OTP)
+  async function openCheckinSheet() {
+    const st = ui.state;
+    if (!st.loggedIn) {
+      openLoginSheet();
+      return;
+    }
+
+    let otp = st.activeOtp;
+    if (!otp || Date.now() >= otp.expiresAt - 5000) {
+      otp = await window.MembershipAPI.issueOneTimeCode();
+      ui.state = await window.MembershipAPI.getSession();
+    }
+
+    const last4 = ui.state.member.phoneLast4.padStart(4, '0').split('');
+    const otpDigits = otp.code.split('');
+    const activePass = ui.state.passes.find((p) => p.remainingUses > 0);
+
+    openSheet(`
+      <div class="sheet-header">
+        <h3 class="sheet-title">🎟️ 매표소에서 사용하기</h3>
+        <button type="button" class="sheet-close" id="btn-close-sheet" aria-label="닫기">×</button>
+      </div>
+
+      <p style="margin:0 0 12px;font-size:13px;color:var(--ink-500);">
+        게이트 QR 스캔 없이, 매표소 직원에게 <strong>휴대폰 뒤 4자리</strong>와 <strong>1회용 안심코드</strong>를 보여 주세요.
+      </p>
+
+      <div class="code-stage">
+        <div class="code-label">1단계 · 보호자 휴대폰 뒤 4자리</div>
+        <div class="digits-row num">
+          ${last4.map((d) => `<div class="digit-box">${escapeHtml(d)}</div>`).join('')}
+        </div>
+        <div style="font-size:12px;color:var(--forest-700);font-weight:700;">
+          ${escapeHtml(ui.state.member.name)} 님 · 잔액 ${won(totalBal(ui.state.wallet))}
+        </div>
+      </div>
+
+      <div class="code-stage" style="background:var(--gold-50);border-color:rgba(229,165,36,0.4);">
+        <div class="code-label">2단계 · 1회용 안심 차감코드 (3분 유효)</div>
+        <div class="digits-row num" id="otp-digits-wrap">
+          ${otpDigits.map((d) => `<div class="digit-box otp">${escapeHtml(d)}</div>`).join('')}
+        </div>
+        <div class="otp-timer-row">
+          <span id="otp-countdown" class="num">⏱ 03:00 남음</span>
+          <button type="button" class="otp-refresh-btn" id="btn-otp-refresh">🔄 새 코드 발급</button>
+        </div>
+      </div>
+
+      ${
+        activePass
+          ? `<div style="background:var(--sage-surface);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--forest-900);margin-bottom:12px;">
+              🎫 <strong>${escapeHtml(activePass.passName)}</strong> (${activePass.remainingUses}회 남음) 함께 차감 가능
+            </div>`
+          : ''
+      }
+
+      <button type="button" class="btn-primary" id="btn-jump-staff-test">
+        🧑‍💼 직원 차감 화면에서 바로 테스트 →
+      </button>
+    `);
+
+    $('#btn-close-sheet').addEventListener('click', closeSheet);
+
+    function updateCountdown() {
+      const el = $('#otp-countdown');
+      if (!el || !ui.state.activeOtp) return;
+      const remain = Math.max(0, Math.floor((ui.state.activeOtp.expiresAt - Date.now()) / 1000));
+      const mm = String(Math.floor(remain / 60)).padStart(2, '0');
+      const ss = String(remain % 60).padStart(2, '0');
+      el.textContent = remain > 0 ? `⏱ ${mm}:${ss} 남음` : '만료됨 · 새 코드를 발급해 주세요';
+    }
+    updateCountdown();
+    clearInterval(ui.otpTimerId);
+    ui.otpTimerId = setInterval(updateCountdown, 1000);
+
+    $('#btn-otp-refresh').addEventListener('click', async () => {
+      const fresh = await window.MembershipAPI.issueOneTimeCode();
+      ui.state = await window.MembershipAPI.getSession();
+      $('#otp-digits-wrap').innerHTML = fresh.code
+        .split('')
+        .map((d) => `<div class="digit-box otp">${escapeHtml(d)}</div>`)
+        .join('');
+      updateCountdown();
+      showToast('새 1회용 안심코드가 발급되었습니다.');
+    });
+
+    $('#btn-jump-staff-test').addEventListener('click', () => {
+      ui.staff.query = ui.state.member.phoneLast4;
+      ui.staff.otpInput = ui.state.activeOtp ? ui.state.activeOtp.code : '';
+      closeSheet();
+      switchMode('staff');
+      showToast('직원 매표 데스크로 전환했습니다. 차감 버튼을 눌러 체험해 보세요!');
+    });
+  }
+
+  // 2) Checkout Bottom Sheet (Topup / Pass)
+  function openCheckoutSheet({ kind, title, amount, bonus, pass }) {
+    if (kind === 'pass' && ui.selectedPaymentMethod === 'bank_transfer') {
+      ui.selectedPaymentMethod = 'easy_pay';
+    }
+    const methods = [
+      { id: 'easy_pay', icon: '⚡', label: '간편결제 (카카오 · 네이버 · 토스)', sub: '결제 즉시 선결제 지갑에 반영됩니다.' },
+      { id: 'desk_card', icon: '🏪', label: '매표소 현장 결제 (카드 · 현금)', sub: '매표 데스크 결제와 동시에 적립됩니다.' },
+      { id: 'bank_transfer', icon: '🏦', label: '무통장 계좌이체 (입금 확인 대기)', sub: '입금 대기 등록 후 직원 확인 시 잔액 반영' }
+    ];
+
+    function drawSheet() {
+      openSheet(`
+        <div class="sheet-header">
+          <h3 class="sheet-title">💳 결제 수단 선택</h3>
+          <button type="button" class="sheet-close" id="btn-close-sheet">×</button>
+        </div>
+
+        <div class="receipt-paper" style="margin-bottom:12px;">
+          <div class="receipt-row"><span class="k">상품명</span><span class="v">${escapeHtml(title)}</span></div>
+          <div class="receipt-row"><span class="k">결제 금액</span><span class="v num">${won(amount)}</span></div>
+          ${bonus > 0 ? `<div class="receipt-row"><span class="k">무상 보너스</span><span class="v num" style="color:var(--orange-600);">+${won(bonus)}</span></div>` : ''}
+        </div>
+
+        ${methods
+          .filter((m) => !(kind === 'pass' && m.id === 'bank_transfer'))
+          .map(
+            (m) => `
+          <button type="button" class="pay-option ${ui.selectedPaymentMethod === m.id ? 'selected' : ''}" data-pay="${m.id}">
+            <div>
+              <div style="font-size:14px;font-weight:800;">${m.icon} ${m.label}</div>
+              <div style="font-size:11.5px;color:var(--ink-500);margin-top:2px;">${m.sub}</div>
+            </div>
+            <span style="font-size:16px;">${ui.selectedPaymentMethod === m.id ? '🟢' : '⚪'}</span>
+          </button>
+        `
+          )
+          .join('')}
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="chk-terms" checked />
+          <span>선결제 <strong>충전 원금</strong>은 언제든 잔액 환불 가능하며, <strong>무상 보너스</strong>는 환불 대상에서 제외됨을 확인했습니다.</span>
+        </label>
+
+        <button type="button" class="btn-primary" id="btn-confirm-pay">
+          ${won(amount)} 결제 진행하기
+        </button>
+      `);
+
+      $('#btn-close-sheet').addEventListener('click', closeSheet);
+      $('#modal-sheet')
+        .querySelectorAll('[data-pay]')
+        .forEach((btn) => {
+          btn.addEventListener('click', () => {
+            ui.selectedPaymentMethod = btn.dataset.pay;
+            drawSheet();
+          });
+        });
+
+      $('#btn-confirm-pay').addEventListener('click', async () => {
+        if (!$('#chk-terms').checked) {
+          showToast('선결제 환불 안내에 동의해 주세요.');
+          return;
+        }
+        try {
+          if (kind === 'topup') {
+            const res = await window.MembershipAPI.requestTopup({
+              amount,
+              bonusAmount: bonus,
+              method: ui.selectedPaymentMethod
+            });
+            closeSheet();
+            await refreshState();
+            if (res.tx.status === 'pending_deposit') {
+              showToast('계좌이체 입금 대기 건이 등록되었습니다! 직원 화면에서 승인해 보세요.');
+            } else {
+              showToast(`🎉 ${won(amount + bonus)} 충전 완료! (원금 ${won(amount)} + 보너스 ${won(bonus)})`);
+            }
+            switchTab('home');
+          } else {
+            await window.MembershipAPI.buyPass({
+              passCode: pass.code,
+              passName: pass.name,
+              uses: pass.uses,
+              price: pass.price,
+              validDays: pass.validDays,
+              method: ui.selectedPaymentMethod
+            });
+            closeSheet();
+            await refreshState();
+            showToast(`🎫 ${pass.name} 구매가 완료되었습니다!`);
+            switchTab('home');
+          }
+        } catch (err) {
+          showToast(err.message || '처리 중 오류가 발생했습니다.');
+        }
+      });
+    }
+
+    drawSheet();
+  }
+
+  // 3) Digital Receipt Modal
+  function openReceiptSheet(tx) {
+    const itemsHtml = (tx.items || [])
+      .map(
+        (it) => `
+      <div class="receipt-row">
+        <span class="k">${escapeHtml(it.name)} × ${it.qty}</span>
+        <span class="v num">${won(it.unitPrice * it.qty)}</span>
+      </div>
+    `
+      )
+      .join('');
+
+    openSheet(`
+      <div class="sheet-header">
+        <h3 class="sheet-title">🧾 전자영수증 상세</h3>
+        <button type="button" class="sheet-close" id="btn-close-sheet">×</button>
+      </div>
+
+      <div class="receipt-paper">
+        <div style="text-align:center;margin-bottom:12px;">
+          <div style="font-size:11px;font-weight:800;color:var(--forest-700);letter-spacing:0.06em;">LITTLE FOREST · BONGPLAY</div>
+          <div style="font-size:16px;font-weight:900;margin-top:3px;">${escapeHtml(tx.title)}</div>
+          <div style="font-size:12px;color:var(--ink-500);margin-top:2px;">${formatDateTime(tx.createdAt)}</div>
+        </div>
+
+        <div class="receipt-divider"></div>
+        ${itemsHtml}
+        <div class="receipt-divider"></div>
+
+        <div class="receipt-row">
+          <span class="k">원금 변동</span>
+          <span class="v num">${tx.principalDelta >= 0 ? '+' : ''}${won(tx.principalDelta)}</span>
+        </div>
+        <div class="receipt-row">
+          <span class="k">보너스 변동</span>
+          <span class="v num" style="color:var(--orange-600);">${tx.bonusDelta >= 0 ? '+' : ''}${won(tx.bonusDelta)}</span>
+        </div>
+        <div class="receipt-row">
+          <span class="k">거래 후 총 잔액</span>
+          <span class="v num" style="color:var(--forest-800);font-size:15px;">${won(tx.balanceAfter)}</span>
+        </div>
+
+        <div class="receipt-divider"></div>
+        <div class="receipt-row"><span class="k">처리 상태</span><span class="v">${tx.status === 'pending_deposit' ? '⏳ 입금 확인 대기' : '✅ 정상 처리'}</span></div>
+        <div class="receipt-row"><span class="k">담당 / 결제수단</span><span class="v">${escapeHtml(tx.staffName || '-')}</span></div>
+        <div class="receipt-row" style="align-items:center;">
+          <span class="k">중복방지 키 (DB)</span>
+          <span class="idem-code">${escapeHtml(tx.idempotencyKey)}</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" id="btn-receipt-ok">확인</button>
+    `);
+
+    $('#btn-close-sheet').addEventListener('click', closeSheet);
+    $('#btn-receipt-ok').addEventListener('click', closeSheet);
+  }
+
+  // 4) Coupon Redemption Confirmation
+  function openCouponConfirmSheet(cpn) {
+    openSheet(`
+      <div class="sheet-header">
+        <h3 class="sheet-title">🎁 쿠폰 현장 사용 확인</h3>
+        <button type="button" class="sheet-close" id="btn-close-sheet">×</button>
+      </div>
+      <div class="receipt-paper" style="text-align:center;">
+        <span class="coupon-badge">${escapeHtml(cpn.badge)}</span>
+        <div style="font-size:16px;font-weight:900;margin:6px 0 4px;">${escapeHtml(cpn.title)}</div>
+        <div style="font-size:12.5px;color:var(--ink-500);">${escapeHtml(cpn.subtitle)}</div>
+      </div>
+      <p style="font-size:12.5px;color:var(--danger);text-align:center;margin:0 0 14px;">
+        매표소 직원 확인 후 아래 버튼을 눌러 주세요. 사용 처리 후에는 복구할 수 없습니다.
+      </p>
+      <button type="button" class="btn-primary" id="btn-confirm-coupon">직원 확인 완료 · 쿠폰 사용하기</button>
+    `);
+    $('#btn-close-sheet').addEventListener('click', closeSheet);
+    $('#btn-confirm-coupon').addEventListener('click', async () => {
+      await window.MembershipAPI.useCoupon(cpn.id);
+      closeSheet();
+      showToast('쿠폰이 정상적으로 사용 처리되었습니다!');
+      await refreshState();
+    });
+  }
+
+  // 5) Login / Edit Profile Sheet
+  function openLoginSheet() {
+    const m = ui.state.member;
+    openSheet(`
+      <div class="sheet-header">
+        <h3 class="sheet-title">📱 휴대폰 번호로 간편 로그인</h3>
+        <button type="button" class="sheet-close" id="btn-close-sheet">×</button>
+      </div>
+      <div class="field-group">
+        <label for="inp-name">보호자 성함</label>
+        <input id="inp-name" class="text-input" value="${escapeHtml(m.name)}" placeholder="예: 김민지" />
+      </div>
+      <div class="field-group">
+        <label for="inp-phone">휴대폰 번호</label>
+        <div style="display:flex;gap:8px;">
+          <input id="inp-phone" class="text-input num" value="${escapeHtml(formatPhone(m.phone))}" placeholder="010-0000-0000" />
+          <button type="button" class="btn-outline" style="width:110px;flex-shrink:0;" id="btn-send-sms">인증번호</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="inp-sms">문자 인증번호 6자리 (시뮬레이션 자동 입력)</label>
+        <input id="inp-sms" class="text-input num" value="482910" maxlength="6" />
+      </div>
+      <label class="toggle-pill" style="margin:6px 0 16px;">
+        <input type="checkbox" id="inp-resident" ${m.isBonghwaResident ? 'checked' : ''} />
+        <span>봉화군민 20% 우대 적용 대상입니다 (신분증 확인)</span>
+      </label>
+      <button type="button" class="btn-primary" id="btn-submit-login">인증 완료 및 시작하기</button>
+    `);
+
+    $('#btn-close-sheet').addEventListener('click', closeSheet);
+    $('#btn-send-sms').addEventListener('click', () => {
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      $('#inp-sms').value = code;
+      showToast(`[데모 문자] 인증번호 ${code}가 자동 입력되었습니다.`);
+    });
+    $('#btn-submit-login').addEventListener('click', async () => {
+      try {
+        await window.MembershipAPI.loginOrRegister({
+          name: $('#inp-name').value,
+          phone: $('#inp-phone').value,
+          isBonghwaResident: $('#inp-resident').checked
+        });
+        closeSheet();
+        showToast('회원 정보가 저장되었습니다!');
+        await refreshState();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  }
+
+  // 6) Add Child Sheet
+  function openAddChildSheet() {
+    openSheet(`
+      <div class="sheet-header">
+        <h3 class="sheet-title">👶 자녀 등록</h3>
+        <button type="button" class="sheet-close" id="btn-close-sheet">×</button>
+      </div>
+      <div class="field-group">
+        <label for="inp-child-name">자녀 이름</label>
+        <input id="inp-child-name" class="text-input" placeholder="예: 김도윤" />
+      </div>
+      <div class="field-group">
+        <label for="inp-child-year">출생 연도</label>
+        <input id="inp-child-year" type="number" class="text-input num" value="2020" min="2012" max="2026" />
+      </div>
+      <button type="button" class="btn-primary" id="btn-save-child">자녀 등록하기</button>
+    `);
+    $('#btn-close-sheet').addEventListener('click', closeSheet);
+    $('#btn-save-child').addEventListener('click', async () => {
+      try {
+        await window.MembershipAPI.addChild({
+          name: $('#inp-child-name').value,
+          birthYear: $('#inp-child-year').value
+        });
+        closeSheet();
+        showToast('자녀가 등록되었습니다!');
+        await refreshState();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  }
+
+  // 7) Add Family Link Sheet
+  function openAddFamilySheet() {
+    openSheet(`
+      <div class="sheet-header">
+        <h3 class="sheet-title">👨‍👩‍👧‍👦 가족 공동 사용 추가</h3>
+        <button type="button" class="sheet-close" id="btn-close-sheet">×</button>
+      </div>
+      <div class="field-group">
+        <label for="inp-fam-name">가족 성함</label>
+        <input id="inp-fam-name" class="text-input" placeholder="예: 박영희" />
+      </div>
+      <div class="field-group">
+        <label for="inp-fam-phone">휴대폰 번호</label>
+        <input id="inp-fam-phone" class="text-input num" placeholder="010-1234-5678" />
+      </div>
+      <div class="field-group">
+        <label for="inp-fam-rel">관계</label>
+        <select id="inp-fam-rel" class="text-input">
+          <option value="배우자">배우자</option>
+          <option value="조부모">조부모 (할머니/할아버지)</option>
+          <option value="기타 가족">기타 가족</option>
+        </select>
+      </div>
+      <button type="button" class="btn-primary" id="btn-save-fam">공동 사용 등록</button>
+    `);
+    $('#btn-close-sheet').addEventListener('click', closeSheet);
+    $('#btn-save-fam').addEventListener('click', async () => {
+      try {
+        await window.MembershipAPI.addFamilyLink({
+          sharedName: $('#inp-fam-name').value,
+          sharedPhone: $('#inp-fam-phone').value,
+          relation: $('#inp-fam-rel').value
+        });
+        closeSheet();
+        showToast('공동 사용 가족이 등록되었습니다!');
+        await refreshState();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  }
+
+  // 8) Refund Request Sheet (Principal vs Bonus Transparent Policy)
+  function openRefundSheet() {
+    const w = ui.state.wallet;
+    openSheet(`
+      <div class="sheet-header">
+        <h3 class="sheet-title">💸 선결제 잔액 환불 신청</h3>
+        <button type="button" class="sheet-close" id="btn-close-sheet">×</button>
+      </div>
+
+      <div class="receipt-paper">
+        <div class="receipt-row">
+          <span class="k">환불 가능 원금 잔액</span>
+          <span class="v num" style="color:var(--forest-800);font-size:16px;">${won(w.principalBalance)}</span>
+        </div>
+        <div class="receipt-row">
+          <span class="k">소멸 예정 무상 보너스</span>
+          <span class="v num" style="color:var(--danger);">${won(w.bonusBalance)}</span>
+        </div>
+      </div>
+
+      <p style="font-size:12.5px;color:var(--ink-500);margin:0 0 12px;">
+        선결제 충전 시 무상으로 지급된 보너스 포인트는 환불 대상에서 제외되며, 잔액 환불 시 자동 소멸됩니다.
+      </p>
+
+      <div class="field-group">
+        <label for="inp-refund-reason">환불 사유</label>
+        <select id="inp-refund-reason" class="text-input">
+          <option value="타 지역 이사">타 지역 이사</option>
+          <option value="이용 빈도 감소">이용 빈도 감소</option>
+          <option value="단순 변심">단순 변심</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn-danger-soft" id="btn-submit-refund" ${w.principalBalance <= 0 ? 'disabled' : ''}>
+        ${w.principalBalance > 0 ? `${won(w.principalBalance)} 환불 접수하기` : '환불 가능한 원금 잔액이 없습니다'}
+      </button>
+    `);
+
+    $('#btn-close-sheet').addEventListener('click', closeSheet);
+    $('#btn-submit-refund').addEventListener('click', async () => {
+      try {
+        await window.MembershipAPI.requestRefund({ reason: $('#inp-refund-reason').value });
+        closeSheet();
+        showToast('선결제 원금 환불 신청이 접수되었습니다.');
+        await refreshState();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  }
+
+  // 9) Neon Integration Info Sheet
+  function openNeonInfoSheet() {
+    openSheet(`
+      <div class="sheet-header">
+        <h3 class="sheet-title">🔌 Neon PostgreSQL 연동 준비 현황</h3>
+        <button type="button" class="sheet-close" id="btn-close-sheet">×</button>
+      </div>
+      <div class="receipt-paper">
+        <div class="receipt-row"><span class="k">현재 어댑터 모드</span><span class="v">Mock (localStorage)</span></div>
+        <div class="receipt-row"><span class="k">교체 대상 파일</span><span class="v">js/api-adapter.js</span></div>
+        <div class="receipt-row"><span class="k">DDL & API 계약서</span><span class="v">NEON_API_CONTRACT.md</span></div>
+        <div class="receipt-row"><span class="k">원금/보너스 분리</span><span class="v">✅ 스키마 반영</span></div>
+        <div class="receipt-row"><span class="k">이중차감 방지 멱등키</span><span class="v">✅ idempotencyKey</span></div>
+      </div>
+      <p style="font-size:12.5px;color:var(--ink-500);margin:0 0 14px;">
+        UI 코드(index.html, js/app.js)는 DB 로직과 완전히 분리되어 있습니다. 백엔드 담당 에이전트가 <strong>js/api-adapter.js</strong>만 Neon API 엔드포인트로 연결하면 즉시 실서비스로 전환됩니다.
+      </p>
+      <button type="button" class="btn-primary" id="btn-neon-ok">확인</button>
+    `);
+    $('#btn-close-sheet').addEventListener('click', closeSheet);
+    $('#btn-neon-ok').addEventListener('click', closeSheet);
+  }
+
+  // =========================================================================
+  // VIEW 2: STAFF DESK POS SIMULATOR
+  // =========================================================================
+  function renderStaff() {
+    const root = $('#staff-root');
+    const st = ui.state;
+    if (!st) return;
+
+    const m = st.member;
+    const w = st.wallet;
+    const tot = totalBal(w);
+    const activePasses = st.passes.filter((p) => p.remainingUses > 0);
+    const pendingDeposits = st.ledger.filter((t) => t.status === 'pending_deposit');
+    const hasActiveOtp = st.activeOtp && Date.now() < st.activeOtp.expiresAt;
+
+    // Calculate cart totals
+    let cartTotal = 0;
+    const selectedItems = [];
+    POS_CATALOG.forEach((item) => {
+      const qty = ui.staff.quantities[item.id] || 0;
+      const unit = item.discountable && ui.staff.applyResidentDiscount ? Math.round(item.unitPrice * 0.8) : item.unitPrice;
+      if (qty > 0) {
+        cartTotal += unit * qty;
+        selectedItems.push({
+          name: item.discountable && ui.staff.applyResidentDiscount ? `${item.name} (봉화군민 20%)` : item.name,
+          qty,
+          unitPrice: unit
+        });
+      }
+    });
+
+    const fromPrincipal = Math.min(w.principalBalance, cartTotal);
+    const fromBonus = Math.max(0, cartTotal - fromPrincipal);
+    const canAfford = cartTotal <= tot;
+    const hasSelection = cartTotal > 0 || !!ui.staff.usePassId;
+
+    root.innerHTML = `
+      <div class="staff-header">
+        <div>
+          <h2>🧑‍💼 봉플레이 팔각 매표동 · 직원 차감 시뮬레이터</h2>
+          <p>고객 앱과 실시간 상태를 공유합니다. 뒤 4자리 조회 → 품목 선택 → 1회용 코드 입력으로 바로 차감해 보세요.</p>
+        </div>
+        <div class="staff-select-pill">
+          <span>담당 직원:</span>
+          <select id="staff-name-select" aria-label="담당 직원 선택">
+            ${STAFF_MEMBERS.map((n) => `<option value="${n}" ${ui.staff.staffName === n ? 'selected' : ''}>${n}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div class="staff-grid">
+        <!-- 좌측: 회원 조회 · 잔액 · 입금 승인 · 현장 충전 -->
+        <div class="staff-col">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head" style="margin-bottom:8px;">
+              <h3 class="card-title">🔍 회원 조회 (뒤 4자리 / 이름)</h3>
+            </div>
+            <div class="search-row">
+              <input id="staff-search-input" class="text-input num" value="${escapeHtml(ui.staff.query)}" placeholder="뒤 4자리 예: 4144" />
+              <button type="button" class="btn-search" id="btn-staff-search">조회</button>
+            </div>
+          </div>
+
+          <div class="staff-member-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:15px;font-weight:800;">${escapeHtml(m.name)} 님 (${formatPhone(m.phone)})</span>
+              ${m.isBonghwaResident ? '<span class="tier-pill" style="padding:3px 8px;">봉화군민 20%</span>' : ''}
+            </div>
+            <div class="bal num">${won(tot)}</div>
+            <div style="font-size:12.5px;color:rgba(255,255,255,0.85);" class="num">
+              충전 원금 ${won(w.principalBalance)} · 보너스 ${won(w.bonusBalance)}
+            </div>
+            <div class="staff-member-meta">
+              <span class="staff-meta-chip">🌲 스탬프 ${m.stampCount}/${m.stampGoal}</span>
+              <span class="staff-meta-chip">👶 자녀 ${st.children.map((c) => c.name).join('·') || '미등록'}</span>
+              <span class="staff-meta-chip">🎫 보유 패스 ${activePasses.reduce((a, p) => a + p.remainingUses, 0)}회</span>
+            </div>
+          </div>
+
+          ${
+            pendingDeposits.length
+              ? `<div class="card" style="margin-bottom:0;background:var(--gold-50);border-color:rgba(229,165,36,0.45);">
+                  <div class="card-head" style="margin-bottom:8px;">
+                    <h3 class="card-title">⏳ 계좌이체 입금 확인 대기 (${pendingDeposits.length}건)</h3>
+                  </div>
+                  ${pendingDeposits
+                    .map(
+                      (p) => `
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;">
+                      <div style="font-size:12.5px;">
+                        <strong>${escapeHtml(p.title)}</strong><br/>
+                        <span style="color:var(--ink-500);">${formatDateTime(p.createdAt)}</span>
+                      </div>
+                      <button type="button" class="coupon-btn" data-approve-tx="${p.id}">입금 승인</button>
+                    </div>
+                  `
+                    )
+                    .join('')}
+                </div>`
+              : ''
+          }
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head" style="margin-bottom:10px;">
+              <h3 class="card-title">⚡ 매표소 현장 즉시 충전</h3>
+            </div>
+            <div class="quick-topup-grid">
+              <button type="button" class="quick-topup-btn num" data-quick-topup="50000" data-quick-bonus="2500">
+                50,000원<small>+2,500원</small>
+              </button>
+              <button type="button" class="quick-topup-btn num" data-quick-topup="100000" data-quick-bonus="10000">
+                100,000원<small>+10,000원</small>
+              </button>
+              <button type="button" class="quick-topup-btn num" data-quick-topup="200000" data-quick-bonus="30000">
+                200,000원<small>+30,000원</small>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측: 입장 품목 계산기 · 1회용 코드 · 차감 실행 -->
+        <div class="staff-col">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head">
+              <h3 class="card-title">🎫 입장 품목 선택 (공식 기준 요금)</h3>
+              <label class="toggle-pill" style="font-size:12px;">
+                <input type="checkbox" id="staff-resident-toggle" ${ui.staff.applyResidentDiscount ? 'checked' : ''} />
+                <span>봉화군민 20%</span>
+              </label>
+            </div>
+
+            ${POS_CATALOG.map((item) => {
+              const unit = item.discountable && ui.staff.applyResidentDiscount ? Math.round(item.unitPrice * 0.8) : item.unitPrice;
+              const qty = ui.staff.quantities[item.id] || 0;
+              return `
+                <div class="pos-item-row">
+                  <div>
+                    <div style="font-size:13.5px;font-weight:700;">${escapeHtml(item.name)}</div>
+                    <div style="font-size:12px;color:var(--ink-500);" class="num">
+                      ${
+                        unit !== item.unitPrice
+                          ? `<span style="text-decoration:line-through;color:var(--ink-400);margin-right:4px;">${won(item.unitPrice)}</span><strong style="color:var(--forest-800);">${won(unit)}</strong>`
+                          : won(unit)
+                      }
+                    </div>
+                  </div>
+                  <div class="qty-control">
+                    <button type="button" class="qty-btn" data-qty-id="${item.id}" data-delta="-1">−</button>
+                    <span class="qty-val num">${qty}</span>
+                    <button type="button" class="qty-btn" data-qty-id="${item.id}" data-delta="1">+</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+
+            ${
+              activePasses.length
+                ? `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft);">
+                    <label for="staff-pass-select" style="display:block;font-size:12px;font-weight:700;color:var(--ink-700);margin-bottom:5px;">
+                      보유 다회권 함께 차감 (선택)
+                    </label>
+                    <select id="staff-pass-select" class="text-input" style="height:40px;font-size:13px;">
+                      <option value="">다회권 미사용 (금액 잔액만 차감)</option>
+                      ${activePasses
+                        .map(
+                          (p) =>
+                            `<option value="${p.id}" ${ui.staff.usePassId === p.id ? 'selected' : ''}>${escapeHtml(p.passName)} (잔여 ${p.remainingUses}회) — 1회 차감</option>`
+                        )
+                        .join('')}
+                    </select>
+                  </div>`
+                : ''
+            }
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head" style="margin-bottom:8px;">
+              <h3 class="card-title">🔐 고객 1회용 안심코드 확인</h3>
+            </div>
+
+            ${
+              hasActiveOtp
+                ? `<div class="otp-hint-bar">
+                    <span>📱 현재 고객 앱 코드: <strong class="num" style="font-size:14px;">${st.activeOtp.code}</strong></span>
+                    <button type="button" id="btn-autofill-otp">자동 채우기</button>
+                  </div>`
+                : `<div class="otp-hint-bar" style="background:var(--forest-50);border-color:var(--line-soft);color:var(--ink-500);">
+                    <span>고객 앱에서 코드를 발급하지 않은 상태입니다 (테스트 바로 차감 가능).</span>
+                  </div>`
+            }
+
+            <input id="staff-otp-input" class="text-input num" maxlength="4"
+              placeholder="고객 화면의 4자리 코드 입력" value="${escapeHtml(ui.staff.otpInput)}" style="margin-bottom:12px;letter-spacing:0.25em;font-size:17px;text-align:center;" />
+
+            <div class="summary-box" style="margin-bottom:12px;">
+              <div class="summary-line">
+                <span>차감 합계 ${ui.staff.usePassId ? '+ 패스 1회' : ''}</span>
+                <span class="num gold" style="font-size:16px;">${won(cartTotal)}</span>
+              </div>
+              <div class="summary-line">
+                <span>차감 순서 (원금 우선 → 보너스)</span>
+                <span class="num">원금 ${won(fromPrincipal)} / 보너스 ${won(fromBonus)}</span>
+              </div>
+              <div class="summary-line total">
+                <span>차감 후 예상 잔액</span>
+                <span class="num ${canAfford ? 'gold' : ''}" style="${canAfford ? '' : 'color:#ff9b9b;'}">
+                  ${canAfford ? won(tot - cartTotal) : '잔액 부족'}
+                </span>
+              </div>
+            </div>
+
+            <button type="button" class="btn-primary" id="btn-staff-deduct" ${!hasSelection || !canAfford ? 'disabled' : ''}>
+              ✅ 선결제 차감 및 스탬프 +1 적립
+            </button>
+
+            ${
+              ui.staff.lastResultMsg
+                ? `<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--success-bg);color:var(--success);font-size:12.5px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <span>${escapeHtml(ui.staff.lastResultMsg)}</span>
+                    <button type="button" id="btn-back-customer" style="background:var(--forest-800);color:#fff;padding:5px 10px;border-radius:99px;font-size:11.5px;flex-shrink:0;">고객 앱 확인 →</button>
+                  </div>`
+                : ''
+            }
+          </div>
+        </div>
+      </div>
+    `;
+
+    $('#staff-name-select', root).addEventListener('change', (e) => {
+      ui.staff.staffName = e.target.value;
+    });
+
+    $('#btn-staff-search', root).addEventListener('click', async () => {
+      ui.staff.query = $('#staff-search-input', root).value.trim();
+      const found = await window.MembershipAPI.staffLookupByLast4(ui.staff.query);
+      if (found.length) {
+        showToast(`${found[0].member.name} 회원님을 조회했습니다.`);
+      } else {
+        showToast(`'${ui.staff.query}' 일치 회원이 없습니다. (데모 뒤 4자리: ${m.phoneLast4})`);
+      }
+    });
+
+    $('#staff-resident-toggle', root).addEventListener('change', (e) => {
+      ui.staff.applyResidentDiscount = e.target.checked;
+      renderStaff();
+    });
+
+    root.querySelectorAll('[data-qty-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.qtyId;
+        const delta = Number(btn.dataset.delta);
+        ui.staff.quantities[id] = Math.max(0, (ui.staff.quantities[id] || 0) + delta);
+        renderStaff();
+      });
+    });
+
+    const passSel = $('#staff-pass-select', root);
+    if (passSel) {
+      passSel.addEventListener('change', (e) => {
+        ui.staff.usePassId = e.target.value;
+        renderStaff();
+      });
+    }
+
+    const autofillBtn = $('#btn-autofill-otp', root);
+    if (autofillBtn) {
+      autofillBtn.addEventListener('click', () => {
+        ui.staff.otpInput = st.activeOtp.code;
+        $('#staff-otp-input', root).value = st.activeOtp.code;
+      });
+    }
+
+    $('#staff-otp-input', root).addEventListener('input', (e) => {
+      ui.staff.otpInput = e.target.value.replace(/\D/g, '').slice(0, 4);
+      e.target.value = ui.staff.otpInput;
+    });
+
+    root.querySelectorAll('[data-approve-tx]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          const res = await window.MembershipAPI.approvePendingTopup(btn.dataset.approveTx, ui.staff.staffName);
+          showToast(`✅ 계좌이체 승인 완료! 총 잔액 ${won(res.tx.balanceAfter)}`);
+          await refreshState();
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    });
+
+    root.querySelectorAll('[data-quick-topup]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const amt = Number(btn.dataset.quickTopup);
+        const bonus = Number(btn.dataset.quickBonus);
+        await window.MembershipAPI.requestTopup({
+          amount: amt,
+          bonusAmount: bonus,
+          method: 'desk_card',
+          staffName: `${ui.staff.staffName} (현장 충전)`
+        });
+        showToast(`💳 현장 충전 완료: ${won(amt)} (+보너스 ${won(bonus)})`);
+        await refreshState();
+      });
+    });
+
+    $('#btn-staff-deduct', root).addEventListener('click', async () => {
+      try {
+        const res = await window.MembershipAPI.staffDeduct({
+          otpCode: ui.staff.otpInput,
+          items: selectedItems,
+          totalAmount: cartTotal,
+          usePassId: ui.staff.usePassId || null,
+          staffName: ui.staff.staffName
+        });
+        ui.staff.otpInput = '';
+        ui.staff.usePassId = '';
+        ui.staff.lastResultMsg = res.stampRewarded
+          ? '🎉 차감 완료 + 스탬프 5회 달성! 무료 양말 쿠폰이 자동 지급됐어요!'
+          : `✅ ${won(cartTotal)} 차감 및 방문 스탬프 +1 적립 완료!`;
+        showToast(ui.staff.lastResultMsg);
+        await refreshState();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    const backBtn = $('#btn-back-customer', root);
+    if (backBtn) {
+      backBtn.addEventListener('click', () => {
+        switchMode('customer');
+        switchTab('home');
+      });
+    }
+  }
+
+  // =========================================================================
+  // Navigation & Global Event Binding
+  // =========================================================================
+  function switchMode(mode) {
+    ui.mode = mode;
+    $('#view-customer').classList.toggle('active', mode === 'customer');
+    $('#view-staff').classList.toggle('active', mode === 'staff');
+    $('#mode-customer-btn').classList.toggle('active', mode === 'customer');
+    $('#mode-staff-btn').classList.toggle('active', mode === 'staff');
+    $('#mode-customer-btn').setAttribute('aria-selected', String(mode === 'customer'));
+    $('#mode-staff-btn').setAttribute('aria-selected', String(mode === 'staff'));
+    renderAll();
+  }
+
+  function switchTab(tab) {
+    ui.tab = tab;
+    document.querySelectorAll('.tab-screen').forEach((el) => el.classList.remove('active'));
+    const target = $(`#tab-${tab}`);
+    if (target) target.classList.add('active');
+    document.querySelectorAll('.nav-item').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+    const body = $('#app-body');
+    if (body) body.scrollTop = 0;
+    renderAll();
+  }
+
+  async function handleResetDemo() {
+    ui.staff.lastResultMsg = null;
+    ui.staff.otpInput = '';
+    ui.staff.usePassId = '';
+    await window.MembershipAPI.resetDemo();
+    showToast('초기 시뮬레이션 데이터로 복원되었습니다.');
+    await refreshState();
+  }
+
+  function init() {
+    // Mode switch
+    document.querySelectorAll('[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+    });
+
+    // Bottom navigation tabs
+    document.querySelectorAll('.nav-item').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Quick checkin button in header
+    $('#btn-quick-checkin').addEventListener('click', openCheckinSheet);
+
+    // Global demo reset
+    $('#btn-global-reset').addEventListener('click', handleResetDemo);
+
+    // Backdrop close
+    $('#modal-backdrop').addEventListener('click', (e) => {
+      if (e.target === $('#modal-backdrop')) closeSheet();
+    });
+
+    // ESC key closes sheet
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeSheet();
+    });
+
+    refreshState();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+</body>
+</html>
