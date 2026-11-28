@@ -1,0 +1,44 @@
+--- a/01_봉플레이_운영시스템/pages/consent-desk.html	2026-11-28 07:49:24.775630027 +0000
++++ b/01_봉플레이_운영시스템/pages/consent-desk.html	2026-11-28 07:52:59.254924828 +0000
+@@ -2540,11 +2540,21 @@
+     // 7. 발권 처리 (BP-008: 결제 모달 경유) / 발권 취소
+     //    [발권]은 더 이상 상태값만 바꾸지 않습니다. 권종·금액·결제수단을 받아
+     //    order_items(결제원장) + ticket_ledger(발권원장)를 동시에 남깁니다.
++    // [CLAUDE-014] 이미 결제가 승인되어 '서버 확인 대기'로 남은 건인지 확인 (재결제 없이 입장 확인만 재시도해야 함)
++    function hasApprovedPendingOrder(consentId) {
++      try {
++        const raw = localStorage.getItem('bongplay_pending_order_' + consentId);
++        const p = raw ? JSON.parse(raw) : null;
++        return Boolean(p && p.payment_approved);
++      } catch (e) { return false; }
++    }
++
+     function toggleTicketIssue(id, issueTarget) {
+       if (issueTarget) {
+         // [지시 ③] 대기·보류 고객의 즉시발권 차단 및 FIFO 호출 안내
++        // [CLAUDE-014] 단, 결제가 이미 승인된 서버 확인 대기 건은 FIFO 차단 없이 입장 확인 재시도로 보낸다
+         const qEntry = findQueueEntryForConsent(id);
+-        if (qEntry) {
++        if (qEntry && !hasApprovedPendingOrder(id)) {
+           if (qEntry.status === 'waiting' || qEntry.status === 'held' || qEntry.status === 'no_show') {
+             const qNum = qEntry.formatted_number || ('#' + String(qEntry.queue_number || '').padStart(3, '0'));
+             alert(`⚠️ 해당 고객은 현재 대기열(${qNum})에 등록되어 있습니다.\n\n공정 대기 원칙(FIFO)에 따라 창구에서 순서대로 호출 후 발권해 주십시오.`);
+@@ -3294,7 +3304,8 @@
+         if (window.BongplayQueue) {
+           qEntry = findQueueEntryForConsent(rec.id);
+           if (qEntry) {
+-            if (qEntry.status === 'waiting' || qEntry.status === 'held' || qEntry.status === 'no_show') {
++            // [CLAUDE-014] 결제 승인 완료 건(alreadyPaymentApproved)은 대기열 상태와 관계없이 기존 요청 ID로 입장 확인만 재시도
++            if (!alreadyPaymentApproved && (qEntry.status === 'waiting' || qEntry.status === 'held' || qEntry.status === 'no_show')) {
+               const qNum = qEntry.formatted_number || ('#' + String(qEntry.queue_number || '').padStart(3, '0'));
+               alert(`⚠️ 해당 고객은 현재 대기열(${qNum})에 등록되어 있습니다.\n공정 대기 원칙(FIFO)에 따라 창구에서 순서대로 호출 후 발권해 주십시오.`);
+               return;
+@@ -3357,7 +3368,7 @@
+ 
+         const candidateOrderId = (pendingData && pendingData.order_id) ||
+           (payCtx.activeOrder && payCtx.activeOrder.order_id) ||
+-          BongplayID.generateOrderId(rec.visit_id);
++          BongplayID.generateOrderId(); // [CLAUDE-014] visit_id를 날짜로 넘겨 ord_NaNNaNNaN_ 이 생기던 문제 수정
+ 
+         const confirmRequestId = (pendingData && pendingData.confirm_request_id) ||
+           payCtx.confirmRequestId ||
