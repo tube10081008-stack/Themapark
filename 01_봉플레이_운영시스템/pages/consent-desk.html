@@ -147,6 +147,7 @@
   <!-- ================================================================= -->
   <!-- SAFETY INTERLOCK ALERT BANNER (BP-003)                            -->
   <!-- ================================================================= -->
+  <section style="padding:12px 20px;background:#172437"><button type="button" onclick="activeDateFilter='today';activeFilter='waiting';renderAdminList();const el=document.getElementById('adminSearchInput');el.scrollIntoView({block:'center'});el.focus();el.select()" style="background:#24694d;color:white;padding:10px 20px;border-radius:8px">번호로 바로 발권</button> <span>휴대전화 뒤 4자리 또는 접수번호로 팀을 선택하세요.</span><strong id="notifyDelay" role="status" style="display:block;color:#ffc773"></strong></section>
   <div id="safetyInterlockBanner" class="hidden bg-rose-950/90 border-b border-rose-700 px-4 py-3 text-rose-100 flex items-center justify-between gap-3 shadow-lg">
     <div class="flex items-center gap-3">
       <div class="w-8 h-8 rounded-xl bg-rose-600 flex items-center justify-center shrink-0 animate-bounce">
@@ -1139,13 +1140,37 @@
       return null;
     }
 
-    async function resolveQueueForIssue(rec) {
+    // CLAUDE-016: ticket_queue 표는 anon 읽기 권한이 없다(직원 RPC 전용). 표를 직접 읽으면 항상 401이므로
+    // 직원 관제 RPC(get_staff_queue_list)로 서버 상태를 확인한다. 로컬 캐시로 대신하지 않는다.
+    // - 활성(호출·처리 중·대기·부재 보류) 항목이 1건이면 그 항목을 돌려준다.
+    // - 활성 항목이 없으면(발권 완료·취소·미등록) null: 대기열 검증 없이 주문·입장 원장 검증으로 진행한다.
+    // - opts.allowUnknown(결제 승인 후 재시도): 서버 조회가 실패해도 막지 않고 null. 재결제를 유도하지 않기 위함.
+    async function resolveQueueForIssue(rec, opts) {
+      opts = opts || {};
       if(BongplayID.isExplicitTestMode?.())return findQueueEntryForConsent(rec.id);
-      const result=await BongplaySync.select('ticket_queue','?select=*&consent_id=eq.'+encodeURIComponent(rec.id)+'&queue_date=eq.'+getActiveOperatingDate());
-      if(!result.ok || result.from_local_cache)throw Error('대기정보 서버 조회에 실패했습니다. 결제하지 말고 연결 후 다시 시도해 주세요.');
-      const rows=(result.data||[]).filter(x=>x.site_id==='bongplay_bonghwa'&&x.status!=='canceled');
-      if(rows.length!==1)throw Error('해당 고객의 당일 대기정보를 하나로 확인할 수 없습니다. 새 결제는 진행하지 않습니다.');
-      rec.queue_id=rows[0].id;return rows[0];
+      const accessCode = (window.BongplayAuth && typeof BongplayAuth.getAccessCode === 'function') ? BongplayAuth.getAccessCode() : null;
+      if (!accessCode) {
+        if (opts.allowUnknown) return null;
+        throw Error('직원 인증 정보가 없습니다. 다시 로그인한 뒤 시도해 주세요. 결제는 진행하지 않았습니다.');
+      }
+      let res = null;
+      try {
+        res = await BongplaySync.rpc('get_staff_queue_list', { p_access_code: accessCode, p_date: getActiveOperatingDate(), p_site_id: 'bongplay_bonghwa' });
+      } catch (e) { res = null; }
+      const data = res && res.ok ? res.data : null;
+      if (data && data.ok === false && isUnauthorizedStaff(data)) {
+        handleStaffAuthFailure(data.message || '직원 인증 실패');
+        throw Error('직원 인증에 실패했습니다. 결제는 진행하지 않았습니다.');
+      }
+      if (!data || data.ok === false) {
+        if (opts.allowUnknown) return null;
+        throw Error('대기정보 서버 조회에 실패했습니다. 결제하지 말고 연결 후 다시 시도해 주세요.');
+      }
+      const all = [].concat(data.called_teams || [], data.waiting_teams || [], data.held_teams || []);
+      const rows = all.filter(t => t && t.consent_id === rec.id);
+      if (rows.length > 1) throw Error('해당 고객의 당일 대기정보가 여러 건입니다. 새 결제는 진행하지 않습니다.');
+      if (!rows.length) return null;
+      rec.queue_id = rows[0].id; return rows[0];
     }
 
     async function handleCallNextQueueTeam() {
@@ -1756,7 +1781,10 @@
           const phone = (c.guardianPhone || c.guardian_phone || '').replace(/[^0-9]/g, '');
           const pass = (c.passCode || c.pass_code || '').toLowerCase();
           const qNum = String(c.formatted_queue_number || c.queue_number || '').toLowerCase();
-          return name.includes(search) || phone.includes(search) || pass.includes(search) || qNum.includes(search);
+          const q = findQueueEntryForConsent(c.id);
+          const number = String(q?.queue_number || qNum).replace(/^#/, '');
+          if (/^#?\d+$/.test(search)) return phone.slice(-4) === search || Number(number || -1) === Number(search.replace(/^#/, ''));
+          return name.includes(search) || pass.includes(search) || qNum === search;
         });
       }
 
@@ -1964,32 +1992,6 @@
         ? customerPinDigits
         : String((rec && (rec.guardianPhone || rec.guardian_phone)) || '').replace(/\D/g, '').slice(-4);
 
-      // 호출된 대기열 항목이 있거나 해당 팀의 대기열 항목이 있으면 발권 진행(processing) 전환 및 계약 E2(verify_visit_guardian_last4) 기록
-      const qEntry = findQueueEntryForConsent(consentId);
-      if (qEntry && window.BongplayQueue) {
-        let stRes = null;
-        if (qEntry.status === 'waiting') {
-          try { stRes = await BongplayQueue.startProcessing(qEntry.id, currentDeskNo); } catch (e) {}
-          qEntry.status = 'processing';
-        }
-        if (!alreadyVerified && window.BongplayID && typeof BongplayID.verifyVisitGuardianLast4 === 'function' && pinToVerify.length === 4) {
-          const vRes = await BongplayID.verifyVisitGuardianLast4(qEntry.id, pinToVerify);
-          if (!vRes || !vRes.ok || vRes.matched === false) {
-            if (errBox) {
-              errBox.textContent = (vRes && vRes.message)
-                ? vRes.message
-                : `본인 확인에 실패했습니다.${vRes && typeof vRes.attempts_left === 'number' ? ' (남은 시도: ' + vRes.attempts_left + '회)' : ''}`;
-              errBox.classList.remove('hidden');
-            }
-            return;
-          }
-        }
-        if (qEntry.status === 'called') {
-          try { stRes = await BongplayQueue.startProcessing(qEntry.id, currentDeskNo); } catch (e) {}
-        }
-        qEntry.status = 'processing';
-        currentCalledQueueEntry = (stRes && stRes.ok && stRes.item) ? stRes.item : qEntry;
-      }
       closeCustomerPinOverlay();
       await loadData();
       await refreshDeskQueueView();
@@ -2555,21 +2557,6 @@
 
     function toggleTicketIssue(id, issueTarget) {
       if (issueTarget) {
-        // [지시 ③] 대기·보류 고객의 즉시발권 차단 및 FIFO 호출 안내
-        const qEntry = findQueueEntryForConsent(id);
-        if (qEntry && !hasApprovedPendingOrder(id)) {
-          if (qEntry.status === 'waiting' || qEntry.status === 'held' || qEntry.status === 'no_show') {
-            const qNum = qEntry.formatted_number || ('#' + String(qEntry.queue_number || '').padStart(3, '0'));
-            alert(`⚠️ 해당 고객은 현재 대기열(${qNum})에 등록되어 있습니다.\n\n공정 대기 원칙(FIFO)에 따라 창구에서 순서대로 호출 후 발권해 주십시오.`);
-            return;
-          }
-          if (qEntry.status === 'called' || qEntry.status === 'processing') {
-            if (Number(qEntry.desk_no) !== Number(currentDeskNo)) {
-              alert(`⚠️ 해당 고객은 현재 다른 창구(${qEntry.desk_no}번 창구)에서 호출/처리 중입니다.`);
-              return;
-            }
-          }
-        }
         return openPaymentModal(id);
       }
       return cancelTicketIssue(id);
@@ -3309,13 +3296,9 @@
         // [지시 ③] 원장 저장 전에 대기열 상태, 선택 서약서와 호출 고객 일치, 창구 및 processing 상태 검증
         let qEntry = null;
         if (window.BongplayQueue) {
-          qEntry = await resolveQueueForIssue(rec);
+          qEntry = await resolveQueueForIssue(rec, { allowUnknown: alreadyPaymentApproved });
+          if (!qEntry && !alreadyPaymentApproved && !rec.queue_id) throw Error('당일 접수번호를 확인할 수 없습니다. 결제 전에 접수 목록을 새로고침해 주세요.');
           if (qEntry && !alreadyPaymentApproved) {
-            if (qEntry.status === 'waiting' || qEntry.status === 'held' || qEntry.status === 'no_show') {
-              const qNum = qEntry.formatted_number || ('#' + String(qEntry.queue_number || '').padStart(3, '0'));
-              alert(`⚠️ 해당 고객은 현재 대기열(${qNum})에 등록되어 있습니다.\n공정 대기 원칙(FIFO)에 따라 창구에서 순서대로 호출 후 발권해 주십시오.`);
-              return;
-            }
             if (qEntry.consent_id && qEntry.consent_id !== rec.id) {
               alert(`❌ 대기열 팀(${qEntry.formatted_number || qEntry.queue_number})과 결제 대상 서약서가 일치하지 않습니다.`);
               return;
@@ -3324,7 +3307,7 @@
               alert(`❌ 해당 팀은 현재 ${qEntry.desk_no}번 창구에 배정되어 있습니다. (현재 창구: ${currentDeskNo}번)`);
               return;
             }
-            if (qEntry.status === 'called' || (BongplayQueue.STATUS && qEntry.status === BongplayQueue.STATUS.CALLED)) {
+            if (['waiting','held','no_show','called'].includes(qEntry.status) || (BongplayQueue.STATUS && qEntry.status === BongplayQueue.STATUS.CALLED)) {
               const startRes = await BongplayQueue.startProcessing(qEntry.id, currentDeskNo);
               if (!startRes || !startRes.ok) {
                 alert('❌ 창구 발권 처리(processing) 상태 전환에 실패했습니다. 대기열 상태를 확인해 주십시오.');
@@ -3673,6 +3656,10 @@
         renderAdminList();
         refreshDeskQueueView();
         renderWristbandReturnSection();
+      } catch (err) {
+        // CLAUDE-016: 처리 중 예외를 콘솔에만 남기지 않고 창구에 알린다
+        console.error('[confirmPayment]', err);
+        alert('❌ ' + ((err && err.message) || String(err)));
       } finally {
         isConfirmingPayment = false;
       }
@@ -3789,5 +3776,16 @@
   </script>
 <a href="../forms/safety-consent-paper.html" target="_blank" rel="noopener" style="display:block;width:fit-content;margin:20px auto;padding:12px 24px;border:1px solid #475569;border-radius:12px;background:#1e293b;color:#e2e8f0;font-weight:700">수기 접수서 열기 · 인쇄</a>
 <script src="../assets/bongplay-extra-sales.js"></script>
-</body>
+<script>
+async function refreshNotificationDelay() {
+  const code=window.BongplayAuth?.getAccessCode?.(); if(!code)return;
+  const box=document.getElementById('notifyDelay');
+  try {
+    const result=await BongplaySync.rpc('get_desk_notification_delay',{p_access_code:code});
+    if(!result.ok || !result.data?.ok)throw Error();
+    box.textContent=result.data.count ? '알림톡이 1분 이상 대기 중입니다 ('+result.data.count+'건). 매장 PC 발송 프로그램을 확인하세요.' : '';
+  } catch { box.textContent='알림톡 발송 상태를 조회할 수 없습니다.'; }
+}
+setInterval(refreshNotificationDelay,30000);refreshNotificationDelay();
+</script></body>
 </html>

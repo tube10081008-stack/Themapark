@@ -3,7 +3,7 @@
    ------------------------------------------------------------
    오프라인 정적 파일 캐싱 & 네트워크 단절 시 안정적 화면 서빙
    ============================================================ */
-const CACHE_NAME = 'bongplay-ops-r47-approved-retry-20261128';
+const CACHE_NAME = 'bongplay-ops-r48-number-issue-20261128';
 const STATIC_ASSETS = [
   './forms/form-agent.js',
   './forms/form-agent.css',
